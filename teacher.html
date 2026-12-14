@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1b1a19">
+<title>התלמידים שלי</title>
+<style>
+@font-face{font-family:As;font-weight:400;src:url(fonts/assistant-hebrew-400-normal.woff2) format('woff2');unicode-range:U+0590-05FF,U+FB1D-FB4F}
+@font-face{font-family:As;font-weight:400;src:url(fonts/assistant-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF,U+266D-266F}
+@font-face{font-family:As;font-weight:600;src:url(fonts/assistant-hebrew-600-normal.woff2) format('woff2');unicode-range:U+0590-05FF,U+FB1D-FB4F}
+@font-face{font-family:As;font-weight:600;src:url(fonts/assistant-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF,U+266D-266F}
+@font-face{font-family:As;font-weight:800;src:url(fonts/assistant-hebrew-800-normal.woff2) format('woff2');unicode-range:U+0590-05FF,U+FB1D-FB4F}
+@font-face{font-family:As;font-weight:800;src:url(fonts/assistant-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF,U+266D-266F}
+@font-face{font-family:Ka;font-weight:700;src:url(fonts/karantina-hebrew-700-normal.woff2) format('woff2');unicode-range:U+0590-05FF,U+FB1D-FB4F}
+@font-face{font-family:Ka;font-weight:700;src:url(fonts/karantina-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+:root{--ink:#181614;--paper:#f1ead9;--card:#fff8e8;--bg:#1b1a19;--gold:#e0b23c;--red:#b32d22}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{overflow-x:clip}
+body{font-family:As,system-ui,sans-serif;font-size:16px;line-height:1.4;background:var(--bg);color:var(--ink);min-height:100vh}
+button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.hide{display:none!important}
+.wrap{max-width:1200px;margin:0 auto;padding:0 16px 30px}
+header{text-align:center;padding:24px 0 16px;color:var(--paper)}
+h1{font:700 56px/1 Ka}header p{color:var(--gold);font-weight:600}
+h4{font:700 26px/1 Ka;text-align:center;margin:22px 0 8px;border-bottom:2.5px solid var(--ink);padding-bottom:4px}
+.lock{max-width:420px;margin:0 auto}
+.lock input[type=password]{width:100%;font:600 20px As;padding:14px;border:3px solid var(--gold);background:var(--paper);text-align:center;direction:ltr}
+.go{display:block;width:100%;margin-top:12px;font:800 20px As;padding:15px;background:var(--gold);border-radius:10px;box-shadow:0 5px 0 #0009;min-height:52px}
+.rem{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:16px;color:var(--paper);min-height:44px;cursor:pointer}
+.rem input{position:absolute;opacity:0}.rem i{width:24px;height:24px;border:3px solid var(--gold);border-radius:6px;display:grid;place-items:center;font-style:normal;font-weight:800}
+.rem input:checked+i{background:var(--gold)}.rem input:checked+i::after{content:'✓'}
+.err{color:#ffb4a8;text-align:center;font-weight:800;min-height:28px;margin-top:10px}
+.lst{background:var(--paper);padding:10px;border-radius:4px}
+.srch{width:100%;border:2.5px solid var(--ink);border-radius:10px;padding:10px 14px;margin-bottom:8px;min-height:46px;background:var(--card)}
+.st{display:flex;align-items:center;gap:12px;padding:10px 8px;border-bottom:1px solid #0002;min-height:72px;border-radius:8px;width:100%;text-align:right}
+.st.sel{background:#e0b23c55}
+.av{flex:0 0 46px;height:46px;border-radius:50%;display:grid;place-items:center;font:700 26px/1 Ka;border:2.5px solid var(--ink);padding-top:3px}
+.av.big{flex-basis:64px;width:64px;height:64px;font-size:38px}
+.a0{background:#d8b24a}.a1{background:#6fa8a0}.a2{background:#d9694a}.a3{background:#9db3d1}.a4{background:#c9c4b8}
+.fn{flex:1;min-width:0}.fn b{display:block;font-size:18px}.fn small{font-weight:700;opacity:.65;display:block}.fn em{display:block;font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.when{font-weight:800;font-size:14px;white-space:nowrap;padding:3px 8px;border-radius:8px;border:2px solid var(--ink)}
+.when.today{background:var(--red);color:var(--paper);border-color:var(--red)}
+.det{background:var(--paper);padding:16px;border-radius:4px}
+.dh{display:flex;align-items:center;justify-content:center;gap:14px}.dh h2{font:700 44px/1 Ka}.dh p{font-weight:700;opacity:.65}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.acts button{min-height:48px;font-weight:800;border-radius:10px;box-shadow:0 4px 0 #0005}
+.b1{background:var(--ink);color:var(--paper)}.b2{background:var(--gold);border:2.5px solid var(--ink)}
+.pw{text-align:center;margin-top:10px;font-weight:700}.pw code{direction:ltr;display:inline-block;background:var(--card);border:2px solid var(--ink);border-radius:6px;padding:2px 8px;font-size:15px}
+.pw button{text-decoration:underline;min-height:44px;padding:0 6px}
+.card{border:2.5px solid var(--ink);border-radius:8px;padding:10px 12px;background:var(--card)}
+.card b{font-size:18px}.card p{margin:4px 0 8px}.card ol{margin:4px 0 8px;padding-inline-start:20px}
+.fl{display:flex;align-items:center;gap:10px;padding:5px 0;font-weight:600;width:100%;text-align:right;min-height:44px}
+.ft{flex:0 0 40px;height:30px;display:grid;place-items:center;font:800 11px As;border:2px solid var(--ink);border-radius:4px}
+.fl.busy{opacity:.5}
+.unl>div{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid #0002}
+.unl i{width:14px;height:30px;border-radius:4px}
+.unl b{margin-left:6px;min-width:64px}
+.cp{border:2px solid var(--ink);border-radius:14px;padding:1px 10px;font-weight:700;font-size:14px;background:var(--card);direction:ltr}
+.hi{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #0002;min-height:52px;width:100%;text-align:right}
+.hi .n{flex:0 0 40px;font:700 34px/1 Ka;color:var(--red);text-align:center}.nf{font-weight:700;font-size:14px;opacity:.65}
+.hix{padding:4px 0 10px 0}
+.back{display:block;color:var(--gold);font-weight:800;margin:0 0 10px;min-height:44px}
+.empty{text-align:center;opacity:.6;padding:30px 0}
+footer{color:var(--paper);opacity:.55;text-align:center;font-size:14px;margin-top:30px}
+footer button{text-decoration:underline;min-height:44px;padding:0 8px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:10px;font-weight:700;z-index:20;box-shadow:0 4px 0 #0008}
+@media(min-width:800px){main{display:grid;grid-template-columns:380px 1fr;gap:24px;align-items:start}.back{display:none}}
+@media(max-width:799px){main.show-det .lst{display:none}main:not(.show-det) .det{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header><h1>התלמידים שלי</h1><p id="sub">גיטרה עם דין</p></header>
+ <section class="lock" id="lock">
+  <form id="lf">
+   <input type="text" name="username" value="dean" autocomplete="username" class="hide" aria-hidden="true" tabindex="-1">
+   <input type="password" id="pw" autocomplete="current-password" placeholder="סיסמת מנהל" aria-label="סיסמת מנהל" required>
+   <button class="go" id="gob" type="submit">כניסה</button>
+   <label class="rem"><input type="checkbox" id="rem"><i></i>לזכור אותי במכשיר הזה</label>
+   <p class="err" id="err" role="alert"></p>
+  </form>
+ </section>
+ <main id="main" class="hide"><section class="lst" id="lst"></section><section class="det" id="det"></section></main>
+ <footer id="foot" class="hide">נוצר על ידי דין קילשטיין · v1.0<br><button id="out">יציאה מהמכשיר הזה</button></footer>
+</div>
+<script>
+'use strict';
+const VERSION='v1.0';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const b64=u=>{let s='';u=new Uint8Array(u);for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
+const aes=raw=>crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+async function openBox(box,pw){
+ const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+ const kek=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:ub64(box.kdf.s),iterations:box.kdf.i},base,{name:'AES-GCM',length:256},false,['decrypt']);
+ const raw=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(box.wk.iv)},kek,ub64(box.wk.ct)));
+ return {raw,data:await withKey(box,raw)};
+}
+async function withKey(box,raw){return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(box.iv)},await aes(raw),ub64(box.ct))))}
+const getJSON=async u=>{const r=await fetch(u,{cache:'no-cache'});if(!r.ok)throw new Error(u);return r.json()};
+const MON=['בינואר','בפברואר','במרץ','באפריל','במאי','ביוני','ביולי','באוגוסט','בספטמבר','באוקטובר','בנובמבר','בדצמבר'];
+const DAYL=['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'];
+const pd=s=>{const[y,m,d]=s.slice(0,10).split('-').map(Number);return new Date(y,m-1,d)};
+const fmt=s=>s?pd(s).getDate()+' '+MON[pd(s).getMonth()]:'';
+const arrows=s=>s.replace(/-/g,' ').replace(/D/g,'↓').replace(/U/g,'↑').replace(/\s+/g,' ').trim();
+function toast(t){document.querySelectorAll('.toast').forEach(e=>e.remove());const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+function nextPill(s){
+ if(!s)return'';const d=new Date(s);if(isNaN(d))return'';const now=new Date(),today=d.toDateString()===now.toDateString();
+ return `<span class="when${today?' today':''}">${today?'היום':DAYL[d.getDay()]} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</span>`;
+}
+let IDX=null,BOX=null,CUR=null,SD=null;
+const here=()=>new URL('.',location.href).href;
+const siteBase=()=>(IDX.site||here()).replace(/\/?$/,'/');
+const linkOf=st=>siteBase()+'#'+st.id;
+const localLink=st=>(IDX.site&&new URL(IDX.site).origin===location.origin?siteBase():here())+'#'+st.id;
+
+async function start(){
+ try{BOX=await getJSON('data/teacher.json')}catch(e){$('#err').textContent='לא נמצאו נתונים';return}
+ const k=LS.get('sp:admin');if(k){try{IDX=await withKey(BOX,ub64(k));return show()}catch(e){LS.del('sp:admin')}}
+ $('#pw').focus();
+}
+$('#lf').addEventListener('submit',async e=>{
+ e.preventDefault();$('#gob').disabled=true;$('#gob').textContent='פותח…';$('#err').textContent='';
+ try{const o=await openBox(BOX,$('#pw').value.trim().toLowerCase());IDX=o.data;if($('#rem').checked)LS.set('sp:admin',b64(o.raw));show()}
+ catch(x){$('#err').textContent='הסיסמה לא נכונה'}
+ $('#gob').disabled=false;$('#gob').textContent='כניסה';
+});
+function show(){
+ $('#lock').classList.add('hide');$('#main').classList.remove('hide');$('#foot').classList.remove('hide');
+ $('#sub').textContent=IDX.students.length===1?'תלמיד אחד':IDX.students.length+' תלמידים';
+ IDX.students.forEach((s,i)=>s.color=i%5);
+ IDX.students.sort((a,b)=>(a.next||'9')<(b.next||'9')?-1:(a.next||'9')>(b.next||'9')?1:a.name.localeCompare(b.name,'he'));
+ list('');if(innerWidth>=800&&IDX.students.length)openStudent(IDX.students[0].id,false);
+ $('#out').onclick=()=>{LS.del('sp:admin');location.reload()};
+}
+function list(q){
+ const L=IDX.students.filter(s=>!q||s.name.includes(q));
+ $('#lst').innerHTML=`<input class="srch" id="q" type="search" placeholder="חיפוש תלמיד" aria-label="חיפוש תלמיד" value="${esc(q)}">`+(L.length?L.map(s=>`<button class="st${CUR&&CUR.id===s.id?' sel':''}" data-id="${s.id}"><span class="av a${s.color}">${esc(s.name[0])}</span><span class="fn"><b>${esc(s.name)}</b>${s.last?`<small>שיעור ${s.last.n} · ${fmt(s.last.date)}</small><em>${esc(s.last.title)}</em>`:'<small>עוד אין שיעורים</small>'}</span>${nextPill(s.next)}</button>`).join(''):'<p class="empty">לא נמצא</p>');
+ const qi=$('#q');qi.oninput=()=>{const v=qi.value;list(v);const n=$('#q');n.focus();n.setSelectionRange(v.length,v.length)};
+ $('#lst').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>openStudent(b.dataset.id,true));
+}
+async function openStudent(id,user){
+ CUR=IDX.students.find(s=>s.id===id);list($('#q')?$('#q').value:'');
+ $('#det').innerHTML='<p class="empty">טוען…</p>';$('#main').classList.add('show-det');if(user&&innerWidth<800)scrollTo(0,0);
+ try{SD=await withKey(await getJSON('data/'+id+'.json'),ub64(CUR.key))}catch(e){$('#det').innerHTML='<p class="empty">לא הצלחתי לפתוח את הנתונים</p>';return}
+ detail();
+}
+function filesHTML(L){return L.files.map((f,i)=>`<button class="fl" data-l="${L.n}" data-f="${i}"><span class="ft">${esc(f.kind)}</span>${esc(f.name)}</button>`).join('')}
+function detail(){
+ const s=CUR,D=SD,L=D.lessons[0],u=D.unlocked,chips=xs=>xs.map(x=>`<span class="cp">${esc(x)}</span>`).join('');
+ let h=`<button class="back" id="back">‹ כל התלמידים</button><div class="dh"><span class="av a${s.color} big">${esc(s.name[0])}</span><div><h2>${esc(s.name)}</h2><p>${D.lessons.length} שיעורים${D.since?' · מ-'+fmt(D.since):''}</p></div></div>
+ <div class="acts"><button class="b1" id="openp">פתיחת הדף</button><button class="b2" id="copy">העתקת קישור</button></div>
+ <p class="pw">סיסמה: <code id="pwv">••••••</code><button id="pws">הצגה</button></p>`;
+ if(L)h+=`<h4>השיעור האחרון · ${fmt(L.date)}</h4><div class="card"><b>${esc(L.title)}</b>${L.summary?`<p>${esc(L.summary)}</p>`:''}${L.tasks.length?`<ol>${L.tasks.map(t=>`<li>${esc(t.text)} (${+t.min} דק׳)</li>`).join('')}</ol>`:''}${filesHTML(L)}</div>`;
+ h+=`<h4>פתוח בכלים</h4><div class="unl"><div><i style="background:#d9694a"></i><b>אקורדים</b>${chips(u.chords)}</div><div><i style="background:#6fa8a0"></i><b>פריטות</b>${chips(u.strums.map(p=>arrows(p.s)))}</div><div><i style="background:#d8b24a"></i><b>טאבים</b>${chips(u.songs.map(x=>x.title))}</div></div>`;
+ if(D.lessons.length>1)h+=`<h4>היסטוריה</h4>`+D.lessons.slice(1).map(x=>`<button class="hi" data-h="${x.n}" aria-expanded="false"><span class="n">${x.n}</span><span class="fn"><b>${esc(x.title)}</b><small>${fmt(x.date)}</small></span><span class="nf">${x.files.length===1?'קובץ אחד':x.files.length?x.files.length+' קבצים':''}</span></button><div class="hix hide" id="h${x.n}">${x.summary?`<p>${esc(x.summary)}</p>`:''}${filesHTML(x)}</div>`).join('');
+ $('#det').innerHTML=h;
+ $('#back').onclick=()=>{$('#main').classList.remove('show-det');scrollTo(0,0)};
+ $('#openp').onclick=()=>{LS.set('sp:tk:'+s.id,s.key);window.open(localLink(s),'_blank')};
+ $('#copy').onclick=()=>copy(`השיעורים שלך עם דין:\n${linkOf(s)}\nסיסמה: ${s.pw}`);
+ $('#pws').onclick=()=>{const v=$('#pwv'),hidden=v.textContent.startsWith('•');v.textContent=hidden?s.pw:'••••••';$('#pws').textContent=hidden?'הסתרה':'הצגה'};
+ $('#det').querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{const o=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',!o);$('#h'+b.dataset.h).classList.toggle('hide',o)});
+ $('#det').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>download(D.lessons.find(x=>x.n==b.dataset.l).files[+b.dataset.f],b));
+}
+async function copy(t){
+ try{await navigator.clipboard.writeText(t);toast('הועתק – אפשר להדביק בוואטסאפ');return}catch(e){}
+ const ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();
+ toast(ok?'הועתק – אפשר להדביק בוואטסאפ':'לא הצלחתי להעתיק');
+}
+async function download(f,btn){
+ if(btn.classList.contains('busy'))return;btn.classList.add('busy');
+ try{const r=await fetch('files/'+f.fid+'.bin',{cache:'no-cache'}),u=new Uint8Array(await r.arrayBuffer());
+  const bytes=await crypto.subtle.decrypt({name:'AES-GCM',iv:u.subarray(0,12)},await aes(ub64(CUR.key)),u.subarray(12));
+  const mime={pdf:'application/pdf',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg'}[f.ext]||'application/octet-stream';
+  const url=URL.createObjectURL(new Blob([bytes],{type:mime})),a=document.createElement('a');a.href=url;a.download=f.name+'.'+f.ext;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}
+ catch(e){toast('ההורדה לא הצליחה')}
+ btn.classList.remove('busy');
+}
+start();
+</script>
+</body>
+</html>
