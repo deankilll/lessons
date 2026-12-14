@@ -132,6 +132,23 @@ footer button{text-decoration:underline;min-height:44px;padding:0 8px}
 .tunehint b{flex:1}.tunehint em{font-style:normal;font-weight:800}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:10px;font-weight:700;z-index:20;box-shadow:0 4px 0 #0008;max-width:90vw;text-align:center}
 
+
+/* views inside the page */
+html.locked,html.locked body{overflow:hidden;height:100%}
+html.inview .wrap>header{display:none}
+.view{min-height:100vh}
+.view.framed{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;background:var(--bg)}
+.vbar{display:flex;align-items:center;gap:10px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));background:var(--bg);color:var(--paper);border-bottom:3px solid var(--c,var(--gold))}
+.vbar .back{flex:0 0 auto;min-height:44px;padding:0 14px;border-radius:22px;background:var(--gold);color:var(--ink);font-weight:800;box-shadow:0 3px 0 #0008}
+.vt{flex:1;text-align:center;min-width:0}.vt h3{font:700 34px/1 Ka;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vt p{font-weight:700;color:var(--gold);font-size:14px}
+.vx{flex:0 0 auto;min-width:76px;display:flex;justify-content:flex-end}
+.seg{display:flex;background:#ffffff14;border-radius:22px;padding:3px}.seg button{min-height:38px;padding:0 10px;border-radius:19px;font-weight:800;font-size:14px;color:var(--paper)}
+.seg button[aria-pressed=true]{background:var(--paper);color:var(--ink)}
+.vb{flex:1;position:relative;display:flex;flex-direction:column}
+.vb iframe{flex:1;width:100%;border:0;background:#e9e0cb;opacity:0;transition:opacity .2s}.vb iframe.on{opacity:1}
+.loading{position:absolute;top:40px;left:0;right:0;text-align:center;color:var(--paper);opacity:.7;font-weight:700}
+.vpaper{background:var(--paper);margin:16px auto;padding:16px;max-width:620px;transform:rotate(-.3deg)}
+@media(max-width:420px){.vt h3{font-size:28px}.seg button{padding:0 8px;font-size:13px}}
 @media(min-width:800px){
  main{display:grid;grid-template-columns:1.6fr 1fr;gap:34px;align-items:start}
  main.solo{grid-template-columns:minmax(0,720px);justify-content:center}
@@ -149,7 +166,7 @@ footer button{text-decoration:underline;min-height:44px;padding:0 8px}
  <section class="lock hide" id="lock">
   <form id="lf" autocomplete="on">
    <input type="text" name="username" autocomplete="username" class="hide" aria-hidden="true" tabindex="-1">
-   <input type="password" id="pw" autocomplete="current-password" placeholder="הסיסמה שקיבלת מדין" aria-label="סיסמה" required>
+   <input type="password" id="pw" inputmode="numeric" pattern="[0-9]*" autocomplete="current-password" placeholder="הקוד שקיבלת מדין" aria-label="קוד" required>
    <button class="go" id="gob" type="submit">פתיחה</button>
    <label class="rem"><input type="checkbox" id="rem" checked><i></i>לזכור אותי במכשיר הזה</label>
    <p class="err" id="err" role="alert"></p>
@@ -159,7 +176,7 @@ footer button{text-decoration:underline;min-height:44px;padding:0 8px}
 </div>
 <script>
 'use strict';
-const VERSION='v1.2';
+const VERSION='v1.3';
 const ORIGIN='https://deankilll.github.io';
 const URLS={tab:ORIGIN+'/tabstorage/',strum:ORIGIN+'/strumstorage/',chord:ORIGIN+'/guitar-chord-sheet/',wtk:ORIGIN+'/whatsthekey/'};
 const $=s=>document.querySelector(s);
@@ -274,7 +291,7 @@ $('#lf').addEventListener('submit',async e=>{
  e.preventDefault();const pw=$('#pw').value.trim().toLowerCase();if(!pw)return;
  $('#gob').disabled=true;$('#gob').textContent='פותח…';$('#err').textContent='';
  try{const o=await openBox(BOX,pw);KEY=o.raw;D=o.data;if($('#rem').checked)LS.set('sp:k:'+ID,b64(KEY));$('#lock').classList.add('hide');render()}
- catch(x){$('#err').textContent='הסיסמה לא נכונה';$('#pw').select()}
+ catch(x){$('#err').textContent='הקוד לא נכון';$('#pw').select()}
  $('#gob').disabled=false;$('#gob').textContent='פתיחה';
 });
 
@@ -329,10 +346,10 @@ function wire(root,L){
   if(on){b.classList.add('pop');setTimeout(()=>b.classList.remove('pop'),160)}});
 }
 function doDid(L,x){
- if(x.type==='strum')return void window.open(strumLink(x),'_blank');
- if(x.type==='metronome')return void window.open(metLink(x.bpm,L.tuning),'_blank');
- if(x.type==='tab')return handoff(URLS.tab+'?student=1#from-student',()=>fileMsg('sp-tab',x.file,{title:x.title,track:Number.isInteger(x.track)?x.track:undefined}));
- if(x.type==='chords')return chordsSheet();
+ if(x.type==='strum')return toolView('strum',x.name||'פריטה',arrows(x.s),strumUrl('#p='+b64e({n:x.name||'פריטה',m:x.m,r:+x.res,s:x.s})));
+ if(x.type==='metronome')return toolView('met','מטרונום',x.bpm+' BPM',URLS.wtk+'?embed=1#m='+x.bpm+tuneTail(L.tuning));
+ if(x.type==='tab')return toolView('tab',x.title,x.bars||'',URLS.tab+'?student=1#from-student',()=>fileMsg('sp-tab',x.file,{title:x.title,track:Number.isInteger(x.track)?x.track:undefined}));
+ if(x.type==='chords')return chordsView();
 }
 async function download(f,btn){
  if(btn.classList.contains('busy'))return;btn.classList.add('busy');
@@ -342,58 +359,95 @@ async function download(f,btn){
  btn.classList.remove('busy');
 }
 
-/* ---------- tools & sheets ---------- */
+/* ---------- tools & views: everything opens inside this page ---------- */
+const strumUrl=h=>URLS.strum+'?embed=1'+h;
 function tool(k){
- const L=D.lessons[0];
- if(k==='tab')return void window.open(URLS.tab+'?student=1','_blank');
- if(k==='tune')return void window.open(tunerLink(L?L.tuning:'std'),'_blank');
- if(k==='chord')return chordsSheet();
- if(k==='strum')return strumSheet();
- if(k==='met')return metSheet();
+ const L=D.lessons[0],t=L?L.tuning:'std';
+ if(k==='tab')return toolView('tab','טאבים','',URLS.tab+'?student=1');
+ if(k==='tune')return toolView('tune','טיונר',TUNE[t]||'',URLS.wtk+'?embed=1#tune='+(t||'std'));
+ if(k==='met'){const m=L&&L.did.find(x=>x.type==='metronome'),bpm=m?m.bpm:80;return toolView('met','מטרונום','ותופים',URLS.wtk+'?embed=1#m='+bpm+tuneTail(t))}
+ if(k==='chord')return chordsView();
+ if(k==='strum')return strumView();
 }
-let lastFocus=null;
-function sheet(k,title,sub,body,wireFn){
- closeSheet();lastFocus=document.activeElement;
- const ov=document.createElement('div');ov.className='ov';ov.onclick=closeSheet;
- const s=document.createElement('div');s.className='sheet k-'+k;s.setAttribute('role','dialog');s.setAttribute('aria-modal','true');s.setAttribute('aria-label',title);
- s.innerHTML=`<div class="band"><button class="x" aria-label="סגירה">✕</button><h3>${esc(title)}</h3><p>${esc(sub)}</p></div><div class="sb">${body}</div>`;
- document.body.append(ov,s);s.querySelector('.x').onclick=closeSheet;wireFn&&wireFn(s);s.querySelector('.x').focus();
- document.addEventListener('keydown',escKey);
+/* the look of each tool inside this page (same site, so the page can style it) */
+const F=n=>new URL('fonts/'+n,location.href).href;
+const FONTS=[['As',400,'assistant',400],['As',600,'assistant',600],['As',800,'assistant',800],['Ka',700,'karantina',700]].map(([f,w,n,ww])=>
+ `@font-face{font-family:Sp${f};font-weight:${w};src:url(${F(n+'-hebrew-'+ww+'-normal.woff2')}) format('woff2');unicode-range:U+0590-05FF,U+FB1D-FB4F}@font-face{font-family:Sp${f};font-weight:${w};src:url(${F(n+'-latin-'+ww+'-normal.woff2')}) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}`).join('');
+const PAL='--sp-bg:#e9e0cb;--sp-paper:#f1ead9;--sp-card:#fff8e8;--sp-ink:#181614;--sp-mut:#6d6457;--sp-line:#d6c9aa;--sp-red:#b32d22';
+const THEME={
+ wtk:`:root,[data-theme]{${PAL};color-scheme:light!important;--bg:var(--sp-bg)!important;--card:var(--sp-card)!important;--sub:var(--sp-paper)!important;--tx:var(--sp-ink)!important;--mut:var(--sp-mut)!important;--bd:var(--sp-line)!important;--ac:var(--sp-red)!important;--acf:var(--sp-red)!important;--acbg:#f3dcd7!important;--ring:rgba(179,45,34,.25)!important;--ok:#2f7d5b!important}
+  :root{padding-top:0!important}header.bar,nav.nav,.subs,footer{display:none!important}html body .spgo{background:var(--sp-red)!important;border-color:var(--sp-red)!important}body{font-family:SpAs,system-ui,sans-serif!important}`,
+ tab:`:root,[data-theme]{${PAL};color-scheme:light!important;--desk:var(--sp-bg)!important;--panel:var(--sp-paper)!important;--ink:var(--sp-ink)!important;--mut:var(--sp-mut)!important;--line:var(--sp-line)!important;--key:var(--sp-card)!important;--key2:#ece3cf!important;--acc:var(--sp-red)!important}
+  body{font-family:SpAs,system-ui,sans-serif!important}header.top h1{display:none!important}`,
+ strum:`:root,[data-theme]{${PAL};--bg:var(--sp-bg)!important;--card:var(--sp-card)!important;--ink:var(--sp-ink)!important;--line:var(--sp-line)!important;--mut:var(--sp-mut)!important;--play:var(--sp-red)!important;--playfg:#fff!important}body{font-family:SpAs,system-ui,sans-serif!important;background:var(--sp-bg)!important}body>header,header .logo{display:none!important}`,
+ chord:`html,body{background:#e9e0cb!important;font-family:SpAs,system-ui,sans-serif!important}header.no-print,nav.no-print,footer.no-print{display:none!important}main,#sheetPanel,#chartPanel{background:transparent!important}`
+};
+function styleFrame(f,k){
+ try{const d=f.contentDocument;if(!d)return;
+  if(k==='chord'){d.documentElement.classList.remove('dark')}
+  if(!d.getElementById('sp-theme')){const st=d.createElement('style');st.id='sp-theme';st.textContent=FONTS+THEME[k==='tune'||k==='met'?'wtk':k];(d.head||d.documentElement).appendChild(st)}
+ }catch(e){}
 }
-function escKey(e){if(e.key==='Escape')closeSheet()}
-function closeSheet(){document.querySelectorAll('.ov,.sheet').forEach(e=>e.remove());document.removeEventListener('keydown',escKey);if(lastFocus){lastFocus.focus&&lastFocus.focus();lastFocus=null}}
+/* view stack: a tool or a list replaces the page; "back" (or the phone's back) returns to the lesson */
+const VIEWS=[];let pageY=0;
+function pushView(k,title,sub,build){
+ if(!VIEWS.length)pageY=scrollY;
+ const v=document.createElement('section');v.className='view k-'+k;
+ v.innerHTML=`<div class="vbar"><button class="back" aria-label="חזרה">‹ חזרה</button><div class="vt"><h3>${esc(title)}</h3>${sub?`<p dir="auto">${esc(sub)}</p>`:''}</div><div class="vx"></div></div><div class="vb"></div>`;
+ VIEWS.forEach(x=>x.classList.add('hide'));$('#page').classList.add('hide');document.documentElement.classList.add('inview');document.getElementById('app').appendChild(v);VIEWS.push(v);
+ v.querySelector('.back').onclick=()=>history.back();
+ history.pushState({spv:VIEWS.length},'');
+ build(v.querySelector('.vb'),v);scrollTo(0,0);
+ v.querySelector('.back').focus({preventScroll:true});
+}
+function popView(){
+ const v=VIEWS.pop();if(!v)return;v.remove();
+ if(VIEWS.length)VIEWS[VIEWS.length-1].classList.remove('hide');
+ else{$('#page').classList.remove('hide');document.documentElement.classList.remove('locked','inview');scrollTo(0,pageY)}
+}
+addEventListener('popstate',()=>{while(VIEWS.length>(history.state&&history.state.spv||0))popView()});
+function toolView(k,title,sub,src,make,extra){
+ pushView(k,title,sub,(body,v)=>{
+  document.documentElement.classList.add('locked');v.classList.add('framed');
+  body.innerHTML=`<p class="loading">טוען…</p><iframe title="${esc(title)}" allow="microphone; autoplay; clipboard-write" src="${esc(src)}"></iframe>`;
+  const f=body.querySelector('iframe');
+  f.addEventListener('load',()=>{styleFrame(f,k);setTimeout(()=>styleFrame(f,k),400);f.classList.add('on');const l=body.querySelector('.loading');l&&l.remove()});
+  if(make){const ready=make();let done=false;
+   const on=async e=>{if(e.source!==f.contentWindow||!e.data||e.data.type!=='sp-ready'||done)return;done=true;removeEventListener('message',on);
+    try{f.contentWindow.postMessage(await ready,location.origin===ORIGIN?ORIGIN:'*')}catch(x){toast('לא הצלחתי לפתוח את הקובץ')}};
+   addEventListener('message',on);}
+  extra&&extra(v,f);
+ });
+}
 function recentChords(){
  const out=[];D.lessons.slice(0,2).forEach(L=>L.did.forEach(x=>{if(x.type==='chords')x.chords.forEach(c=>{if(!out.includes(c))out.push(c)})}));
  return out.length?out:D.unlocked.chords.slice(-4);
 }
-function chordsSheet(){
+function chordsView(){
  const L=D.lessons[0],newC=L?L.did.filter(x=>x.type==='chords').flatMap(x=>x.new||[]):[];
  const rc=recentChords(),files=D.chordFiles;
- let b=`<div class="chips">${rc.map(c=>`<div class="chip">${newC.includes(c)?'<i class="new">חדש</i>':''}<b>${esc(c)}</b>${chordSVG(c)}</div>`).join('')}</div>`;
- if(files.length)b+=`<h5 class="sh5">הדפים שלי</h5>`+files.map((f,i)=>`<div class="cf"><span class="fn"><b>${esc(f.title)}</b><small dir="auto">שיעור ${f.lesson} · ${esc(f.chords.join(' '))}${f.capo?' · קאפו בסריג '+f.capo:''}</small></span><button class="mini" data-cf="${i}" data-v="chart">צ׳ארט</button><button class="mini" data-cf="${i}" data-v="sheet">אקורדים</button></div>`).join('');
- b+=`<button class="main" id="allc">כל האקורדים שלי · ${D.unlocked.chords.length}</button>`;
- sheet('chord','אקורדים','מה שתרגלנו לאחרונה',b,s=>{
-  s.querySelectorAll('[data-cf]').forEach(btn=>btn.onclick=()=>{const f=files[+btn.dataset.cf],v=btn.dataset.v;
-   handoff(URLS.chord+'?student=1#from-student',async()=>f.file?fileMsg('sp-chords',f.file,{view:v,title:f.title,capo:f.capo,chords:f.chords}):{type:'sp-chords',view:v,title:f.title,chords:f.chords,capo:f.capo})});
-  s.querySelector('#allc').onclick=()=>handoff(URLS.chord+'?student=1#from-student',async()=>({type:'sp-chords',view:'sheet',title:'האקורדים של '+D.name,chords:D.unlocked.chords,capo:0}));
+ pushView('chord','אקורדים','מה שתרגלנו לאחרונה',body=>{
+  let b=`<div class="chips">${rc.map(c=>`<div class="chip">${newC.includes(c)?'<i class="new">חדש</i>':''}<b>${esc(c)}</b>${chordSVG(c)}</div>`).join('')}</div>`;
+  if(files.length)b+=`<h5 class="sh5">הדפים שלי</h5>`+files.map((f,i)=>`<div class="cf"><span class="fn"><b>${esc(f.title)}</b><small dir="auto">שיעור ${f.lesson} · ${esc(f.chords.join(' '))}${f.capo?' · קאפו בסריג '+f.capo:''}</small></span><button class="mini" data-cf="${i}" data-v="chart">צ׳ארט</button><button class="mini" data-cf="${i}" data-v="sheet">אקורדים</button></div>`).join('');
+  b+=`<button class="main" id="allc">כל האקורדים שלי · ${D.unlocked.chords.length}</button>`;
+  body.innerHTML=`<div class="vpaper">${b}</div>`;
+  body.querySelectorAll('[data-cf]').forEach(btn=>btn.onclick=()=>{const f=files[+btn.dataset.cf];chordTool(f.title,btn.dataset.v,async()=>f.file?fileMsg('sp-chords',f.file,{view:btn.dataset.v,title:f.title,capo:f.capo,chords:f.chords}):{type:'sp-chords',view:btn.dataset.v,title:f.title,chords:f.chords,capo:f.capo})});
+  body.querySelector('#allc').onclick=()=>chordTool('כל האקורדים שלי','sheet',async()=>({type:'sp-chords',view:'sheet',title:'האקורדים של '+D.name,chords:D.unlocked.chords,capo:0}));
  });
 }
-function strumSheet(){
+function chordTool(title,view,make){
+ toolView('chord',title,'',URLS.chord+'?student=1#from-student',make,(v,f)=>{
+  const x=v.querySelector('.vx');x.innerHTML=`<div class="seg" role="group" aria-label="תצוגה"><button data-m="chart">צ׳ארט</button><button data-m="editor">אקורדים</button></div>`;
+  const mark=m=>x.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));mark(view==='chart'?'chart':'editor');
+  x.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{try{const t=f.contentDocument.querySelector(`[data-mode="${b.dataset.m}"]`);t&&t.click();mark(b.dataset.m)}catch(e){}});
+ });
+}
+function strumView(){
  const list=D.unlocked.strums;
- const b=list.map((p,i)=>`<button class="pat" data-p="${i}">${patGrid(p)}<small>${esc(p.name||'')}${p.name?' · ':''}שיעור ${p.lesson}${p.lesson===(D.lessons[0]||{}).n?' · <i class="new">חדש</i>':''}</small></button>`).join('')+(list.length?`<button class="main" id="alls">לנגן ב-StrumStorage</button>`:'');
- sheet('strum','פריטות',list.length+' דפוסים',b,s=>{
-  s.querySelectorAll('[data-p]').forEach(btn=>btn.onclick=()=>window.open(strumLink(list[+btn.dataset.p]),'_blank'));
-  const a=s.querySelector('#alls');a&&(a.onclick=()=>window.open(strumSheetLink(list,'הפריטות של '+D.name),'_blank'));
- });
-}
-function metSheet(){
- const L=D.lessons[0],m=L&&L.did.find(x=>x.type==='metronome'),bpm=m?m.bpm:80,dk=m&&DRUMS[m.drums]?m.drums:'rock',t=L?L.tuning:'std';
- let b=`<div class="tempo"><b>${bpm}</b><small>BPM${m?' · מהשיעור האחרון':''}</small></div><div class="two"><button class="big k-met" id="mm">${I.met}מטרונום</button><button class="big k-met" id="md">${I.drum}תופים<small>${esc(DRUMS[dk].name)}</small></button></div>`;
- if(t&&t!=='std')b+=`<button class="tunehint" id="mt"><span>${I.tune}</span><b>השיר בכיוון ${esc(TUNE[t]||t)}</b><em>לכוון קודם ‹</em></button>`;
- sheet('met','מטרונום','ותופים',b,s=>{
-  s.querySelector('#mm').onclick=()=>window.open(metLink(bpm,t),'_blank');
-  s.querySelector('#md').onclick=()=>window.open(drumLink(bpm,dk,t),'_blank');
-  const mt=s.querySelector('#mt');mt&&(mt.onclick=()=>window.open(tunerLink(t),'_blank'));
+ pushView('strum','פריטות',list.length+' דפוסים',body=>{
+  body.innerHTML=`<div class="vpaper">${list.map((p,i)=>`<button class="pat" data-p="${i}">${patGrid(p)}<small>${esc(p.name||'')}${p.name?' · ':''}שיעור ${p.lesson}${p.lesson===(D.lessons[0]||{}).n?' · <i class="new">חדש</i>':''}</small></button>`).join('')}${list.length?`<button class="main" id="alls">לנגן את כולם</button>`:''}</div>`;
+  body.querySelectorAll('[data-p]').forEach(btn=>btn.onclick=()=>{const p=list[+btn.dataset.p];toolView('strum',p.name||'פריטה',arrows(p.s),strumUrl('#p='+b64e({n:p.name||'פריטה',m:p.m,r:+p.res,s:p.s})))});
+  const a=body.querySelector('#alls');a&&(a.onclick=()=>{const m=list[0].m;toolView('strum','הפריטות שלי','',strumUrl('#s='+b64e({t:'הפריטות של '+D.name,m,f:0,r:list.filter(x=>x.m===m).map(x=>[+x.res,x.s,x.name||''])})))});
  });
 }
 start();

@@ -78,14 +78,14 @@ footer button{text-decoration:underline;min-height:44px;padding:0 8px}
  <section class="lock" id="lock">
   <form id="lf">
    <input type="text" name="username" value="dean" autocomplete="username" class="hide" aria-hidden="true" tabindex="-1">
-   <input type="password" id="pw" autocomplete="current-password" placeholder="סיסמת מנהל" aria-label="סיסמת מנהל" required>
+   <input type="password" id="pw" inputmode="numeric" autocomplete="current-password" placeholder="קוד מורה" aria-label="סיסמת מנהל" required>
    <button class="go" id="gob" type="submit">כניסה</button>
    <label class="rem"><input type="checkbox" id="rem"><i></i>לזכור אותי במכשיר הזה</label>
    <p class="err" id="err" role="alert"></p>
   </form>
  </section>
  <main id="main" class="hide"><section class="lst" id="lst"></section><section class="det" id="det"></section></main>
- <footer id="foot" class="hide">נוצר על ידי דין קילשטיין · v1.0<br><button id="out">יציאה מהמכשיר הזה</button></footer>
+ <footer id="foot" class="hide">נוצר על ידי דין קילשטיין · v1.1<br><button id="out">יציאה מהמכשיר הזה</button></footer>
 </div>
 <script>
 'use strict';
