@@ -66,6 +66,10 @@ h4{font:700 26px/1 Ka;text-align:center;margin:22px 0 8px;border-bottom:2.5px so
 .back{display:block;color:var(--gold);font-weight:800;margin:0 0 10px;min-height:44px}
 .empty{text-align:center;opacity:.6;padding:30px 0}
 footer{color:var(--paper);opacity:.55;text-align:center;font-size:14px;margin-top:30px}
+.setup{max-width:520px;margin:0 auto 18px;background:var(--paper);border:3px solid var(--gold);border-radius:6px;padding:14px 16px}
+.setup h3{font:700 32px/1 Ka;text-align:center;margin-bottom:6px}.setup p{text-align:center;font-weight:600;margin:6px 0}
+.setup input{width:100%;font:600 18px As;padding:12px;border:2.5px solid var(--ink);border-radius:8px;background:var(--card);text-align:center;direction:ltr;margin-top:8px}
+.setup .err{color:var(--red)}.setup .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 footer button{text-decoration:underline;min-height:44px;padding:0 8px}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:10px;font-weight:700;z-index:20;box-shadow:0 4px 0 #0008}
 @media(min-width:800px){main{display:grid;grid-template-columns:380px 1fr;gap:24px;align-items:start}.back{display:none}}
@@ -78,18 +82,19 @@ footer button{text-decoration:underline;min-height:44px;padding:0 8px}
  <section class="lock" id="lock">
   <form id="lf">
    <input type="text" name="username" value="dean" autocomplete="username" class="hide" aria-hidden="true" tabindex="-1">
-   <input type="password" id="pw" inputmode="numeric" autocomplete="current-password" placeholder="קוד מורה" aria-label="סיסמת מנהל" required>
+   <input type="password" id="pw" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="current-password" placeholder="קוד מורה" aria-label="סיסמת מנהל" required>
    <button class="go" id="gob" type="submit">כניסה</button>
    <label class="rem"><input type="checkbox" id="rem"><i></i>לזכור אותי במכשיר הזה</label>
    <p class="err" id="err" role="alert"></p>
   </form>
  </section>
+ <section class="setup hide" id="setup"></section>
  <main id="main" class="hide"><section class="lst" id="lst"></section><section class="det" id="det"></section></main>
- <footer id="foot" class="hide">נוצר על ידי דין קילשטיין · v1.1<br><button id="out">יציאה מהמכשיר הזה</button></footer>
+ <footer id="foot" class="hide">נוצר על ידי דין קילשטיין · v1.2<br><button id="out">יציאה מהמכשיר הזה</button></footer>
 </div>
 <script>
 'use strict';
-const VERSION='v1.0';
+const VERSION='v1.2';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -103,6 +108,29 @@ async function openBox(box,pw){
  return {raw,data:await withKey(box,raw)};
 }
 async function withKey(box,raw){return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(box.iv)},await aes(raw),ub64(box.ct))))}
+/*crypto-v2*/
+const te=new TextEncoder(),td=new TextDecoder(),EC={name:'ECDH',namedCurve:'P-256'},rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+async function kekOf(pw,salt,it,use){const base=await crypto.subtle.importKey('raw',te.encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:it},base,{name:'AES-GCM',length:256},false,use)}
+async function sharedKey(priv,pub){const bits=await crypto.subtle.deriveBits({name:'ECDH',public:pub},priv,256);const h=await crypto.subtle.importKey('raw',bits,'HKDF',false,['deriveKey']);return crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:new Uint8Array(32),info:te.encode('sp-index-v2')},h,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+const pubOnly=j=>({kty:j.kty,crv:j.crv,x:j.x,y:j.y});
+async function sealEntry(pubJwk,obj){
+ const pub=await crypto.subtle.importKey('jwk',pubOnly(pubJwk),EC,false,[]),eph=await crypto.subtle.generateKey(EC,true,['deriveBits']),k=await sharedKey(eph.privateKey,pub),iv=rnd(12);
+ return {id:obj.id,epk:pubOnly(await crypto.subtle.exportKey('jwk',eph.publicKey)),iv:b64(iv),ct:b64(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,te.encode(JSON.stringify(obj))))};
+}
+async function openV2(box,raw){
+ const priv=await crypto.subtle.importKey('pkcs8',raw,EC,false,['deriveBits']),students=[];
+ for(const e of box.st){const k=await sharedKey(priv,await crypto.subtle.importKey('jwk',e.epk,EC,false,[]));students.push(JSON.parse(td.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(e.iv)},k,ub64(e.ct)))))}
+ return {site:box.site,students};
+}
+async function unlockV2(box,pw){const kek=await kekOf(pw,ub64(box.kdf.s),box.kdf.i,['decrypt']);const raw=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(box.priv.iv)},kek,ub64(box.priv.ct)));return {raw,data:await openV2(box,raw)}}
+async function makeV2(idx,pw){
+ const kp=await crypto.subtle.generateKey(EC,true,['deriveBits']),pub=pubOnly(await crypto.subtle.exportKey('jwk',kp.publicKey)),raw=new Uint8Array(await crypto.subtle.exportKey('pkcs8',kp.privateKey));
+ const salt=rnd(16),it=600000,kek=await kekOf(pw,salt,it,['encrypt']),iv=rnd(12),st=[];
+ for(const x of idx.students){const c={...x};delete c.color;st.push(await sealEntry(pub,c))}
+ const out={v:2};if(idx.site)out.site=idx.site;
+ return Object.assign(out,{kdf:{s:b64(salt),i:it},pub,priv:{iv:b64(iv),ct:b64(await crypto.subtle.encrypt({name:'AES-GCM',iv},kek,raw))},st});
+}
+/*end-crypto-v2*/
 const getJSON=async u=>{const r=await fetch(u,{cache:'no-cache'});if(!r.ok)throw new Error(u);return r.json()};
 const MON=['בינואר','בפברואר','במרץ','באפריל','במאי','ביוני','ביולי','באוגוסט','בספטמבר','באוקטובר','בנובמבר','בדצמבר'];
 const DAYL=['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'];
@@ -122,12 +150,12 @@ const localLink=st=>(IDX.site&&new URL(IDX.site).origin===location.origin?siteBa
 
 async function start(){
  try{BOX=await getJSON('data/teacher.json')}catch(e){$('#err').textContent='לא נמצאו נתונים';return}
- const k=LS.get('sp:admin');if(k){try{IDX=await withKey(BOX,ub64(k));return show()}catch(e){LS.del('sp:admin')}}
+ const k=LS.get('sp:admin');if(k){try{IDX=BOX.v===2?await openV2(BOX,ub64(k)):await withKey(BOX,ub64(k));return show()}catch(e){LS.del('sp:admin')}}
  $('#pw').focus();
 }
 $('#lf').addEventListener('submit',async e=>{
  e.preventDefault();$('#gob').disabled=true;$('#gob').textContent='פותח…';$('#err').textContent='';
- try{const o=await openBox(BOX,$('#pw').value.trim().toLowerCase());IDX=o.data;if($('#rem').checked)LS.set('sp:admin',b64(o.raw));show()}
+ try{const pw=$('#pw').value.trim().toLowerCase(),o=BOX.v===2?await unlockV2(BOX,pw):await openBox(BOX,pw);IDX=o.data;if($('#rem').checked)LS.set('sp:admin',b64(o.raw));show()}
  catch(x){$('#err').textContent='הסיסמה לא נכונה'}
  $('#gob').disabled=false;$('#gob').textContent='כניסה';
 });
@@ -138,6 +166,25 @@ function show(){
  IDX.students.sort((a,b)=>(a.next||'9')<(b.next||'9')?-1:(a.next||'9')>(b.next||'9')?1:a.name.localeCompare(b.name,'he'));
  list('');if(innerWidth>=800&&IDX.students.length)openStudent(IDX.students[0].id,false);
  $('#out').onclick=()=>{LS.del('sp:admin');location.reload()};
+ if(BOX.v!==2)setup();
+}
+function setup(){
+ const el=$('#setup');el.classList.remove('hide');
+ el.innerHTML=`<h3>קוד מורה קבוע</h3><p>הקוד הנוכחי זמני וקל לניחוש. בחר קוד של 12 תווים לפחות.</p><form id="sf"><input type="password" id="n1" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="new-password" placeholder="קוד חדש" aria-label="קוד חדש" required><input type="password" id="n2" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="new-password" placeholder="שוב את הקוד החדש" aria-label="אישור הקוד החדש" required><button class="go" id="sb" type="submit">יצירת קובץ חדש</button><p class="err" id="serr" role="alert"></p></form>`;
+ $('#sf').onsubmit=async e=>{
+  e.preventDefault();const a=$('#n1').value.trim().toLowerCase(),b=$('#n2').value.trim().toLowerCase();
+  if(a.length<12){$('#serr').textContent='צריך לפחות 12 תווים';return}
+  if(a!==b){$('#serr').textContent='שני הקודים לא זהים';return}
+  if(/^(.)\1+$/.test(a)||/^\d+$/.test(a)){$('#serr').textContent='כדאי קוד עם אותיות ולא תו אחד שחוזר';return}
+  $('#sb').disabled=true;$('#sb').textContent='יוצר…';$('#serr').textContent='';
+  try{
+   const box=await makeV2(IDX,a),chk=await unlockV2(box,a);if(chk.data.students.length!==IDX.students.length)throw 0;
+   const file=new File([JSON.stringify(box)],'teacher.json',{type:'application/json'}),canShare=!!(navigator.canShare&&navigator.canShare({files:[file]}));
+   el.innerHTML=`<h3>הקובץ מוכן</h3><p>שלח את הקובץ teacher.json ל־Claude בשיחה, והוא יעלה אותו לאתר. עד אז נכנסים עם הקוד הישן.</p><div class="row">${canShare?'<button class="go" id="shr">שיתוף</button>':''}<button class="go" id="sav"${canShare?'':' style="grid-column:1/-1"'}>שמירת הקובץ</button></div>`;
+   $('#sav').onclick=()=>{const u=URL.createObjectURL(file),l=document.createElement('a');l.href=u;l.download='teacher.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)};
+   if(canShare)$('#shr').onclick=()=>navigator.share({files:[file]}).catch(()=>{});
+  }catch(x){$('#serr').textContent='משהו השתבש, אפשר לנסות שוב';$('#sb').disabled=false;$('#sb').textContent='יצירת קובץ חדש'}
+ };
 }
 function list(q){
  const L=IDX.students.filter(s=>!q||s.name.includes(q));
