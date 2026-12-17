@@ -8,3 +8,10 @@
 - קובץ תלמיד מוצפן: `node tools/index-v2.mjs student plain.json CODE data/ID.json` (מדפיס את מפתח הנתונים)
 - קובץ שיעור: `node tools/index-v2.mjs file in.pdf KEY files/FID.bin`
 - רשומה ברשימת המורה: `node tools/index-v2.mjs entry data/teacher.json entry.json`
+
+## עריכה מדף המורה (גרסה 1.3)
+דף המורה יכול להוסיף, לערוך ולמחוק תלמידים ושיעורים, ולשמור ישר לאתר.
+- צריך מפתח GitHub מסוג fine-grained, רק לאתר הזה, עם הרשאת Contents: Read and write. המפתח נשמר במכשיר מוצפן תחת קוד המורה.
+- כל שמירה היא commit אחד: קובץ התלמיד, הקבצים המוצפנים ורשומת התלמיד ב-`data/teacher.json`.
+- מה שפתוח לתלמיד בכלים (אקורדים, פריטות, טאבים) מחושב מהשיעורים. פריטים ישנים בלי שיעור נשמרים בשדה `extra`.
+- קובץ Guitar Pro בשיעור הופך לטאב בכלי הטאבים. סרטון נשמר כקישור בשדה `video` של השיעור.

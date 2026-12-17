@@ -20,7 +20,7 @@
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{overflow-x:clip}
 body{font-family:As,system-ui,sans-serif;font-size:16px;line-height:1.4;background:var(--bg);color:var(--ink);min-height:100vh}
-button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .hide{display:none!important}
 .wrap{max-width:1200px;margin:0 auto;padding:0 16px 30px}
@@ -71,8 +71,26 @@ footer{color:var(--paper);opacity:.55;text-align:center;font-size:14px;margin-to
 .setup input{width:100%;font:600 18px As;padding:12px;border:2.5px solid var(--ink);border-radius:8px;background:var(--card);text-align:center;direction:ltr;margin-top:8px}
 .setup .err{color:var(--red)}.setup .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 footer button{text-decoration:underline;min-height:44px;padding:0 8px}
+.newb{display:block;width:100%;margin:10px 0 8px;min-height:48px;font-weight:800;border-radius:10px;background:var(--ink);color:var(--paper);box-shadow:0 4px 0 #0005}
+.ed{font-weight:800;text-decoration:underline;min-height:44px;padding:0 6px;font-size:15px}
+.card .ed{display:block;margin:4px auto 0}
+.vl{display:inline-block;margin:2px 0 6px;font-weight:800;color:var(--red)}
+.fh{font:700 34px/1.05 Ka;text-align:center;margin:2px 0 8px}
+.hint{text-align:center;font-weight:600;opacity:.75;margin:6px 0}.hint a{color:var(--red);font-weight:800}
+.frm label,.frm .lbl{display:block;font-weight:800;margin-top:12px}
+.frm input,.frm textarea,.frm select{display:block;width:100%;margin-top:4px;font-weight:600;font-size:17px;padding:10px 12px;border:2.5px solid var(--ink);border-radius:8px;background:var(--card);min-height:48px}
+.frm textarea{resize:vertical;min-height:84px}
+.frm fieldset{border:0;border-top:2.5px solid var(--ink);margin-top:18px;padding-top:4px}.frm legend{font:700 24px/1 Ka;padding-left:8px;margin:0 auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.trow{display:flex;gap:6px;align-items:center;margin-top:6px}.trow input{margin-top:0}
+.trow .tm{flex:0 0 64px;text-align:center;padding:10px 4px}.trow .u{font-weight:700;font-size:14px}.trow .sp{flex:0 0 46%}
+.x{flex:0 0 44px;height:44px;font-size:24px;font-weight:800;border-radius:8px;line-height:1}
+.add{display:inline-flex!important;align-items:center;min-height:44px;font-weight:800;color:var(--red);margin-top:6px!important;cursor:pointer}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.del{display:block;margin:18px auto 0;color:var(--red);font-weight:800;text-decoration:underline;min-height:44px}
+.res{text-align:center}.res .av{margin:6px auto}.res .newb{margin-top:12px}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:10px;font-weight:700;z-index:20;box-shadow:0 4px 0 #0008}
-@media(min-width:800px){main{display:grid;grid-template-columns:380px 1fr;gap:24px;align-items:start}.back{display:none}}
+@media(min-width:800px){main{display:grid;grid-template-columns:380px 1fr;gap:24px;align-items:start}.back{display:none}.back.show{display:block}}
 @media(max-width:799px){main.show-det .lst{display:none}main:not(.show-det) .det{display:none}}
 </style>
 </head>
@@ -90,11 +108,11 @@ footer button{text-decoration:underline;min-height:44px;padding:0 8px}
  </section>
  <section class="setup hide" id="setup"></section>
  <main id="main" class="hide"><section class="lst" id="lst"></section><section class="det" id="det"></section></main>
- <footer id="foot" class="hide">נוצר על ידי דין קילשטיין · v1.2<br><button id="out">יציאה מהמכשיר הזה</button></footer>
+ <footer id="foot" class="hide">נוצר על ידי דין קילשטיין · v1.3<br><button id="ghb">חיבור לאתר</button> · <button id="out">יציאה מהמכשיר הזה</button></footer>
 </div>
 <script>
 'use strict';
-const VERSION='v1.2';
+const VERSION='v1.3';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -150,12 +168,12 @@ const localLink=st=>(IDX.site&&new URL(IDX.site).origin===location.origin?siteBa
 
 async function start(){
  try{BOX=await getJSON('data/teacher.json')}catch(e){$('#err').textContent='לא נמצאו נתונים';return}
- const k=LS.get('sp:admin');if(k){try{IDX=BOX.v===2?await openV2(BOX,ub64(k)):await withKey(BOX,ub64(k));return show()}catch(e){LS.del('sp:admin')}}
+ const k=LS.get('sp:admin');if(k){try{IDX=BOX.v===2?await openV2(BOX,ub64(k)):await withKey(BOX,ub64(k));if(BOX.v===2)RAW=ub64(k);return show()}catch(e){LS.del('sp:admin')}}
  $('#pw').focus();
 }
 $('#lf').addEventListener('submit',async e=>{
  e.preventDefault();$('#gob').disabled=true;$('#gob').textContent='פותח…';$('#err').textContent='';
- try{const pw=$('#pw').value.trim().toLowerCase(),o=BOX.v===2?await unlockV2(BOX,pw):await openBox(BOX,pw);IDX=o.data;if($('#rem').checked)LS.set('sp:admin',b64(o.raw));show()}
+ try{const pw=$('#pw').value.trim().toLowerCase(),o=BOX.v===2?await unlockV2(BOX,pw):await openBox(BOX,pw);IDX=o.data;if(BOX.v===2)RAW=o.raw;if($('#rem').checked)LS.set('sp:admin',b64(o.raw));show()}
  catch(x){$('#err').textContent='הסיסמה לא נכונה'}
  $('#gob').disabled=false;$('#gob').textContent='כניסה';
 });
@@ -165,8 +183,9 @@ function show(){
  IDX.students.forEach((s,i)=>s.color=i%5);
  IDX.students.sort((a,b)=>(a.next||'9')<(b.next||'9')?-1:(a.next||'9')>(b.next||'9')?1:a.name.localeCompare(b.name,'he'));
  list('');if(innerWidth>=800&&IDX.students.length)openStudent(IDX.students[0].id,false);
- $('#out').onclick=()=>{LS.del('sp:admin');location.reload()};
- if(BOX.v!==2)setup();
+ $('#out').onclick=()=>{LS.del('sp:admin');LS.del('sp:gh');location.reload()};
+ $('#ghb').onclick=()=>{if(BOX.v===2)ghForm(null)};
+ if(BOX.v!==2)setup();else loadGH();
 }
 function setup(){
  const el=$('#setup');el.classList.remove('hide');
@@ -188,29 +207,34 @@ function setup(){
 }
 function list(q){
  const L=IDX.students.filter(s=>!q||s.name.includes(q));
- $('#lst').innerHTML=`<input class="srch" id="q" type="search" placeholder="חיפוש תלמיד" aria-label="חיפוש תלמיד" value="${esc(q)}">`+(L.length?L.map(s=>`<button class="st${CUR&&CUR.id===s.id?' sel':''}" data-id="${s.id}"><span class="av a${s.color}">${esc(s.name[0])}</span><span class="fn"><b>${esc(s.name)}</b>${s.last?`<small>שיעור ${s.last.n} · ${fmt(s.last.date)}</small><em>${esc(s.last.title)}</em>`:'<small>עוד אין שיעורים</small>'}</span>${nextPill(s.next)}</button>`).join(''):'<p class="empty">לא נמצא</p>');
+ $('#lst').innerHTML=(BOX.v===2?`<button class="newb" id="addS">+ תלמיד חדש</button>`:'')+`<input class="srch" id="q" type="search" placeholder="חיפוש תלמיד" aria-label="חיפוש תלמיד" value="${esc(q)}">`+(L.length?L.map(s=>`<button class="st${CUR&&CUR.id===s.id?' sel':''}" data-id="${s.id}"><span class="av a${s.color}">${esc(s.name[0])}</span><span class="fn"><b>${esc(s.name)}</b>${s.last?`<small>שיעור ${s.last.n} · ${fmt(s.last.date)}</small><em>${esc(s.last.title)}</em>`:'<small>עוד אין שיעורים</small>'}</span>${nextPill(s.next)}</button>`).join(''):'<p class="empty">לא נמצא</p>');
  const qi=$('#q');qi.oninput=()=>{const v=qi.value;list(v);const n=$('#q');n.focus();n.setSelectionRange(v.length,v.length)};
  $('#lst').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>openStudent(b.dataset.id,true));
+ const ad=$('#addS');ad&&(ad.onclick=()=>needGH(()=>studentForm(null)));
 }
 async function openStudent(id,user){
  CUR=IDX.students.find(s=>s.id===id);list($('#q')?$('#q').value:'');
  $('#det').innerHTML='<p class="empty">טוען…</p>';$('#main').classList.add('show-det');if(user&&innerWidth<800)scrollTo(0,0);
- try{SD=await withKey(await getJSON('data/'+id+'.json'),ub64(CUR.key))}catch(e){$('#det').innerHTML='<p class="empty">לא הצלחתי לפתוח את הנתונים</p>';return}
+ try{let bx=null;if(GH){try{const u=await readAt('data/'+id+'.json','main');if(u)bx=pj(u)}catch(e){}}SD=await withKey(bx||await getJSON('data/'+id+'.json'),ub64(CUR.key))}catch(e){$('#det').innerHTML='<p class="empty">לא הצלחתי לפתוח את הנתונים</p>';return}
  detail();
 }
+const vidA=L=>L.video&&/^https:\/\//.test(L.video)?`<a class="vl" href="${esc(L.video)}" target="_blank" rel="noopener noreferrer">הסרטון מהשיעור ‹</a>`:'';
+const edB=L=>BOX.v===2?`<button class="ed" data-e="${L.n}">עריכת השיעור</button>`:'';
 function filesHTML(L){return L.files.map((f,i)=>`<button class="fl" data-l="${L.n}" data-f="${i}"><span class="ft">${esc(f.kind)}</span>${esc(f.name)}</button>`).join('')}
 function detail(){
  const s=CUR,D=SD,L=D.lessons[0],u=D.unlocked,chips=xs=>xs.map(x=>`<span class="cp">${esc(x)}</span>`).join('');
- let h=`<button class="back" id="back">‹ כל התלמידים</button><div class="dh"><span class="av a${s.color} big">${esc(s.name[0])}</span><div><h2>${esc(s.name)}</h2><p>${D.lessons.length} שיעורים${D.since?' · מ-'+fmt(D.since):''}</p></div></div>
+ let h=`<button class="back" id="back">‹ כל התלמידים</button><div class="dh"><span class="av a${s.color} big">${esc(s.name[0])}</span><div><h2>${esc(s.name)}</h2><p>${D.lessons.length} שיעורים${D.since?' · מ-'+fmt(D.since):''}${BOX.v===2?` · <button class="ed" id="eds">עריכה</button>`:''}</p></div></div>
  <div class="acts"><button class="b1" id="openp">פתיחת הדף</button><button class="b2" id="copy">העתקת קישור</button></div>
- <p class="pw">סיסמה: <code id="pwv">••••••</code><button id="pws">הצגה</button></p>`;
- if(L)h+=`<h4>השיעור האחרון · ${fmt(L.date)}</h4><div class="card"><b>${esc(L.title)}</b>${L.summary?`<p>${esc(L.summary)}</p>`:''}${L.tasks.length?`<ol>${L.tasks.map(t=>`<li>${esc(t.text)} (${+t.min} דק׳)</li>`).join('')}</ol>`:''}${filesHTML(L)}</div>`;
+ <p class="pw">קוד: <code id="pwv">••••••</code><button id="pws">הצגה</button></p>${BOX.v===2?'<button class="newb" id="addL">+ שיעור חדש</button>':''}`;
+ if(L)h+=`<h4>השיעור האחרון · ${fmt(L.date)}</h4><div class="card"><b>${esc(L.title)}</b>${L.summary?`<p>${esc(L.summary)}</p>`:''}${vidA(L)}${L.tasks.length?`<ol>${L.tasks.map(t=>`<li>${esc(t.text)} (${+t.min} דק׳)</li>`).join('')}</ol>`:''}${filesHTML(L)}${edB(L)}</div>`;
  h+=`<h4>פתוח בכלים</h4><div class="unl"><div><i style="background:#d9694a"></i><b>אקורדים</b>${chips(u.chords)}</div><div><i style="background:#6fa8a0"></i><b>פריטות</b>${chips(u.strums.map(p=>arrows(p.s)))}</div><div><i style="background:#d8b24a"></i><b>טאבים</b>${chips(u.songs.map(x=>x.title))}</div></div>`;
- if(D.lessons.length>1)h+=`<h4>היסטוריה</h4>`+D.lessons.slice(1).map(x=>`<button class="hi" data-h="${x.n}" aria-expanded="false"><span class="n">${x.n}</span><span class="fn"><b>${esc(x.title)}</b><small>${fmt(x.date)}</small></span><span class="nf">${x.files.length===1?'קובץ אחד':x.files.length?x.files.length+' קבצים':''}</span></button><div class="hix hide" id="h${x.n}">${x.summary?`<p>${esc(x.summary)}</p>`:''}${filesHTML(x)}</div>`).join('');
+ if(D.lessons.length>1)h+=`<h4>היסטוריה</h4>`+D.lessons.slice(1).map(x=>`<button class="hi" data-h="${x.n}" aria-expanded="false"><span class="n">${x.n}</span><span class="fn"><b>${esc(x.title)}</b><small>${fmt(x.date)}</small></span><span class="nf">${x.files.length===1?'קובץ אחד':x.files.length?x.files.length+' קבצים':''}</span></button><div class="hix hide" id="h${x.n}">${x.summary?`<p>${esc(x.summary)}</p>`:''}${vidA(x)}${filesHTML(x)}${edB(x)}</div>`).join('');
  $('#det').innerHTML=h;
  $('#back').onclick=()=>{$('#main').classList.remove('show-det');scrollTo(0,0)};
  $('#openp').onclick=()=>{LS.set('sp:tk:'+s.id,s.key);window.open(localLink(s),'_blank')};
- $('#copy').onclick=()=>copy(`השיעורים שלך עם דין:\n${linkOf(s)}\nסיסמה: ${s.pw}`);
+ $('#copy').onclick=()=>copy(`השיעורים שלך עם דין:\n${linkOf(s)}\nקוד: ${s.pw}`);
+ const es=$('#eds');es&&(es.onclick=()=>needGH(()=>studentForm(s)));const al=$('#addL');al&&(al.onclick=()=>needGH(()=>lessonForm(null)));
+ $('#det').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>needGH(()=>lessonForm(SD.lessons.find(x=>x.n==b.dataset.e))));
  $('#pws').onclick=()=>{const v=$('#pwv'),hidden=v.textContent.startsWith('•');v.textContent=hidden?s.pw:'••••••';$('#pws').textContent=hidden?'הסתרה':'הצגה'};
  $('#det').querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{const o=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',!o);$('#h'+b.dataset.h).classList.toggle('hide',o)});
  $('#det').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>download(D.lessons.find(x=>x.n==b.dataset.l).files[+b.dataset.f],b));
@@ -222,13 +246,216 @@ async function copy(t){
 }
 async function download(f,btn){
  if(btn.classList.contains('busy'))return;btn.classList.add('busy');
- try{const r=await fetch('files/'+f.fid+'.bin',{cache:'no-cache'}),u=new Uint8Array(await r.arrayBuffer());
+ try{let u=null;if(GH){try{u=await readAt('files/'+f.fid+'.bin','main')}catch(e){}}if(!u){const r=await fetch('files/'+f.fid+'.bin',{cache:'no-cache'});if(!r.ok)throw 0;u=new Uint8Array(await r.arrayBuffer())}
   const bytes=await crypto.subtle.decrypt({name:'AES-GCM',iv:u.subarray(0,12)},await aes(ub64(CUR.key)),u.subarray(12));
   const mime={pdf:'application/pdf',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg'}[f.ext]||'application/octet-stream';
   const url=URL.createObjectURL(new Blob([bytes],{type:mime})),a=document.createElement('a');a.href=url;a.download=f.name+'.'+f.ext;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}
  catch(e){toast('ההורדה לא הצליחה')}
  btn.classList.remove('busy');
 }
+/*edit-v13*/
+const REPO='deankilll/lessons',API='https://api.github.com/repos/'+REPO;
+let RAW=null,GH=null;
+async function ghKey(){const h=await crypto.subtle.importKey('raw',RAW,'HKDF',false,['deriveKey']);return crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:new Uint8Array(32),info:te.encode('sp-gh-token')},h,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function loadGH(){GH=null;const s=LS.get('sp:gh');if(!s||!RAW)return null;try{const o=JSON.parse(s);GH=td.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(o.iv)},await ghKey(),ub64(o.ct)))}catch(e){GH=null}return GH}
+async function saveGH(t){const iv=rnd(12);LS.set('sp:gh',JSON.stringify({iv:b64(iv),ct:b64(await crypto.subtle.encrypt({name:'AES-GCM',iv},await ghKey(),te.encode(t)))}));GH=t}
+async function gh(path,opt={},raw){
+ let r;try{r=await fetch(API+path,{method:opt.method||'GET',body:opt.body,cache:'no-store',headers:{Authorization:'Bearer '+GH,Accept:raw?'application/vnd.github.raw':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'}})}
+ catch(e){const x=new Error('net');x.status=0;throw x}
+ if(!r.ok){const x=new Error('gh '+r.status);x.status=r.status;throw x}
+ return raw?new Uint8Array(await r.arrayBuffer()):r.status===204?null:r.json();
+}
+const ghErr=e=>e.status===401?'המפתח של GitHub לא תקין או שפג תוקפו':e.status===403||e.status===404?'למפתח של GitHub אין הרשאה לשמור באתר':e.status===0?'אין חיבור לאינטרנט':'השמירה לא הצליחה, אפשר לנסות שוב';
+async function readAt(path,ref){try{return await gh('/contents/'+path+'?ref='+ref,{},true)}catch(e){if(e.status===404)return null;throw e}}
+/* one commit for all changes; build(read) gets the latest files and returns {path: bytes|string|null} */
+async function commit(build,msg){
+ for(let t=0;t<3;t++){
+  const head=(await gh('/git/ref/heads/main')).object.sha,base=(await gh('/git/commits/'+head)).tree.sha;
+  const ch=await build(p=>readAt(p,head)),tree=[];
+  for(const [path,v] of Object.entries(ch)){
+   if(v===null){tree.push({path,mode:'100644',type:'blob',sha:null});continue}
+   const bl=await gh('/git/blobs',{method:'POST',body:JSON.stringify({content:b64(typeof v==='string'?te.encode(v):v),encoding:'base64'})});
+   tree.push({path,mode:'100644',type:'blob',sha:bl.sha});
+  }
+  const tr=await gh('/git/trees',{method:'POST',body:JSON.stringify({base_tree:base,tree})});
+  const c=await gh('/git/commits',{method:'POST',body:JSON.stringify({message:msg,tree:tr.sha,parents:[head]})});
+  try{await gh('/git/refs/heads/main',{method:'PATCH',body:JSON.stringify({sha:c.sha})});return ch}catch(e){if(e.status!==422||t===2)throw e}
+ }
+}
+const J=o=>JSON.stringify(o,null,1);
+const pj=u=>JSON.parse(td.decode(u));
+async function encKey(raw){return crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt'])}
+async function sealData(raw,data){const iv=rnd(12);return {iv:b64(iv),ct:b64(await crypto.subtle.encrypt({name:'AES-GCM',iv},await encKey(raw),te.encode(JSON.stringify(data))))}}
+async function newBox(code,raw,data){const salt=rnd(16),kek=await kekOf(code,salt,600000,['encrypt']),wiv=rnd(12);
+ return {v:1,kdf:{s:b64(salt),i:600000},wk:{iv:b64(wiv),ct:b64(await crypto.subtle.encrypt({name:'AES-GCM',iv:wiv},kek,raw))},...await sealData(raw,data)}}
+async function encFile(raw,bytes){const iv=rnd(12),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await encKey(raw),bytes)),o=new Uint8Array(12+ct.length);o.set(iv);o.set(ct,12);return o}
+const AZ='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+function rid(n,abc){let s='';while(s.length<n){for(const b of rnd(32)){if(b<256-256%abc.length&&s.length<n)s+=abc[b%abc.length]}}return s}
+const hex=n=>[...rnd(n)].map(b=>b.toString(16).padStart(2,'0')).join('');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+/* the index: replace or drop one student's sealed entry */
+async function withEntry(box,entry,drop){if(!box||box.v!==2||!box.pub)throw new Error('index');const b=JSON.parse(JSON.stringify(box));b.st=b.st.filter(e=>e.id!==(entry.id||entry));if(!drop){const c={...entry};delete c.color;b.st.push(await sealEntry(b.pub,c))}return b}
+/* what the student can open in the tools comes from the lessons; older items with no lesson stay in D.extra */
+const sameS=(a,b)=>a.s===b.s&&a.m===b.m;
+function derive(lessons,ex){
+ const asc=[...lessons].sort((a,b)=>a.n-b.n),chords=[...ex.chords],strums=[],songs=[],cf=[];
+ for(const L of asc)for(const x of L.did){
+  if(x.type==='chords'){x.new=x.chords.filter(c=>!chords.includes(c));x.chords.forEach(c=>chords.includes(c)||chords.push(c));cf.unshift({title:x.title||L.title,chords:x.chords,capo:x.capo||0,lesson:L.n,...(x.file?{file:x.file}:{})})}
+  if(x.type==='strum'){const was=strums.some(p=>sameS(p,x))||ex.strums.some(p=>sameS(p,x));x.new=!was;const i=strums.findIndex(p=>sameS(p,x));if(i>=0)strums.splice(i,1);strums.unshift({name:x.name||'',m:x.m,res:x.res,s:x.s,lesson:L.n})}
+  if(x.type==='tab'&&x.file){const was=songs.some(p=>p.title===x.title)||ex.songs.some(p=>p.title===x.title);x.new=!was;const i=songs.findIndex(p=>p.title===x.title);if(i>=0)songs.splice(i,1);songs.unshift({title:x.title,file:x.file,lesson:L.n})}
+ }
+ return {chords,strums:[...strums,...ex.strums.filter(p=>!strums.some(q=>sameS(p,q)))],songs:[...songs,...ex.songs.filter(p=>!songs.some(q=>q.title===p.title))],chordFiles:[...cf,...ex.chordFiles]};
+}
+function ensureExtra(D){
+ if(D.extra)return;const z={chords:[],strums:[],songs:[],chordFiles:[]},d=derive(JSON.parse(JSON.stringify(D.lessons)),z),u=D.unlocked||z;
+ D.extra={chords:(u.chords||[]).filter(c=>!d.chords.includes(c)),strums:(u.strums||[]).filter(p=>!d.strums.some(q=>sameS(p,q))),songs:(u.songs||[]).filter(p=>!d.songs.some(q=>q.title===p.title)),
+  chordFiles:(D.chordFiles||[]).filter(f=>!D.lessons.some(L=>L.n===f.lesson))};
+}
+function rebuild(D){D.lessons.sort((a,b)=>b.n-a.n);const d=derive(D.lessons,D.extra);D.unlocked={chords:d.chords,strums:d.strums,songs:d.songs};D.chordFiles=d.chordFiles}
+const allFids=D=>{const s=new Set();const add=f=>f&&f.fid&&s.add(f.fid);D.lessons.forEach(L=>{L.files.forEach(add);L.did.forEach(x=>add(x.file))});(D.extra?.songs||[]).forEach(x=>add(x.file));(D.extra?.chordFiles||[]).forEach(x=>add(x.file));return s};
+/* save one student: read the latest index + data file, change, write together */
+async function saveStudent(st,change,files,msg){
+ let out;
+ await commit(async read=>{
+  const tb=pj(await read('data/teacher.json')),db=await read('data/'+st.id+'.json'),key=ub64(st.key);
+  if(!db)throw Object.assign(new Error('gone'),{status:-1});
+  const box=pj(db),D=await withKey(box,key),before=allFids(D);
+  ensureExtra(D);const e=change(D,st)||st;rebuild(D);
+  const L=D.lessons[0];if(L)e.last={n:L.n,date:L.date,title:L.title};else delete e.last;
+  const ch={};for(const [fid,bytes] of Object.entries(files||{}))ch['files/'+fid+'.bin']=await encFile(key,bytes);
+  const after=allFids(D);before.forEach(f=>after.has(f)||(ch['files/'+f+'.bin']=null));
+  ch['data/'+st.id+'.json']=J({...box,...await sealData(key,D)});
+  const nb=await withEntry(tb,e);ch['data/teacher.json']=J(nb);out={D,e,box:nb};return ch;
+ },msg);
+ BOX=out.box;if(!out.e.last)delete CUR.last;Object.assign(CUR,out.e);SD=out.D;return out;
+}
+/* ---------- token ---------- */
+async function needGH(then){
+ if(GH)return then();
+ if(LS.get('sp:gh')&&await loadGH())return then();
+ ghForm(then);
+}
+function ghForm(then){
+ openPane(`<h3 class="fh">חיבור לאתר</h3><form id="gf" class="frm"><p class="hint">מפתח GitHub עם הרשאת כתיבה רק לאתר ${esc(REPO)}. <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">יצירת מפתח</a></p>
+ <label>המפתח<input type="password" id="gtk" dir="ltr" autocomplete="off" autocapitalize="none" spellcheck="false" required></label><button class="go" id="gsb">חיבור</button><p class="err" id="gerr" role="alert"></p>${LS.get('sp:gh')?'<button type="button" class="del" id="gdel">ניתוק המפתח מהמכשיר</button>':''}</form>`);
+ $('#gf').onsubmit=async e=>{e.preventDefault();const t=$('#gtk').value.trim();if(!t)return;$('#gsb').disabled=true;$('#gsb').textContent='בודק…';const old=GH;GH=t;
+  try{const r=await gh('');if(r.full_name&&r.full_name.toLowerCase()!==REPO)throw {status:404};await saveGH(t);toast('מחובר');then?then():back()}
+  catch(x){GH=old;$('#gerr').textContent=ghErr(x);$('#gsb').disabled=false;$('#gsb').textContent='חיבור'}};
+ const d=$('#gdel');d&&(d.onclick=()=>{LS.del('sp:gh');GH=null;toast('המפתח נמחק מהמכשיר');back()});
+}
+/* ---------- panes ---------- */
+function openPane(h){$('#det').innerHTML=`<button class="back show" id="pback">‹ חזרה</button>`+h;$('#main').classList.add('show-det');scrollTo(0,0);$('#pback').onclick=back}
+function back(){if(CUR&&SD)detail();else{$('#det').innerHTML='';$('#main').classList.remove('show-det')}}
+const busy=(b,on,t)=>{b.disabled=on;if(t)b.textContent=t};
+const nextVal=s=>s?s.slice(0,16):'';
+/* ---------- new / edit student ---------- */
+function studentForm(st){
+ const ed=!!st;
+ openPane(`<h3 class="fh">${ed?'פרטי '+esc(st.name):'תלמיד חדש'}</h3><form id="sfm" class="frm">
+ <label>שם<input id="s-name" required maxlength="40" value="${ed?esc(st.name):''}"></label>
+ <label>השיעור הבא<input type="datetime-local" id="s-next" value="${ed?nextVal(st.next):''}"></label>
+ ${ed?'':'<label>מספר השיעור הראשון<input type="number" id="s-n" min="1" max="999" value="1" inputmode="numeric"></label>'}
+ <button class="go" id="ssb">${ed?'שמירה':'יצירת תלמיד'}</button><p class="err" id="serr2" role="alert"></p>
+ ${ed?'<button type="button" class="del" id="sdel">מחיקת התלמיד</button>':''}</form>`);
+ $('#sfm').onsubmit=e=>{e.preventDefault();ed?editStudent(st):createStudent()};
+ if(ed)$('#sdel').onclick=()=>deleteStudent(st);
+ if(!ed)$('#s-name').focus();
+}
+async function createStudent(){
+ const name=$('#s-name').value.trim(),next=$('#s-next').value,n0=Math.max(1,parseInt($('#s-n').value)||1),b=$('#ssb');if(!name)return;
+ busy(b,true,'יוצר…');$('#serr2').textContent='';
+ try{
+  const id=rid(12,AZ),code=rid(8,'0123456789'),raw=rnd(32);
+  const D={v:1,id,name,since:today(),first:n0,unlocked:{chords:[],strums:[],songs:[]},chordFiles:[],lessons:[],extra:{chords:[],strums:[],songs:[],chordFiles:[]}};
+  const e={id,name,pw:code,key:b64(raw),...(next?{next}:{}),since:D.since};
+  let nb;
+  await commit(async read=>{if(await read('data/'+id+'.json'))throw new Error('id');const tb=pj(await read('data/teacher.json'));nb=await withEntry(tb,e);
+   return {['data/'+id+'.json']:J(await newBox(code,raw,D)),'data/teacher.json':J(nb)}},'תלמיד חדש');
+  BOX=nb;e.color=IDX.students.length%5;IDX.students.push(e);CUR=e;SD=D;refreshList();
+  openPane(`<div class="res"><span class="av a${e.color} big">${esc(name[0])}</span><h3 class="fh">${esc(name)}</h3><p class="hint">הקישור והקוד מוכנים</p><p class="pw">קוד: <code>${code}</code></p>
+  <button class="go" id="rcp">העתקה לוואטסאפ</button><button class="newb" id="rfl">הוספת השיעור הראשון</button><p class="hint">הדף יהיה זמין בעוד כדקה</p></div>`);
+  $('#rcp').onclick=()=>copy(`השיעורים שלך עם דין:\n${linkOf(e)}\nקוד: ${code}`);
+  $('#rfl').onclick=()=>lessonForm(null);
+ }catch(x){$('#serr2').textContent=ghErr(x);busy(b,false,'יצירת תלמיד')}
+}
+async function editStudent(st){
+ const name=$('#s-name').value.trim(),next=$('#s-next').value,b=$('#ssb');if(!name)return;
+ busy(b,true,'שומר…');$('#serr2').textContent='';
+ try{await saveStudent(st,(D,e)=>{D.name=name;const n={...e,name};if(next)n.next=next;else delete n.next;return n},null,'עדכון פרטי תלמיד');
+  if(!next)delete CUR.next;refreshList();toast('נשמר');detail()}
+ catch(x){$('#serr2').textContent=ghErr(x);busy(b,false,'שמירה')}
+}
+async function deleteStudent(st){
+ if(!confirm('למחוק את '+st.name+' ואת כל השיעורים והקבצים?'))return;
+ if(!confirm('בטוח? אי אפשר לבטל את זה מהדף.'))return;
+ const b=$('#sdel');busy(b,true,'מוחק…');
+ try{let nb;
+  await commit(async read=>{const tb=pj(await read('data/teacher.json')),db=await read('data/'+st.id+'.json'),ch={};
+   if(db){const D=await withKey(pj(db),ub64(st.key));allFids(D).forEach(f=>ch['files/'+f+'.bin']=null);ch['data/'+st.id+'.json']=null}
+   nb=await withEntry(tb,st.id,true);ch['data/teacher.json']=J(nb);return ch},'מחיקת תלמיד');
+  BOX=nb;IDX.students=IDX.students.filter(s=>s.id!==st.id);CUR=null;SD=null;$('#sub').textContent=IDX.students.length===1?'תלמיד אחד':IDX.students.length+' תלמידים';refreshList();back();toast('נמחק');
+ }catch(x){toast(ghErr(x));busy(b,false,'מחיקת התלמיד')}
+}
+/* ---------- new / edit lesson ---------- */
+const TUN={std:'סטנדרטי',dropd:'Drop D',half:'חצי טון למטה',dropcs:'Drop C♯',whole:'טון למטה',dropc:'Drop C',chrom:'כרומטי'};
+const KIND=x=>/^(pdf)$/.test(x)?'PDF':/^(png|jpe?g|webp|gif|heic)$/.test(x)?'IMG':/^(gp|gp3|gp4|gp5|gpx)$/.test(x)?'GP':x.toUpperCase().slice(0,4)||'FILE';
+const MAXF=25*1024*1024;
+function strumNorm(v){const s=v.toUpperCase().replace(/[↓]/g,'D').replace(/[↑]/g,'U').replace(/[^DU]/g,'-');return /^[DU-]+$/.test(s)&&[4,8,16].includes(s.length)&&/[DU]/.test(s)?s:null}
+function lessonForm(L){
+ const D=SD,ed=!!L,prev=D.lessons[0],ch=ed?L.did.find(x=>x.type==='chords'):null,met=ed?L.did.find(x=>x.type==='metronome'):null;
+ const n=ed?L.n:prev?prev.n+1:(D.first||1),tun=(ed?L.tuning:prev&&prev.tuning)||'std';
+ const F={files:ed?L.files.map(f=>({f})):[]};
+ openPane(`<h3 class="fh">${ed?'עריכת שיעור':'שיעור חדש'} · ${esc(CUR.name)}</h3><form id="lfm" class="frm">
+ <div class="two"><label>מספר<input type="number" id="l-n" min="1" max="999" inputmode="numeric" value="${n}"></label><label>תאריך<input type="date" id="l-date" value="${ed?L.date:today()}" required></label></div>
+ <label>כותרת<input id="l-title" required maxlength="80" value="${ed?esc(L.title):''}"></label>
+ <label>סיכום<textarea id="l-sum" rows="3">${ed?esc(L.summary||''):''}</textarea></label>
+ <label>קישור לסרטון<input type="url" id="l-vid" dir="ltr" placeholder="https://" value="${ed?esc(L.video||''):''}"></label>
+ <fieldset><legend>משימות לשבוע</legend><div id="l-tasks"></div><button type="button" class="add" id="at">+ משימה</button></fieldset>
+ <fieldset><legend>קבצים</legend><div id="l-files"></div><label class="add">+ קובץ<input type="file" id="l-file" multiple class="vh"></label></fieldset>
+ <fieldset><legend>פתוח בכלים</legend>
+  <label>אקורדים<input id="l-ch" dir="ltr" placeholder="Am C G" value="${ch?esc(ch.chords.join(' ')):''}"></label>
+  <div class="two"><label>קאפו<input type="number" id="l-capo" min="0" max="12" inputmode="numeric" value="${ch&&ch.capo?ch.capo:''}"></label><label>מטרונום BPM<input type="number" id="l-bpm" min="30" max="300" inputmode="numeric" value="${met?met.bpm:''}"></label></div>
+  <p class="lbl">פריטות</p><div id="l-st"></div><button type="button" class="add" id="as">+ פריטה</button>
+  <label>כיוון<select id="l-tun">${Object.entries(TUN).map(([k,v])=>`<option value="${k}"${k===tun?' selected':''}>${v}</option>`).join('')}</select></label></fieldset>
+ <label>השיעור הבא<input type="datetime-local" id="l-next" value="${nextVal(CUR.next)}"></label>
+ <button class="go" id="lsb">שמירה ופרסום</button><p class="err" id="lerr" role="alert"></p>
+ ${ed?'<button type="button" class="del" id="ldel">מחיקת השיעור</button>':''}</form>`);
+ const tRow=(t={text:'',min:5})=>{const d=document.createElement('div');d.className='trow';d.innerHTML=`<input class="tt" placeholder="מה מתרגלים" aria-label="משימה" value="${esc(t.text)}"><input class="tm" type="number" min="0" max="120" inputmode="numeric" aria-label="דקות" value="${t.min??''}"><span class="u">דק׳</span><button type="button" class="x" aria-label="הסרה">×</button>`;d.querySelector('.x').onclick=()=>d.remove();$('#l-tasks').appendChild(d)};
+ const sRow=(p={s:'',name:''})=>{const d=document.createElement('div');d.className='trow';d.innerHTML=`<input class="sp" dir="ltr" placeholder="D-DU-UDU" aria-label="פריטה" value="${esc(p.s)}"><input class="sn" placeholder="שם" aria-label="שם הפריטה" value="${esc(p.name||'')}"><button type="button" class="x" aria-label="הסרה">×</button>`;d.querySelector('.x').onclick=()=>d.remove();$('#l-st').appendChild(d)};
+ const fDraw=()=>{$('#l-files').innerHTML=F.files.map((x,i)=>{const f=x.f;return `<div class="trow"><span class="ft">${esc(f.kind)}</span><input class="fnm" data-i="${i}" aria-label="שם הקובץ" value="${esc(f.name)}"><button type="button" class="x" data-x="${i}" aria-label="הסרה">×</button></div>`}).join('');
+  $('#l-files').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{F.files.splice(+b.dataset.x,1);fDraw()});
+  $('#l-files').querySelectorAll('.fnm').forEach(inp=>inp.oninput=()=>F.files[+inp.dataset.i].f.name=inp.value)};
+ (ed?L.tasks:[{text:'',min:5}]).forEach(tRow);if(ed)L.did.filter(x=>x.type==='strum').forEach(sRow);fDraw();
+ $('#at').onclick=()=>tRow();$('#as').onclick=()=>sRow();
+ $('#l-file').onchange=async e=>{for(const file of e.target.files){if(file.size>MAXF){toast(file.name+' גדול מדי (עד 25MB)');continue}
+  const m=file.name.match(/^(.*?)(?:\.([^.]+))?$/),ext=(m[2]||'').toLowerCase();F.files.push({f:{fid:hex(10),name:m[1]||file.name,ext,kind:KIND(ext),size:file.size},file})}e.target.value='';fDraw()};
+ if(ed)$('#ldel').onclick=(async()=>{if(!confirm('למחוק את שיעור '+L.n+'?'))return;const b=$('#ldel');busy(b,true,'מוחק…');
+  try{await saveStudent(CUR,(D2,e)=>{D2.lessons=D2.lessons.filter(x=>x.n!==L.n);return e},null,'מחיקת שיעור');refreshList();toast('נמחק');detail()}catch(x){toast(ghErr(x));busy(b,false,'מחיקת השיעור')}});
+ $('#lfm').onsubmit=e=>{e.preventDefault();
+  const err=t=>{$('#lerr').textContent=t},num=parseInt($('#l-n').value),title=$('#l-title').value.trim(),date=$('#l-date').value,vid=$('#l-vid').value.trim();
+  if(!num||num<1)return err('צריך מספר שיעור');if(!title)return err('צריך כותרת');
+  if(vid&&!/^https:\/\/\S+$/.test(vid))return err('הקישור לסרטון צריך להתחיל ב-https://');
+  if(D.lessons.some(x=>x.n===num&&(!ed||x.n!==L.n)))return err('כבר יש שיעור '+num);
+  const strums=[];for(const r of $('#l-st').querySelectorAll('.trow')){const raw=r.querySelector('.sp').value.trim();if(!raw)continue;const s=strumNorm(raw);if(!s)return err('פריטה צריכה 4, 8 או 16 סימנים של D, U ו-');strums.push({type:'strum',name:r.querySelector('.sn').value.trim(),m:'44',res:s.length/4,s})}
+  const tasks=[...$('#l-tasks').querySelectorAll('.trow')].map(r=>({min:Math.max(0,parseInt(r.querySelector('.tm').value)||0),text:r.querySelector('.tt').value.trim()})).filter(t=>t.text);
+  const chords=$('#l-ch').value.split(/[\s,]+/).map(s=>s.trim()).filter(Boolean),capo=parseInt($('#l-capo').value)||0,bpm=parseInt($('#l-bpm').value);
+  const files=F.files.map(x=>({...x.f,name:(x.f.name||'').trim()||'קובץ'}));
+  const did=[...strums];
+  if(chords.length)did.push({type:'chords',chords,capo,...(ch&&ch.file&&ch.chords.join(' ')===chords.join(' ')?{file:ch.file,title:ch.title}:{title})});
+  files.filter(f=>f.kind==='GP').forEach(f=>{const old=ed&&L.did.find(x=>x.type==='tab'&&x.file&&x.file.fid===f.fid);did.push({type:'tab',title:f.name.replace(/\s*[–-]\s*טאב$/,''),bars:old?old.bars:'',file:f,track:old?old.track:null})});
+  if(ed)L.did.filter(x=>x.type==='tab'&&x.file&&!files.some(f=>f.fid===x.file.fid)&&!L.files.some(f=>f.fid===x.file.fid)).forEach(x=>did.push(x));
+  if(bpm>=30)did.push({type:'metronome',bpm,drums:(met&&met.drums)||'rock'});
+  const NL={n:num,date,title,summary:$('#l-sum').value.trim(),tuning:$('#l-tun').value,...(vid?{video:vid}:{}),did,tasks,files};
+  const next=$('#l-next').value;
+  (async()=>{const b=$('#lsb');busy(b,true,'שומר…');err('');
+   try{const up={};for(const x of F.files)if(x.file)up[x.f.fid]=new Uint8Array(await x.file.arrayBuffer());
+    await saveStudent(CUR,(D2,e)=>{D2.lessons=D2.lessons.filter(x=>!(ed&&x.n===L.n)&&x.n!==num);D2.lessons.push(NL);const n2={...e};if(next)n2.next=next;else delete n2.next;return n2},up,ed?'עדכון שיעור':'שיעור חדש');
+    if(!next)delete CUR.next;refreshList();toast('נשמר. הדף של התלמיד מתעדכן תוך כדקה');detail()}
+   catch(x){err(ghErr(x));busy(b,false,'שמירה ופרסום')}})();
+ };
+}
+function refreshList(){IDX.students.forEach((s,i)=>s.color??=i%5);list($('#q')?$('#q').value:'')}
+/*end-edit-v13*/
 start();
 </script>
 </body>
