@@ -177,7 +177,7 @@ html.inview .wrap>header{display:none}
 </div>
 <script>
 'use strict';
-const VERSION='v1.4';
+const VERSION='v1.5';
 const ORIGIN='https://deankilll.github.io';
 const URLS={tab:ORIGIN+'/tabstorage/',strum:ORIGIN+'/strumstorage/',chord:ORIGIN+'/guitar-chord-sheet/',wtk:ORIGIN+'/whatsthekey/'};
 const $=s=>document.querySelector(s);
@@ -240,7 +240,7 @@ function chordSVG(name){
  return g.join('')+'</svg>';
 }
 const COUNTS={'44':{1:['1','2','3','4'],2:'1 & 2 & 3 & 4 &'.split(' '),3:'1 ט ל 2 ט ל 3 ט ל 4 ט ל'.split(' '),4:'1 e & a 2 e & a 3 e & a 4 e & a'.split(' ')},
- '68':{1:['1','2','3','4','5','6'],2:'1 & 2 & 3 & 4 & 5 & 6 &'.split(' ')}};
+ '68':{1:['1','2','3','4','5','6'],3:['1','2','3','4','5','6'],2:'1 & 2 & 3 & 4 & 5 & 6 &'.split(' '),6:'1 & 2 & 3 & 4 & 5 & 6 &'.split(' ')}};
 const arrows=s=>s.replace(/-/g,' ').replace(/D/g,'↓').replace(/U/g,'↑').replace(/\s+/g,' ').trim();
 function patGrid(p){
  const cells=p.s.split(''),cnt=(COUNTS[p.m]||{})[p.res]||cells.map((_,i)=>i+1),cols=`grid-template-columns:repeat(${cells.length},1fr)`;
@@ -449,7 +449,7 @@ function chordTool(title,view,make){
 function strumView(){
  const list=D.unlocked.strums;
  pushView('strum','פריטות',list.length+' דפוסים',body=>{
-  body.innerHTML=`<div class="vpaper">${list.map((p,i)=>`<button class="pat" data-p="${i}">${patGrid(p)}<small>${esc(p.name||'')}${p.name?' · ':''}שיעור ${p.lesson}${p.lesson===(D.lessons[0]||{}).n?' · <i class="new">חדש</i>':''}</small></button>`).join('')}${list.length?`<button class="main" id="alls">לנגן את כולם</button>`:''}</div>`;
+  body.innerHTML=`<div class="vpaper">${list.map((p,i)=>`<button class="pat" data-p="${i}">${patGrid(p)}<small>${esc(p.name||'')}${p.name&&p.lesson?' · ':''}${p.lesson?'שיעור '+p.lesson:''}${p.lesson===(D.lessons[0]||{}).n?' · <i class="new">חדש</i>':''}</small></button>`).join('')}${list.length?`<button class="main" id="alls">לנגן את כולם</button>`:''}</div>`;
   body.querySelectorAll('[data-p]').forEach(btn=>btn.onclick=()=>{const p=list[+btn.dataset.p];toolView('strum',p.name||'פריטה',arrows(p.s),strumUrl('#p='+b64e({n:p.name||'פריטה',m:p.m,r:+p.res,s:p.s})))});
   const a=body.querySelector('#alls');a&&(a.onclick=()=>{const m=list[0].m;toolView('strum','הפריטות שלי','',strumUrl('#s='+b64e({t:'הפריטות של '+D.name,m,f:0,r:list.filter(x=>x.m===m).map(x=>[+x.res,x.s,x.name||''])})))});
  });
