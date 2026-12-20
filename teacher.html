@@ -85,6 +85,7 @@ footer{color:var(--paper);opacity:.55;text-align:center;font-size:14px;margin-to
 footer button{text-decoration:underline;min-height:44px;padding:0 8px}
 .newb{display:block;width:100%;margin:10px 0 8px;min-height:48px;font-weight:800;border-radius:10px;background:var(--ink);color:var(--paper);box-shadow:0 4px 0 #0005}
 .ed{font-weight:800;text-decoration:underline;min-height:44px;padding:0 6px;font-size:15px}
+.dh .ed{display:inline-block;text-decoration:none;border:2px solid currentColor;border-radius:10px;padding:0 12px;margin-top:6px}
 .card .ed{display:block;margin:4px auto 0}
 .vl{display:inline-block;margin:2px 0 6px;font-weight:800;color:var(--red)}
 .fh{font:700 34px/1.05 Ka;text-align:center;margin:2px 0 8px}
@@ -137,11 +138,11 @@ footer button{text-decoration:underline;min-height:44px;padding:0 8px}
  </section>
  <section class="setup hide" id="setup"></section>
  <main id="main" class="hide"><section class="lst" id="lst"></section><section class="det" id="det"></section></main>
- <footer id="foot" class="hide">נוצר על ידי דין קילשטיין · v1.9<br><button id="ghb">חיבור לאתר</button> · <button id="botb">סיסמת הבוט</button> · <button id="out">יציאה מהמכשיר הזה</button></footer>
+ <footer id="foot" class="hide">נוצר על ידי דין קילשטיין · v1.10<br><button id="ghb">חיבור לאתר</button> · <button id="botb">סיסמת הבוט</button> · <button id="out">יציאה מהמכשיר הזה</button></footer>
 </div>
 <script>
 'use strict';
-const VERSION='v1.9';
+const VERSION='v1.10';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -255,7 +256,7 @@ const edB=L=>BOX.v===2?`<button class="ed" data-e="${L.n}">עריכת השיעו
 function filesHTML(L){return L.files.map((f,i)=>`<button class="fl" data-l="${L.n}" data-f="${i}"><span class="ft">${esc(f.kind)}</span>${esc(f.name)}</button>`).join('')}
 function detail(){
  const s=CUR,D=SD,L=D.lessons[0],u=D.unlocked,chips=xs=>xs.map(x=>`<span class="cp">${esc(x)}</span>`).join(''),op=D.open||{},uaB=k=>BOX.v===2?`<button class="ua" data-ua="${k}">${op[k]?'סגור גישה':'פתח גישה'}</button>`:'';
- let h=`<button class="back" id="back">‹ כל התלמידים</button><div class="dh"><span class="av a${s.color} big">${esc(s.name[0])}</span><div><h2>${esc(s.name)}</h2><p>${D.lessons.length} שיעורים${D.since?' · מ-'+fmt(D.since):''}${BOX.v===2?` · <button class="ed" id="eds">עריכה</button>`:''}</p></div></div>
+ let h=`<button class="back" id="back">‹ כל התלמידים</button><div class="dh"><span class="av a${s.color} big">${esc(s.name[0])}</span><div><h2>${esc(s.name)}</h2><p>${D.lessons.length} שיעורים${D.since?' · מ-'+fmt(D.since):''}${BOX.v===2?` · <button class="ed" id="eds">✎ עריכת שם ופרטים</button>`:''}</p></div></div>
  <div class="acts"><button class="b1" id="openp">פתיחת הדף</button><button class="b2" id="copy">העתקת קישור</button></div>
  <p class="pw">קוד: <code id="pwv">••••••</code><button id="pws">הצגה</button></p>${BOX.v===2?'<button class="newb" id="addL">+ שיעור חדש</button>':''}`;
  if(L)h+=`<h4>השיעור האחרון · ${fmt(L.date)}</h4><div class="card"><b>${esc(L.title)}</b>${L.summary?`<p>${esc(L.summary)}</p>`:''}${vidA(L)}${L.tasks.length?`<ol>${L.tasks.map(t=>`<li>${esc(t.text)} (${+t.min} דק׳)</li>`).join('')}</ol>`:''}${filesHTML(L)}${edB(L)}</div>`;
