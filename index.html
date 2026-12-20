@@ -66,6 +66,9 @@ main{margin-top:34px}
 .latest::before{right:-18px;transform:rotate(38deg)}.latest::after{left:-18px;transform:rotate(-38deg)}
 .meta{display:flex;justify-content:center;gap:10px;align-items:baseline;font-weight:800;color:#5c554c}
 .meta .num{background:var(--ink);color:var(--paper);padding:0 10px}
+.lnav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.nv{flex:0 0 46px;min-width:46px;height:46px;border:2.5px solid var(--ink);border-radius:10px;background:var(--card);font:800 30px/1 As,system-ui,sans-serif;padding-bottom:4px;box-shadow:0 3px 0 #0005}
+.nv:disabled{opacity:.25;box-shadow:none}
 .latest h2{font:700 46px/1.05 Ka;margin:8px 0 10px}
 .sum{text-align:center}
 .row{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #0002;min-height:62px;width:100%;text-align:right}
@@ -235,7 +238,7 @@ html.in .view:not(.framed){padding:calc(var(--tb) + env(safe-area-inset-top)) 0 
 <nav class="bnav hide" id="bnav" aria-label="Tools"></nav>
 <script>
 'use strict';
-const VERSION='v1.7';
+const VERSION='v1.8';
 const ORIGIN='https://deankilll.github.io';
 const URLS={tab:ORIGIN+'/tabstorage/',strum:ORIGIN+'/strumstorage/',chord:ORIGIN+'/guitar-chord-sheet/',wtk:ORIGIN+'/whatsthekey/'};
 const $=s=>document.querySelector(s);
@@ -252,7 +255,7 @@ he:{page:'הדף שלי',sub:'גיטרה עם דין',doc:'השיעורים של
  song1:'שיר אחד',songs:'שירים',pat1:'דפוס אחד',pats:'דפוסים',chord1:'אקורד אחד',chords:'אקורדים',
  lessonTab:'שיעור',toTeacher:'‹ חזרה למורה',store:'פתיחת מחסן הפריטות',myVids:'הסרטונים שלי',vidPh:'הדבקת קישור ליוטיוב',add:'הוספה',onlyYT:'רק קישור ליוטיוב',myFiles:'הקבצים שלי',upload:'העלאת קובץ',onDevice:'נשמר במכשיר הזה בלבד',tooBig:'הקובץ גדול מדי (עד 25MB)',saveFail:'השמירה במכשיר נכשלה',del:'מחיקה',sure:'בטוח?',noLessons:'עוד אין שיעורים',prev:'שיעורים קודמים',madeBy:'נוצר על ידי דין קילשטיין',out:'יציאה מהמכשיר הזה',settings:'הגדרות',language:'שפה',close:'סגירה',other:'English',
  lesson:'שיעור',video:'הסרטון מהשיעור',watch:'צפייה ‹',did:'מה עשינו',strumDef:'פריטה',capo:'קאפו ',tabSfx:' – טאב',isNew:'חדש',go:'פתיחה ‹',
- tasksNow:'משימות לשבוע הבא',tasksOld:'המשימות של השבוע ההוא',min:'דק׳',files:'קבצים',img:'תמונה',dl:'הורדה',practiced:'תרגלתי היום',practicedN:n=>'תרגלת '+n+' ימים',dayAria:'יום ',
+ tasksNow:'משימות לשבוע הבא',olderL:'השיעור הקודם',newerL:'השיעור הבא',tasksOld:'המשימות של השבוע ההוא',min:'דק׳',files:'קבצים',img:'תמונה',dl:'הורדה',practiced:'תרגלתי היום',practicedN:n=>'תרגלת '+n+' ימים',dayAria:'יום ',
  back:'‹ חזרה',backAria:'חזרה',loading:'טוען…',chordsSub:'מה שתרגלנו לאחרונה',mySheets:'הדפים שלי',capoFret:'קאפו בסריג ',chart:'צ׳ארט',sheet:'אקורדים',allChords:'כל האקורדים שלי',
  chordsOf:n=>'האקורדים של '+n,viewAria:'תצוגה',patsN:n=>n+' דפוסים',playAll:'לנגן את כולם',myStrums:'הפריטות שלי',strumsOf:n=>'הפריטות של '+n,chev:'‹',
  days:'אבגדהוש'.split(''),mon:['בינואר','בפברואר','במרץ','באפריל','במאי','ביוני','ביולי','באוגוסט','בספטמבר','באוקטובר','בנובמבר','בדצמבר'],
@@ -263,7 +266,7 @@ en:{page:'My page',sub:'Guitar with Dean',doc:'My lessons · Guitar with Dean',c
  song1:'1 song',songs:'songs',pat1:'1 pattern',pats:'patterns',chord1:'1 chord',chords:'chords',
  lessonTab:'Lesson',toTeacher:'‹ Back to teacher',store:'Open the pattern store',myVids:'My videos',vidPh:'Paste a YouTube link',add:'Add',onlyYT:'YouTube links only',myFiles:'My files',upload:'Upload a file',onDevice:'Saved on this device only',tooBig:'File too large (up to 25 MB)',saveFail:'Could not save on this device',del:'Delete',sure:'Sure?',noLessons:'No lessons yet',prev:'Previous lessons',madeBy:'Made by Dean Kilstein',out:'Sign out of this device',settings:'Settings',language:'Language',close:'Close',other:'עברית',
  lesson:'Lesson',video:'Lesson video',watch:'Watch ›',did:'What we did',strumDef:'Strum pattern',capo:'Capo ',tabSfx:' – tab',isNew:'New',go:'Open ›',
- tasksNow:'Tasks for next week',tasksOld:"That week's tasks",min:'min',files:'Files',img:'Image',dl:'Download',practiced:'I practiced today',practicedN:n=>'You practiced '+n+(n===1?' day':' days'),dayAria:'Day ',
+ tasksNow:'Tasks for next week',olderL:'Previous lesson',newerL:'Next lesson',tasksOld:"That week's tasks",min:'min',files:'Files',img:'Image',dl:'Download',practiced:'I practiced today',practicedN:n=>'You practiced '+n+(n===1?' day':' days'),dayAria:'Day ',
  back:'‹ Back',backAria:'Back',loading:'Loading…',chordsSub:'What we practiced lately',mySheets:'My sheets',capoFret:'Capo on fret ',chart:'Chart',sheet:'Chords',allChords:'All my chords',
  chordsOf:n=>n+"'s chords",viewAria:'View',patsN:n=>n+(n===1?' pattern':' patterns'),playAll:'Play them all',myStrums:'My strums',strumsOf:n=>n+"'s strums",chev:'›',
  days:'SMTWTFS'.split(''),mon:MONE,
@@ -409,34 +412,39 @@ $('#lf').addEventListener('submit',async e=>{
 });
 
 /* ---------- render ---------- */
+let VI=0;
 function render(){
- const L=D.lessons[0],prev=D.lessons.slice(1),u=D.unlocked;
+ if(VI<0||VI>=D.lessons.length)VI=0;
+ const L0=D.lessons[0],L=D.lessons[VI],prev=D.lessons.filter(x=>x!==L),u=D.unlocked;
  document.title=tx('titleOf')(D.name);$('#title').textContent=tx('titleOf')(D.name);
- const newIn=t=>L?L.did.filter(x=>x.type===t&&x.new&&(t!=='chords'||x.new.length)).reduce((a,x)=>a+(t==='chords'?x.new.length:1),0):0;
- const met=L&&L.did.find(x=>x.type==='metronome'),tuning=L?L.tuning:'std';
+ const newIn=t=>L0?L0.did.filter(x=>x.type===t&&x.new&&(t!=='chords'||x.new.length)).reduce((a,x)=>a+(t==='chords'?x.new.length:1),0):0;
+ const met=L0&&L0.did.find(x=>x.type==='metronome'),tuning=L0?L0.tuning:'std';
  const tools5=[['tab',newIn('tab')],['strum',newIn('strum')],['chord',newIn('chords')],['met',0]];
  let h=`<main class="${prev.length?'':'solo'}">`;
- h+=L?`<section class="latest">${lessonBody(L,true)}</section>`:`<section class="latest"><h2>${esc(tx('noLessons'))}</h2></section>`;
+ h+=L?`<section class="latest">${lessonBody(L,true,VI===0)}</section>`:`<section class="latest"><h2>${esc(tx('noLessons'))}</h2></section>`;
  h+=`<aside>${prev.length?`<h4>${esc(tx('prev'))}</h4>`+prev.map(x=>`<button class="old" aria-expanded="false" data-old="${x.n}"><span class="num">${x.n}</span><span class="tx"><time>${fmt(x.date)}</time><h3>${esc(x.title)}</h3></span><span class="chev" aria-hidden="true">${tx('chev')}</span></button><div class="oldx hide" id="old${x.n}"></div>`).join(''):''}</aside></main><section class="myf" id="myf"></section>
  <footer>${esc(tx('madeBy'))} · ${VERSION}<div class="foot2"><button id="out">${esc(tx('out'))}</button></div></footer>`;
  const pg=$('#page');pg.innerHTML=h;pg.classList.remove('hide');
  pg.querySelectorAll('[data-old]').forEach(b=>b.onclick=()=>{const x=D.lessons.find(l=>l.n==b.dataset.old),box=$('#old'+x.n),open=b.getAttribute('aria-expanded')==='true';
   b.setAttribute('aria-expanded',!open);if(!open&&!box.innerHTML){box.innerHTML=lessonBody(x,false);wire(box,x)}box.classList.toggle('hide',open)});
+ pg.querySelectorAll('[data-nv]').forEach(b=>b.onclick=()=>{VI+=+b.dataset.nv;render()});
  wire(pg.querySelector('.latest'),L);
  $('#out').onclick=()=>{LS.del('sp:k:'+ID);location.reload()};
  chrome(tools5);loadFiles();
 }
-function lessonBody(L,latest){
- const H=latest?'h4':'h5';
- let h=latest?`<div class="meta"><span class="num">${esc(tx('lesson'))} ${L.n}</span><time>${fmt(L.date)}</time></div><h2>${esc(L.title)}</h2>`:'';
+function lessonBody(L,latest,isNewest=latest){
+ const H=latest?'h4':'h5',he=LANG==='he',many=D.lessons.length>1,i=D.lessons.indexOf(L);
+ const nvB=(d,ok,g,lb)=>`<button class="nv" data-nv="${d}" ${ok?'':'disabled'} aria-label="${esc(tx(lb))}">${g}</button>`;
+ const meta=`<div class="meta"><span class="num">${esc(tx('lesson'))} ${L.n}</span><time>${fmt(L.date)}</time></div>`;
+ let h=latest?(many?`<div class="lnav">${nvB(1,i<D.lessons.length-1,he?'›':'‹','olderL')}${meta}${nvB(-1,i>0,he?'‹':'›','newerL')}</div>`:meta)+`<h2>${esc(L.title)}</h2>`:'';
  if(L.summary)h+=`<p class="sum" dir="auto">${esc(L.summary)}</p>`;
  if(L.video&&/^https:\/\//.test(L.video)){let host='';try{host=new URL(L.video).hostname.replace(/^www\./,'')}catch(e){}
   h+=`<a class="row k-vid" href="${esc(L.video)}" target="_blank" rel="noopener noreferrer"><span class="sq">${I.vid}</span><span class="fn"><b>${esc(tx('video'))}</b><small dir="ltr">${esc(host)}</small></span><span class="go2">${esc(tx('watch'))}</span></a>`}
  if(L.did.length)h+=`<${H}>${esc(tx('did'))}</${H}>`+L.did.map((x,i)=>{
   const [k,name,sub,isNew]=x.type==='strum'?['strum',x.name||tx('strumDef'),arrows(x.s),x.new]:x.type==='chords'?['chord',tx('chord'),x.chords.join(' · ')+(x.capo?' · '+tx('capo')+x.capo:''),x.new&&x.new.length]
    :x.type==='tab'?['tab',x.title+tx('tabSfx'),bl(x.bars),x.new]:['met',tx('met'),x.bpm+' BPM',false];
-  return `<button class="row k-${k}" data-did="${i}"><span class="sq">${I[k]}</span><span class="fn"><b dir="auto">${esc(name)}${isNew&&latest?'<i class="new">'+esc(tx('isNew'))+'</i>':''}</b><small dir="auto">${esc(sub)}</small></span><span class="go2">${esc(tx('go'))}</span></button>`}).join('');
- if(L.tasks.length)h+=`<${H}>${esc(latest?tx('tasksNow'):tx('tasksOld'))}</${H}><ol class="tasks">${L.tasks.map(t=>`<li><span class="min">${+t.min||''}<small>${esc(tx('min'))}</small></span><span dir="auto">${esc(t.text)}</span></li>`).join('')}</ol>`;
+  return `<button class="row k-${k}" data-did="${i}"><span class="sq">${I[k]}</span><span class="fn"><b dir="auto">${esc(name)}${isNew&&isNewest?'<i class="new">'+esc(tx('isNew'))+'</i>':''}</b><small dir="auto">${esc(sub)}</small></span><span class="go2">${esc(tx('go'))}</span></button>`}).join('');
+ if(L.tasks.length)h+=`<${H}>${esc(isNewest?tx('tasksNow'):tx('tasksOld'))}</${H}><ol class="tasks">${L.tasks.map(t=>`<li><span class="min">${+t.min||''}<small>${esc(tx('min'))}</small></span><span dir="auto">${esc(t.text)}</span></li>`).join('')}</ol>`;
  h+=daysRow(L,latest);
  if(L.files.length)h+=`<${H}>${esc(tx('files'))}</${H}>`+L.files.map((f,i)=>`<button class="file" data-file="${i}"><span class="ft">${esc(f.kind)}</span><span class="fn"><b dir="auto">${esc(f.name)}</b><small>${f.kind==='GP'?'Guitar Pro':f.kind==='IMG'?tx('img'):f.kind}</small></span><span class="dl" aria-label="${esc(tx('dl'))}">${I.dl}</span></button>`).join('');
  h+=`<div class="mine" data-mine="${L.n}"></div>`;
