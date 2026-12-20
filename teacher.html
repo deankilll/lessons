@@ -68,7 +68,10 @@ h4{font:700 26px/1 Ka;text-align:center;margin:22px 0 8px;border-bottom:2.5px so
 .nbx{background:var(--card);border:2.5px solid var(--ink);border-radius:10px;margin-bottom:10px;overflow:hidden}
 .nbx h5{font:700 24px/1 Ka;text-align:center;padding:10px;background:var(--gold);border-bottom:2.5px solid var(--ink);display:flex;justify-content:center;gap:8px;align-items:center}
 .nbx h5 span{background:var(--red);color:var(--paper);font:800 15px As;border-radius:12px;padding:2px 9px}
-.nr{display:flex;align-items:center;gap:8px;width:100%;text-align:right;padding:9px 10px;border-bottom:1px solid #0002;min-height:52px}
+.nr{display:flex;align-items:center;gap:6px;border-bottom:1px solid #0002;min-height:52px;padding-inline-end:4px}
+.nr .go1{display:flex;align-items:center;gap:8px;flex:1;min-width:0;text-align:right;padding:9px 6px 9px 10px;min-height:52px}
+.nr .ig{font-size:13px;font-weight:600;opacity:.55;text-decoration:underline;min-height:44px;padding:0 8px;white-space:nowrap}
+.nerr{text-align:center;font-weight:700;opacity:.7;padding:6px;font-size:14px;border-bottom:1px solid #0002}
 .nr .m{flex:1;min-width:0}.nr b{font-size:17px}.nr small{font-weight:700;opacity:.65}.nr em{font-style:normal;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nr i{font-style:normal;background:var(--ink);color:var(--paper);font-weight:800;border-radius:8px;padding:8px 12px;font-size:14px;white-space:nowrap}
 .nmore{display:block;width:100%;min-height:44px;font-weight:800;text-decoration:underline}
@@ -131,11 +134,11 @@ footer button{text-decoration:underline;min-height:44px;padding:0 8px}
  </section>
  <section class="setup hide" id="setup"></section>
  <main id="main" class="hide"><section class="lst" id="lst"></section><section class="det" id="det"></section></main>
- <footer id="foot" class="hide">נוצר על ידי דין קילשטיין · v1.6<br><button id="ghb">חיבור לאתר</button> · <button id="botb">סיסמת הבוט</button> · <button id="out">יציאה מהמכשיר הזה</button></footer>
+ <footer id="foot" class="hide">נוצר על ידי דין קילשטיין · v1.7<br><button id="ghb">חיבור לאתר</button> · <button id="botb">סיסמת הבוט</button> · <button id="out">יציאה מהמכשיר הזה</button></footer>
 </div>
 <script>
 'use strict';
-const VERSION='v1.6';
+const VERSION='v1.7';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -559,14 +562,14 @@ function lessonForm(L,P){
 function refreshList(){IDX.students.forEach((s,i)=>s.color??=i%5);list($('#q')?$('#q').value:'')}
 /* ---------- v1.6: summaries from the bot (edward) ---------- */
 const BOT='https://edward.deankilll.workers.dev';
-let NOTES=[],NOTE_MSG='',NOTE_ALL=false,BOTK=null;
+let NOTES=[],NOTE_ERR='',NOTE_MSG='',NOTE_ALL=false,BOTK=null;
 async function loadBot(){BOTK=null;const s=LS.get('sp:bot');if(!s||!RAW)return null;try{const o=JSON.parse(s);BOTK=td.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(o.iv)},await ghKey(),ub64(o.ct)))}catch(e){BOTK=null}return BOTK}
 async function saveBot(t){const iv=rnd(12);LS.set('sp:bot',JSON.stringify({iv:b64(iv),ct:b64(await crypto.subtle.encrypt({name:'AES-GCM',iv},await ghKey(),te.encode(t)))}));BOTK=t}
 async function botFetch(path,opt){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),12000);
  try{return await fetch(BOT+path,{...opt,headers:{...(opt&&opt.headers),Authorization:'Bearer '+BOTK},cache:'no-store',referrerPolicy:'no-referrer',signal:ac.signal})}finally{clearTimeout(tm)}}
 const noteOK=n=>n&&Number.isInteger(n.id)&&typeof n.student==='string'&&n.student.trim();
 async function fetchNotes(){
- NOTES=[];NOTE_MSG='';
+ NOTES=[];NOTE_MSG='';NOTE_ERR='';
  if(BOX.v!==2||!BOTK){list($('#q')?$('#q').value:'');return}
  try{const r=await botFetch('/notes');
   if(r.status===401)NOTE_MSG='סיסמת הבוט שגויה';
@@ -581,10 +584,11 @@ function notesBox(){
  if(NOTE_MSG)return `<p class="nq" role="status">${esc(NOTE_MSG)}</p>`;
  if(!NOTES.length)return '';
  const sh=NOTE_ALL?NOTES:NOTES.slice(0,3);
- return `<div class="nbx"><h5>סיכומים מהבוט <span>${NOTES.length}</span></h5>`+sh.map(n=>`<button class="nr" data-nid="${n.id}"><span class="m"><b>${esc(n.student)}</b> · <small>${esc(n.lesson_date?fmt(n.lesson_date):'')}</small><em>${esc(n.topic||'')}</em></span><i>הוסף לשיעור</i></button>`).join('')+(NOTES.length>3&&!NOTE_ALL?`<button class="nmore" id="nmore">עוד ${NOTES.length-3}</button>`:'')+`</div>`;
+ return `<div class="nbx"><h5>סיכומים מהבוט <span>${NOTES.length}</span></h5>`+(NOTE_ERR?`<p class="nerr" role="status">${esc(NOTE_ERR)}</p>`:'')+sh.map(n=>`<div class="nr"><button class="go1" data-nid="${n.id}"><span class="m"><b>${esc(n.student)}</b> · <small>${esc(n.lesson_date?fmt(n.lesson_date):'')}</small><em>${esc(n.topic||'')}</em></span><i>הוסף לשיעור</i></button><button class="ig" data-ig="${n.id}">התעלם</button></div>`).join('')+(NOTES.length>3&&!NOTE_ALL?`<button class="nmore" id="nmore">עוד ${NOTES.length-3}</button>`:'')+`</div>`;
 }
 function notesBind(){
  $('#lst').querySelectorAll('[data-nid]').forEach(b=>b.onclick=()=>noteStart(NOTES.find(n=>n.id===+b.dataset.nid)));
+ $('#lst').querySelectorAll('[data-ig]').forEach(b=>b.onclick=()=>noteIgnore(NOTES.find(n=>n.id===+b.dataset.ig)));
  const m=$('#nmore');m&&(m.onclick=()=>{NOTE_ALL=true;list($('#q')?$('#q').value:'')});
 }
 function noteToForm(n){
@@ -606,10 +610,19 @@ async function noteGo(id,n){
  if(!SD||!CUR||CUR.id!==id)return;
  needGH(()=>lessonForm(null,noteToForm(n)));
 }
+async function botAck(id){
+ try{const r=await botFetch('/notes/ack',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ids:[id]})});if(!r.ok)return false;const j=await r.json();return j&&typeof j.marked==='number'}
+ catch(e){return false}
+}
 async function ackNote(id){
- try{const r=await botFetch('/notes/ack',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ids:[id]})});if(!r.ok)throw 0}
- catch(e){toast('השיעור נשמר, אבל לא הצלחתי לסמן את הסיכום בבוט')}
+ if(!await botAck(id))toast('השיעור נשמר, אבל לא הצלחתי לסמן את הסיכום בבוט');
  NOTES=NOTES.filter(n=>n.id!==id);
+}
+async function noteIgnore(n){
+ if(!n)return;
+ if(!confirm('להתעלם מהסיכום של '+n.student+(n.lesson_date?' מ-'+fmt(n.lesson_date):'')+'? הוא לא ייכנס לדף התלמיד.'))return;
+ if(await botAck(n.id)){NOTE_ERR='';NOTES=NOTES.filter(x=>x.id!==n.id)}else NOTE_ERR='לא הצלחתי, נסה שוב';
+ list($('#q')?$('#q').value:'');
 }
 function botForm(){
  const has=!!LS.get('sp:bot');
