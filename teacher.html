@@ -96,6 +96,9 @@ footer button{text-decoration:underline;min-height:44px;padding:0 8px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.two>label{min-width:0}
 .frm input[type=date],.frm input[type=datetime-local]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;text-align:right}
 .frm input::-webkit-date-and-time-value{text-align:right}
+.pjc{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.pjc button{min-height:44px;padding:0 12px;font-weight:800;border:2.5px solid var(--ink);border-radius:20px;background:var(--card)}
+.pjc button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 .pk{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;direction:ltr;justify-content:flex-end}
 .pk button{min-width:52px;min-height:44px;padding:0 10px;font-weight:800;font-size:16px;border:2.5px solid var(--ink);border-radius:8px;background:var(--card)}
 .pk button[aria-pressed=true],.pl button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
@@ -134,11 +137,11 @@ footer button{text-decoration:underline;min-height:44px;padding:0 8px}
  </section>
  <section class="setup hide" id="setup"></section>
  <main id="main" class="hide"><section class="lst" id="lst"></section><section class="det" id="det"></section></main>
- <footer id="foot" class="hide">נוצר על ידי דין קילשטיין · v1.7<br><button id="ghb">חיבור לאתר</button> · <button id="botb">סיסמת הבוט</button> · <button id="out">יציאה מהמכשיר הזה</button></footer>
+ <footer id="foot" class="hide">נוצר על ידי דין קילשטיין · v1.8<br><button id="ghb">חיבור לאתר</button> · <button id="botb">סיסמת הבוט</button> · <button id="out">יציאה מהמכשיר הזה</button></footer>
 </div>
 <script>
 'use strict';
-const VERSION='v1.7';
+const VERSION='v1.8';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -492,6 +495,8 @@ const SLIB=[['44','D- -- -- --','מכה אחת בתיבה'],['44','D- -- D- --',
  ['68','D-- U--','מכות על 1·4'],['68','DUD UDU','שמיניות רציפות'],['68','D-D U-U','מכות על 1·3·4·6'],['68','D-- UDU','מכות על 1·4·5·6'],['68','D-D -DU','מכות על 1·3·5·6'],['68','DUDUDU DUDUDU','שש-עשריות רציפות']]
  .map(([m,sp,name])=>{const s=sp.replace(/ /g,'');return {m,s,sp,name,res:strumRes(s,m)}});
 const showS=sp=>sp.replace(/D/g,'↓').replace(/U/g,'↑').replace(/-/g,'·');
+const CATS=['בסיס','תיאוריה','שמיעה','כללי'];
+const PROJS=D=>[...new Set([...D.lessons.map(l=>l.project).filter(Boolean),...CATS])];
 function lessonForm(L,P){
  P=P||null;
  const D=SD,ed=!!L,prev=D.lessons[0],ch=ed?L.did.find(x=>x.type==='chords'):null,met=ed?L.did.find(x=>x.type==='metronome'):null;
@@ -501,6 +506,7 @@ function lessonForm(L,P){
  <div class="two"><label>מספר<input type="number" id="l-n" min="1" max="999" inputmode="numeric" value="${n}"></label><label>תאריך<input type="date" id="l-date" value="${ed?L.date:P?P.date:today()}" required></label></div>
  <label>כותרת<input id="l-title" required maxlength="80" value="${ed?esc(L.title):P?esc(P.title):''}"></label>
  <label>סיכום<textarea id="l-sum" rows="3">${ed?esc(L.summary||''):P?esc(P.summary):''}</textarea></label>
+ <label>שיר / פרויקט<input id="l-proj" list="l-projs" maxlength="60" autocomplete="off" value="${ed?esc(L.project||''):P?esc(P.project||''):''}"></label><datalist id="l-projs">${PROJS(D).map(x=>`<option value="${esc(x)}">`).join('')}</datalist><div class="pjc" id="l-pjc"></div>
  <label>קישור לסרטון<input type="url" id="l-vid" dir="ltr" placeholder="https://" value="${ed?esc(L.video||''):''}"></label>
  <fieldset><legend>משימות לשבוע</legend><div id="l-tasks"></div><button type="button" class="add" id="at">+ משימה</button></fieldset>
  <fieldset><legend>קבצים</legend><div id="l-files"></div><label class="add">+ קובץ<input type="file" id="l-file" multiple class="vh"></label></fieldset>
@@ -531,6 +537,8 @@ function lessonForm(L,P){
  (ed?L.tasks:P&&P.tasks.length?P.tasks:[{text:'',min:5}]).forEach(tRow);if(ed)L.did.filter(x=>x.type==='strum'&&!inLib(x)).forEach(sRow);fDraw();
  if(PS.st.length&&PS.st.every(p=>p.m==='68'))PS.mm='68';chDraw();chSel();plDraw();$('#l-ch').oninput=chSel;
  $('#lfm').querySelectorAll('[data-mm]').forEach(b=>b.onclick=()=>{PS.mm=b.dataset.mm;plDraw()});
+ const pjDraw=()=>{const v=$('#l-proj').value.trim();$('#l-pjc').innerHTML=PROJS(D).map(x=>`<button type="button" data-pj="${esc(x)}" aria-pressed="${x===v}">${esc(x)}</button>`).join('');$('#l-pjc').querySelectorAll('[data-pj]').forEach(b=>b.onclick=()=>{$('#l-proj').value=b.dataset.pj;pjDraw()})};
+ $('#l-proj').oninput=pjDraw;pjDraw();
  $('#at').onclick=()=>tRow();$('#as').onclick=()=>sRow({s:'',name:'',m:PS.mm});
  $('#l-file').onchange=async e=>{for(const file of e.target.files){if(file.size>MAXF){toast(file.name+' גדול מדי (עד 25MB)');continue}
   const m=file.name.match(/^(.*?)(?:\.([^.]+))?$/),ext=(m[2]||'').toLowerCase();F.files.push({f:{fid:hex(10),name:m[1]||file.name,ext,kind:KIND(ext),size:file.size},file})}e.target.value='';fDraw()};
@@ -550,7 +558,8 @@ function lessonForm(L,P){
   files.filter(f=>f.kind==='GP').forEach(f=>{const old=ed&&L.did.find(x=>x.type==='tab'&&x.file&&x.file.fid===f.fid);did.push({type:'tab',title:f.name.replace(/\s*[–-]\s*טאב$/,''),bars:old?old.bars:'',file:f,track:old?old.track:null})});
   if(ed)L.did.filter(x=>x.type==='tab'&&x.file&&!files.some(f=>f.fid===x.file.fid)&&!L.files.some(f=>f.fid===x.file.fid)).forEach(x=>did.push(x));
   if(bpm>=30)did.push({type:'metronome',bpm,drums:(met&&met.drums)||'rock'});
-  const NL={n:num,date,title,summary:$('#l-sum').value.trim(),tuning:$('#l-tun').value,...(vid?{video:vid}:{}),did,tasks,files};
+  const proj=$('#l-proj').value.trim().slice(0,60);
+  const NL={n:num,date,title,summary:$('#l-sum').value.trim(),tuning:$('#l-tun').value,...(proj?{project:proj}:{}),...(vid?{video:vid}:{}),did,tasks,files};
   const next=$('#l-next').value;
   (async()=>{const b=$('#lsb');busy(b,true,'שומר…');err('');
    try{const up={};for(const x of F.files)if(x.file)up[x.f.fid]=new Uint8Array(await x.file.arrayBuffer());
@@ -595,7 +604,7 @@ function noteToForm(n){
  const hw=String(n.homework||'').split(/\n|;/).map(x=>x.trim()).filter(Boolean);
  const chords=(Array.isArray(n.chords)?n.chords:[]).map(c=>String(c).trim()).filter(Boolean);
  const topic=String(n.topic||'').trim(),nt=String(n.notes||'').trim();
- return {id:n.id,date:/^\d{4}-\d{2}-\d{2}$/.test(n.lesson_date||'')?n.lesson_date:today(),title:topic.slice(0,80),summary:[topic,nt].filter(Boolean).join('\n'),tasks:hw.map(t=>({text:t,min:5})),chords:[...new Set(chords)]};
+ return {id:n.id,date:/^\d{4}-\d{2}-\d{2}$/.test(n.lesson_date||'')?n.lesson_date:today(),title:topic.slice(0,80),project:topic.slice(0,60),summary:[topic,nt].filter(Boolean).join('\n'),tasks:hw.map(t=>({text:t,min:5})),chords:[...new Set(chords)]};
 }
 function noteStart(n){
  if(!n)return;
