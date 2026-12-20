@@ -7,6 +7,10 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#1b1a19">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="manifest" id="mf" href="">
+<meta name="apple-mobile-web-app-title" content="שיעורי גיטרה">
 <title>My lessons · Guitar with Dean</title>
 <style>
 @font-face{font-family:As;font-weight:400;src:url(fonts/assistant-hebrew-400-normal.woff2) format('woff2');unicode-range:U+0590-05FF,U+FB1D-FB4F}
@@ -69,6 +73,19 @@ main{margin-top:34px}
 .pfs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:2px 0 10px}
 .pf{border:2px solid var(--gold);border-radius:20px;padding:6px 14px;min-height:44px;font-weight:800;font-size:15px;color:var(--paper);display:inline-flex;align-items:center;gap:6px}
 .pf small{opacity:.7;font-weight:700}.pf[aria-pressed=true]{background:var(--gold);color:var(--ink)}
+.topx{max-width:1100px;margin:14px auto 0;padding:0 16px;display:grid;gap:10px}
+.a2,.nxt{background:var(--paper);color:var(--ink);border:2.5px solid var(--ink);border-radius:10px;padding:12px 14px;box-shadow:0 4px 0 #0009}
+.a2 b{display:block;font:700 24px/1.1 Ka}.a2 small{display:block;font-weight:700;opacity:.7;margin:2px 0 6px}.a2 p{font-weight:600;margin:6px 0}
+.a2 .ab{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.a2 .ab button{min-height:44px;padding:0 16px;border-radius:10px;font-weight:800;border:2.5px solid var(--ink);background:var(--card)}
+.a2 .ab .pri{background:var(--gold)}
+.nxt{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--gold)}.nxt small{display:block;font-weight:800;opacity:.7}.nxt b{font-size:18px}
+.nxt button{min-height:44px;padding:0 14px;border-radius:10px;font-weight:800;background:var(--ink);color:var(--paper);white-space:nowrap}
+.srx input{width:100%;min-height:46px;border:2.5px solid var(--paper);border-radius:10px;background:var(--card);color:var(--ink);padding:10px 14px;font-weight:600;font-size:17px}
+.sres{background:var(--paper);color:var(--ink);border-radius:8px;margin-top:6px;overflow:hidden}
+.sres button{display:flex;gap:12px;align-items:center;width:100%;text-align:start;padding:10px 12px;border-bottom:1px solid #0002;min-height:56px}
+.sres .num{font:700 30px/1 Ka;width:36px;text-align:center}.sres small{display:block;opacity:.65;font-weight:700}.sres b{display:block}.sres .none{padding:12px;text-align:center;opacity:.6;font-weight:700}
+.tnote{margin-top:14px}.tnote textarea{width:100%;min-height:84px;border:2.5px solid var(--ink);border-radius:8px;background:var(--card);padding:10px 12px;font:600 16px As;resize:vertical}
+.tnote button{display:block;width:100%;margin-top:8px;min-height:46px;border-radius:10px;background:var(--ink);color:var(--paper);font-weight:800}
 .pj{text-align:center;font-weight:800;color:#5c554c;margin:-2px 0 8px}
 .lnav{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .nv{flex:0 0 46px;min-width:46px;height:46px;border:2.5px solid var(--ink);border-radius:10px;background:var(--card);font:800 30px/1 As,system-ui,sans-serif;padding-bottom:4px;box-shadow:0 3px 0 #0005}
@@ -242,7 +259,7 @@ html.in .view:not(.framed){padding:calc(var(--tb) + env(safe-area-inset-top)) 0 
 <nav class="bnav hide" id="bnav" aria-label="Tools"></nav>
 <script>
 'use strict';
-const VERSION='v1.9';
+const VERSION='v1.10';
 const ORIGIN='https://deankilll.github.io';
 const URLS={tab:ORIGIN+'/tabstorage/',strum:ORIGIN+'/strumstorage/',chord:ORIGIN+'/guitar-chord-sheet/',wtk:ORIGIN+'/whatsthekey/'};
 const $=s=>document.querySelector(s);
@@ -259,7 +276,7 @@ he:{page:'הדף שלי',sub:'גיטרה עם דין',doc:'השיעורים של
  song1:'שיר אחד',songs:'שירים',pat1:'דפוס אחד',pats:'דפוסים',chord1:'אקורד אחד',chords:'אקורדים',
  lessonTab:'שיעור',toTeacher:'‹ חזרה למורה',store:'פתיחת מחסן הפריטות',myVids:'הסרטונים שלי',vidPh:'הדבקת קישור ליוטיוב',add:'הוספה',onlyYT:'רק קישור ליוטיוב',myFiles:'הקבצים שלי',upload:'העלאת קובץ',onDevice:'נשמר במכשיר הזה בלבד',tooBig:'הקובץ גדול מדי (עד 25MB)',saveFail:'השמירה במכשיר נכשלה',del:'מחיקה',sure:'בטוח?',noLessons:'עוד אין שיעורים',prev:'שיעורים קודמים',madeBy:'נוצר על ידי דין קילשטיין',out:'יציאה מהמכשיר הזה',settings:'הגדרות',language:'שפה',close:'סגירה',other:'English',
  lesson:'שיעור',video:'הסרטון מהשיעור',watch:'צפייה ‹',did:'מה עשינו',strumDef:'פריטה',capo:'קאפו ',tabSfx:' – טאב',isNew:'חדש',go:'פתיחה ‹',
- tasksNow:'משימות לשבוע הבא',olderL:'השיעור הקודם',projAria:'סינון לפי שיר או פרויקט',all:'הכול',otherP:'אחר',byProj:'לפי שיר',newerL:'השיעור הבא',tasksOld:'המשימות של השבוע ההוא',min:'דק׳',files:'קבצים',img:'תמונה',dl:'הורדה',practiced:'תרגלתי היום',practicedN:n=>'תרגלת '+n+' ימים',dayAria:'יום ',
+ tasksNow:'משימות לשבוע הבא',olderL:'השיעור הקודם',nextL:'השיעור הבא',addCal:'הוספה ליומן',srch:'חיפוש בשיעורים',noRes:'לא נמצא',tNote:'הערה למורה',tNotePh:'מה היה קשה? מה רוצים לתרגל? (נשמר אצלך)',tSend:'שליחה למורה',copiedWa:'הועתק, אפשר להדביק בוואטסאפ',a2T:'להוסיף למסך הבית?',a2S:'ככה הדף נפתח בלחיצה אחת',a2Add:'הוספה',a2Later:'לא עכשיו',a2Done:'הוספתי',fT:'כותרת',fS:'סיכום',fK:'משימה',fP:'שיר',fC:'אקורדים',fR:'פריטה',fB:'טאב',fF:'קובץ',projAria:'סינון לפי שיר או פרויקט',all:'הכול',otherP:'אחר',byProj:'לפי שיר',newerL:'השיעור הבא',tasksOld:'המשימות של השבוע ההוא',min:'דק׳',files:'קבצים',img:'תמונה',dl:'הורדה',practiced:'תרגלתי היום',practicedN:n=>'תרגלת '+n+' ימים',dayAria:'יום ',
  back:'‹ חזרה',backAria:'חזרה',loading:'טוען…',chordsSub:'מה שתרגלנו לאחרונה',mySheets:'הדפים שלי',capoFret:'קאפו בסריג ',chart:'צ׳ארט',sheet:'אקורדים',allChords:'כל האקורדים שלי',
  chordsOf:n=>'האקורדים של '+n,viewAria:'תצוגה',patsN:n=>n+' דפוסים',playAll:'לנגן את כולם',myStrums:'הפריטות שלי',strumsOf:n=>'הפריטות של '+n,chev:'‹',
  days:'אבגדהוש'.split(''),mon:['בינואר','בפברואר','במרץ','באפריל','במאי','ביוני','ביולי','באוגוסט','בספטמבר','באוקטובר','בנובמבר','בדצמבר'],
@@ -270,7 +287,7 @@ en:{page:'My page',sub:'Guitar with Dean',doc:'My lessons · Guitar with Dean',c
  song1:'1 song',songs:'songs',pat1:'1 pattern',pats:'patterns',chord1:'1 chord',chords:'chords',
  lessonTab:'Lesson',toTeacher:'‹ Back to teacher',store:'Open the pattern store',myVids:'My videos',vidPh:'Paste a YouTube link',add:'Add',onlyYT:'YouTube links only',myFiles:'My files',upload:'Upload a file',onDevice:'Saved on this device only',tooBig:'File too large (up to 25 MB)',saveFail:'Could not save on this device',del:'Delete',sure:'Sure?',noLessons:'No lessons yet',prev:'Previous lessons',madeBy:'Made by Dean Kilstein',out:'Sign out of this device',settings:'Settings',language:'Language',close:'Close',other:'עברית',
  lesson:'Lesson',video:'Lesson video',watch:'Watch ›',did:'What we did',strumDef:'Strum pattern',capo:'Capo ',tabSfx:' – tab',isNew:'New',go:'Open ›',
- tasksNow:'Tasks for next week',olderL:'Previous lesson',projAria:'Filter by song or project',all:'All',otherP:'Other',byProj:'By song',newerL:'Next lesson',tasksOld:"That week's tasks",min:'min',files:'Files',img:'Image',dl:'Download',practiced:'I practiced today',practicedN:n=>'You practiced '+n+(n===1?' day':' days'),dayAria:'Day ',
+ tasksNow:'Tasks for next week',olderL:'Previous lesson',nextL:'Next lesson',addCal:'Add to calendar',srch:'Search lessons',noRes:'Nothing found',tNote:'Note for the teacher',tNotePh:'What was hard? What do you want to work on? (saved on this device)',tSend:'Send to teacher',copiedWa:'Copied, paste it in WhatsApp',a2T:'Add to your home screen?',a2S:'Open this page in one tap',a2Add:'Add',a2Later:'Not now',a2Done:'Done',fT:'Title',fS:'Summary',fK:'Task',fP:'Song',fC:'Chords',fR:'Strum',fB:'Tab',fF:'File',projAria:'Filter by song or project',all:'All',otherP:'Other',byProj:'By song',newerL:'Next lesson',tasksOld:"That week's tasks",min:'min',files:'Files',img:'Image',dl:'Download',practiced:'I practiced today',practicedN:n=>'You practiced '+n+(n===1?' day':' days'),dayAria:'Day ',
  back:'‹ Back',backAria:'Back',loading:'Loading…',chordsSub:'What we practiced lately',mySheets:'My sheets',capoFret:'Capo on fret ',chart:'Chart',sheet:'Chords',allChords:'All my chords',
  chordsOf:n=>n+"'s chords",viewAria:'View',patsN:n=>n+(n===1?' pattern':' patterns'),playAll:'Play them all',myStrums:'My strums',strumsOf:n=>n+"'s strums",chev:'›',
  days:'SMTWTFS'.split(''),mon:MONE,
@@ -426,13 +443,14 @@ function render(){
  const newIn=t=>L0?L0.did.filter(x=>x.type===t&&x.new&&(t!=='chords'||x.new.length)).reduce((a,x)=>a+(t==='chords'?x.new.length:1),0):0;
  const met=L0&&L0.did.find(x=>x.type==='metronome'),tuning=L0?L0.tuning:'std';
  const tools5=[['tab',newIn('tab')],['strum',newIn('strum')],['chord',newIn('chords')],['met',0]];
- let h=`<main class="${prev.length?'':'solo'}">`;
+ let h=`<div class="topx"><div id="a2"></div>${nextBanner()}${searchBox()}</div><main class="${prev.length?'':'solo'}">`;
  h+=L?`<section class="latest">${lessonBody(L,true,VI===0)}</section>`:`<section class="latest"><h2>${esc(tx('noLessons'))}</h2></section>`;
  h+=`<aside>${D.lessons.length>1?`<h4>${esc(tx('prev'))}</h4>`+(projs.length?`<div class="pfs" role="group" aria-label="${esc(tx('projAria'))}"><button class="pf" data-pf="" aria-pressed="${!PF}">${esc(tx('all'))}<small>${D.lessons.length}</small></button>${projs.map(x=>`<button class="pf" data-pf="${esc(x)}" aria-pressed="${PF===x}">${esc(x)}<small>${D.lessons.filter(l=>l.project===x).length}</small></button>`).join('')}</div>`:''):''}${prev.length?prev.map(x=>`<button class="old" aria-expanded="false" data-old="${x.n}"><span class="num">${x.n}</span><span class="tx"><time>${fmt(x.date)}${x.project?' · '+esc(x.project):''}</time><h3>${esc(x.title)}</h3></span><span class="chev" aria-hidden="true">${tx('chev')}</span></button><div class="oldx hide" id="old${x.n}"></div>`).join(''):''}</aside></main><section class="myf" id="myf"></section>
  <footer>${esc(tx('madeBy'))} · ${VERSION}<div class="foot2"><button id="out">${esc(tx('out'))}</button></div></footer>`;
  const pg=$('#page');pg.innerHTML=h;pg.classList.remove('hide');
  pg.querySelectorAll('[data-old]').forEach(b=>b.onclick=()=>{const x=D.lessons.find(l=>l.n==b.dataset.old),box=$('#old'+x.n),open=b.getAttribute('aria-expanded')==='true';
   b.setAttribute('aria-expanded',!open);if(!open&&!box.innerHTML){box.innerHTML=lessonBody(x,false);wire(box,x)}box.classList.toggle('hide',open)});
+ bindTop();pg.querySelectorAll('[data-tn]').forEach(bindTN);drawA2();setManifest();
  pg.querySelectorAll('[data-pf]').forEach(b=>b.onclick=()=>{PF=b.dataset.pf;render()});
  pg.querySelectorAll('[data-nv]').forEach(b=>b.onclick=()=>{VI+=+b.dataset.nv;render()});
  wire(pg.querySelector('.latest'),L);
@@ -455,6 +473,7 @@ function lessonBody(L,latest,isNewest=latest){
  h+=daysRow(L,latest);
  if(L.files.length)h+=`<${H}>${esc(tx('files'))}</${H}>`+L.files.map((f,i)=>`<button class="file" data-file="${i}"><span class="ft">${esc(f.kind)}</span><span class="fn"><b dir="auto">${esc(f.name)}</b><small>${f.kind==='GP'?'Guitar Pro':f.kind==='IMG'?tx('img'):f.kind}</small></span><span class="dl" aria-label="${esc(tx('dl'))}">${I.dl}</span></button>`).join('');
  h+=`<div class="mine" data-mine="${L.n}"></div>`;
+ if(latest)h+=`<div class="tnote" data-tn="${L.n}"></div>`;
  return h;
 }
 function daysRow(L,latest){
@@ -657,6 +676,54 @@ function strumView(){
   const a=body.querySelector('#alls');a&&(a.onclick=()=>{const m=list[0].m;toolView('strum',tx('myStrums'),'',strumUrl('#s='+b64e({t:tx('strumsOf')(D.name),m,f:0,r:list.filter(x=>x.m===m).map(x=>[+x.res,x.s,x.name||''])})))});
  });
 }
+
+/* ---------- v1.10: next lesson, search, note to teacher, add to home screen ---------- */
+const normQ=x=>String(x||'').toLowerCase().replace(/[\u0591-\u05C7]/g,'');
+function nextDate(){const m=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(D.next||'');if(!m)return null;const d=new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5]);return isNaN(d)||Date.now()>d.getTime()+45*60000?null:d}
+function nextBanner(){const d=nextDate();if(!d)return'';const loc=LANG==='en'?'en-GB':'he-IL';
+ const day=new Intl.DateTimeFormat(loc,{weekday:'long',day:'numeric',month:'long'}).format(d),tm=new Intl.DateTimeFormat(loc,{hour:'2-digit',minute:'2-digit',hour12:false}).format(d);
+ return `<div class="nxt"><div><small>${esc(tx('nextL'))}</small><b>${esc(day)} · ${esc(tm)}</b></div><button id="ics" type="button">${esc(tx('addCal'))}</button></div>`}
+function downloadICS(){const d=nextDate();if(!d)return;const p=n=>String(n).padStart(2,'0'),f=x=>x.getFullYear()+p(x.getMonth()+1)+p(x.getDate())+'T'+p(x.getHours())+p(x.getMinutes())+'00',e=new Date(d.getTime()+45*60000);
+ const t=LANG==='en'?'Guitar lesson with Dean':'שיעור גיטרה עם דין';
+ const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//lessons//EN','BEGIN:VEVENT','UID:'+ID+'-'+f(d)+'@lessons','DTSTAMP:'+f(new Date()),'DTSTART:'+f(d),'DTEND:'+f(e),'SUMMARY:'+t,'BEGIN:VALARM','TRIGGER:-PT2H','ACTION:DISPLAY','DESCRIPTION:'+t,'END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+ const u=URL.createObjectURL(new Blob([ics],{type:'text/calendar'})),a=document.createElement('a');a.href=u;a.download='lesson.ics';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+let SQ='';
+function searchBox(){return D.lessons.length>1?`<div class="srx"><input id="sq" type="search" enterkeyhint="search" autocomplete="off" placeholder="${esc(tx('srch'))}" aria-label="${esc(tx('srch'))}" value="${esc(SQ)}"><div id="sres"></div></div>`:''}
+function lessonFields(l){const f=[['fT',l.title],['fS',l.summary],['fP',l.project]];(l.tasks||[]).forEach(t=>f.push(['fK',t.text]));
+ (l.did||[]).forEach(x=>{if(x.type==='chords')f.push(['fC',(x.chords||[]).join(' ')+' '+(x.title||'')]);else if(x.type==='strum')f.push(['fR',x.name]);else if(x.type==='tab')f.push(['fB',x.title])});
+ (l.files||[]).forEach(x=>f.push(['fF',x.name]));return f.filter(([,v])=>v)}
+function searchHits(q){const t=normQ(q).split(/\s+/).filter(Boolean);if(!t.length)return null;
+ return D.lessons.map(l=>{const f=lessonFields(l),all=normQ(f.map(x=>x[1]).join(' | '));if(!t.every(w=>all.includes(w)))return null;const hit=f.find(([,v])=>t.some(w=>normQ(v).includes(w)))||f[0];return {l,k:hit[0],v:hit[1]}}).filter(Boolean).slice(0,20)}
+function drawRes(){const box=$('#sres');if(!box)return;const h=searchHits(SQ);if(!h){box.innerHTML='';return}
+ box.innerHTML=`<div class="sres">${h.length?h.map(x=>`<button data-sl="${x.l.n}"><span class="num">${x.l.n}</span><span><small>${fmt(x.l.date)}${x.l.project?' · '+esc(x.l.project):''}</small><b dir="auto">${esc(x.l.title)}</b><small dir="auto">${esc(tx(x.k))}: ${esc(String(x.v).slice(0,70))}</small></span></button>`).join(''):`<p class="none">${esc(tx('noRes'))}</p>`}</div>`;
+ box.querySelectorAll('[data-sl]').forEach(b=>b.onclick=()=>{VI=D.lessons.findIndex(l=>l.n===+b.dataset.sl);if(VI<0)VI=0;SQ='';render();scrollTo(0,0)})}
+function bindTop(){const q=$('#sq');q&&(q.oninput=()=>{SQ=q.value;drawRes()},drawRes());const i=$('#ics');i&&(i.onclick=downloadICS)}
+function bindTN(box){const n=+box.dataset.tn,key='sp:tn:'+ID+':'+n;let v='';try{v=localStorage.getItem(key)||''}catch(e){}
+ box.innerHTML=`<h4>${esc(tx('tNote'))}</h4><textarea maxlength="600" dir="auto" placeholder="${esc(tx('tNotePh'))}" aria-label="${esc(tx('tNote'))}">${esc(v)}</textarea><button type="button">${esc(tx('tSend'))}</button>`;
+ const ta=box.querySelector('textarea');ta.oninput=()=>LS.set(key,ta.value);
+ box.querySelector('button').onclick=async()=>{const t=ta.value.trim();if(!t){ta.focus();return}const text=D.name+' · '+tx('lesson')+' '+n+'\n'+t;
+  if(navigator.share){try{await navigator.share({text});return}catch(e){if(e&&e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(text);toast(tx('copiedWa'))}catch(e){ta.select();toast(tx('copiedWa'))}}}
+function a2Env(){const ua=navigator.userAgent||'',ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),and=/Android/.test(ua);
+ const sa=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+ return {mobile:ios||and,ios,and,sa,sam:/SamsungBrowser/.test(ua),ff:/Firefox|FxiOS/.test(ua),iosSafari:ios&&!/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua)}}
+function a2Steps(e){const he=LANG==='he',ph=(navigator.language||'').slice(0,2),phoneHe=ph==='he'||ph==='iw';
+ const L={he:{ios:'לוחצים על כפתור השיתוף ⬆ ובוחרים "הוספה למסך הבית"',sam:'בתפריט ☰ בוחרים "הוספת דף אל" ואז "מסך הבית"',ff:'בתפריט ⋮ בוחרים "התקנה"',and:'בתפריט ⋮ בוחרים "הוספה למסך הבית"'},
+  en:{ios:'Tap the Share button ⬆ and choose "Add to Home Screen"',sam:'In the ☰ menu choose "Add page to" and then "Home screen"',ff:'In the ⋮ menu choose "Install"',and:'In the ⋮ menu choose "Add to Home screen"'}};
+ const k=e.ios?'ios':e.sam?'sam':e.ff?'ff':'and';let t=L[he?'he':'en'][k];
+ if(he&&!phoneHe&&k!=='ff')t+=' (Add to Home Screen)';if(!he&&phoneHe&&k!=='ff')t+=' (הוספה למסך הבית)';
+ if(e.ios&&!e.iosSafari)t+=he?'. אם לא מופיע, פותחים את הקישור ב-Safari':'. If you don\'t see it, open this link in Safari';return t}
+let DEFP=null;
+addEventListener('beforeinstallprompt',ev=>{ev.preventDefault();DEFP=ev;drawA2()});
+addEventListener('appinstalled',()=>{LS.set('sp:a2hs','done');DEFP=null;drawA2()});
+function drawA2(){const box=$('#a2');if(!box)return;const e=a2Env();
+ if(!e.mobile||e.sa||LS.get('sp:a2hs')==='done'||Date.now()<(+LS.get('sp:a2hs:snooze')||0)){box.innerHTML='';return}
+ box.innerHTML=`<div class="a2"><b>${esc(tx('a2T'))}</b><small>${esc(tx('a2S'))}</small>${DEFP?'':`<p dir="auto">${esc(a2Steps(e))}</p>`}<div class="ab">${DEFP?`<button class="pri" id="a2a" type="button">${esc(tx('a2Add'))}</button>`:`<button class="pri" id="a2d" type="button">${esc(tx('a2Done'))}</button>`}<button id="a2l" type="button">${esc(tx('a2Later'))}</button></div></div>`;
+ const a=$('#a2a');a&&(a.onclick=async()=>{try{DEFP.prompt();const r=await DEFP.userChoice;if(r&&r.outcome==='accepted')LS.set('sp:a2hs','done')}catch(x){}DEFP=null;drawA2()});
+ const d=$('#a2d');d&&(d.onclick=()=>{LS.set('sp:a2hs','done');drawA2()});$('#a2l').onclick=()=>{LS.set('sp:a2hs:snooze',String(Date.now()+14*864e5));drawA2()}}
+function setManifest(){try{const he=LANG==='he',base=new URL('.',location.href).href,ic=(f,sz,pur)=>({src:base+'icons/'+f,sizes:sz,type:'image/png',...(pur?{purpose:pur}:{})});
+ const m={name:he?'שיעורי גיטרה עם דין':'Guitar lessons with Dean',short_name:he?'שיעורי גיטרה':'Guitar lessons',start_url:location.href,scope:base,display:'standalone',background_color:'#1b1a19',theme_color:'#1b1a19',lang:he?'he':'en',dir:he?'rtl':'ltr',icons:[ic('icon-192.png','192x192'),ic('icon-512.png','512x512'),ic('icon-512.png','512x512','maskable')]};
+ const l=$('#mf');if(l){if(l.dataset.u)URL.revokeObjectURL(l.dataset.u);const u=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/manifest+json'}));l.dataset.u=u;l.href=u}}catch(e){}}
 applyStatic();$('#lklang').onclick=()=>setLang(LANG==='en'?'he':'en');
 start();
 </script>

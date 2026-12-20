@@ -137,11 +137,11 @@ footer button{text-decoration:underline;min-height:44px;padding:0 8px}
  </section>
  <section class="setup hide" id="setup"></section>
  <main id="main" class="hide"><section class="lst" id="lst"></section><section class="det" id="det"></section></main>
- <footer id="foot" class="hide">נוצר על ידי דין קילשטיין · v1.8<br><button id="ghb">חיבור לאתר</button> · <button id="botb">סיסמת הבוט</button> · <button id="out">יציאה מהמכשיר הזה</button></footer>
+ <footer id="foot" class="hide">נוצר על ידי דין קילשטיין · v1.9<br><button id="ghb">חיבור לאתר</button> · <button id="botb">סיסמת הבוט</button> · <button id="out">יציאה מהמכשיר הזה</button></footer>
 </div>
 <script>
 'use strict';
-const VERSION='v1.8';
+const VERSION='v1.9';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -423,7 +423,7 @@ async function runBulk(){
  busy(b,true,'יוצר…');$('#berr').textContent='';
  try{
   const made=todo.map(r=>{const id=rid(12,AZ),code=rid(8,'0123456789'),raw=rnd(32);
-   const D={v:1,id,name:r.name,since:today(),first:r.n,unlocked:{chords:[],strums:[],songs:[]},chordFiles:[],lessons:[],extra:{chords:[],strums:[],songs:[],chordFiles:[]}};
+   const D={v:1,id,name:r.name,since:today(),first:r.n,unlocked:{chords:[],strums:[],songs:[]},chordFiles:[],lessons:[],extra:{chords:[],strums:[],songs:[],chordFiles:[]},...(r.next?{next:r.next}:{})};
    return {id,code,raw,D,e:{id,name:r.name,pw:code,key:b64(raw),...(r.next?{next:r.next}:{}),since:D.since}}});
   let nb;
   await commit(async read=>{const ch={};let tb=pj(await read('data/teacher.json'));
@@ -452,7 +452,7 @@ async function createStudent(){
  busy(b,true,'יוצר…');$('#serr2').textContent='';
  try{
   const id=rid(12,AZ),code=rid(8,'0123456789'),raw=rnd(32);
-  const D={v:1,id,name,since:today(),first:n0,unlocked:{chords:[],strums:[],songs:[]},chordFiles:[],lessons:[],extra:{chords:[],strums:[],songs:[],chordFiles:[]}};
+  const D={v:1,id,name,since:today(),first:n0,unlocked:{chords:[],strums:[],songs:[]},chordFiles:[],lessons:[],extra:{chords:[],strums:[],songs:[],chordFiles:[]},...(next?{next}:{})};
   const e={id,name,pw:code,key:b64(raw),...(next?{next}:{}),since:D.since};
   let nb;
   await commit(async read=>{if(await read('data/'+id+'.json'))throw new Error('id');const tb=pj(await read('data/teacher.json'));nb=await withEntry(tb,e);
@@ -467,7 +467,7 @@ async function createStudent(){
 async function editStudent(st){
  const name=$('#s-name').value.trim(),next=$('#s-next').value,b=$('#ssb');if(!name)return;
  busy(b,true,'שומר…');$('#serr2').textContent='';
- try{await saveStudent(st,(D,e)=>{D.name=name;const n={...e,name};if(next)n.next=next;else delete n.next;return n},null,'עדכון פרטי תלמיד');
+ try{await saveStudent(st,(D,e)=>{D.name=name;if(next)D.next=next;else delete D.next;const n={...e,name};if(next)n.next=next;else delete n.next;return n},null,'עדכון פרטי תלמיד');
   if(!next)delete CUR.next;refreshList();toast('נשמר');detail()}
  catch(x){$('#serr2').textContent=ghErr(x);busy(b,false,'שמירה')}
 }
@@ -563,7 +563,7 @@ function lessonForm(L,P){
   const next=$('#l-next').value;
   (async()=>{const b=$('#lsb');busy(b,true,'שומר…');err('');
    try{const up={};for(const x of F.files)if(x.file)up[x.f.fid]=new Uint8Array(await x.file.arrayBuffer());
-    await saveStudent(CUR,(D2,e)=>{D2.lessons=D2.lessons.filter(x=>!(ed&&x.n===L.n)&&x.n!==num);D2.lessons.push(NL);const n2={...e};if(next)n2.next=next;else delete n2.next;return n2},up,ed?'עדכון שיעור':'שיעור חדש');
+    await saveStudent(CUR,(D2,e)=>{D2.lessons=D2.lessons.filter(x=>!(ed&&x.n===L.n)&&x.n!==num);D2.lessons.push(NL);if(next)D2.next=next;else delete D2.next;const n2={...e};if(next)n2.next=next;else delete n2.next;return n2},up,ed?'עדכון שיעור':'שיעור חדש');
     if(!next)delete CUR.next;if(P)await ackNote(P.id);refreshList();toast('נשמר. הדף של התלמיד מתעדכן תוך כדקה');detail()}
    catch(x){err(ghErr(x));busy(b,false,'שמירה ופרסום')}})();
  };
