@@ -122,11 +122,11 @@ footer button{text-decoration:underline;min-height:44px;padding:0 8px}
  </section>
  <section class="setup hide" id="setup"></section>
  <main id="main" class="hide"><section class="lst" id="lst"></section><section class="det" id="det"></section></main>
- <footer id="foot" class="hide">נוצר על ידי דין קילשטיין · v1.4<br><button id="ghb">חיבור לאתר</button> · <button id="out">יציאה מהמכשיר הזה</button></footer>
+ <footer id="foot" class="hide">נוצר על ידי דין קילשטיין · v1.5<br><button id="ghb">חיבור לאתר</button> · <button id="out">יציאה מהמכשיר הזה</button></footer>
 </div>
 <script>
 'use strict';
-const VERSION='v1.4';
+const VERSION='v1.5';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -221,10 +221,11 @@ function setup(){
 }
 function list(q){
  const L=IDX.students.filter(s=>!q||s.name.includes(q));
- $('#lst').innerHTML=(BOX.v===2?`<button class="newb" id="addS">+ תלמיד חדש</button>`:'')+`<input class="srch" id="q" type="search" placeholder="חיפוש תלמיד" aria-label="חיפוש תלמיד" value="${esc(q)}">`+(L.length?L.map(s=>`<button class="st${CUR&&CUR.id===s.id?' sel':''}" data-id="${s.id}"><span class="av a${s.color}">${esc(s.name[0])}</span><span class="fn"><b>${esc(s.name)}</b>${s.last?`<small>שיעור ${s.last.n} · ${fmt(s.last.date)}</small><em>${esc(s.last.title)}</em>`:'<small>עוד אין שיעורים</small>'}</span>${nextPill(s.next)}</button>`).join(''):'<p class="empty">לא נמצא</p>');
+ $('#lst').innerHTML=(BOX.v===2?`<button class="newb" id="addS">+ תלמיד חדש</button><button class="newb" id="addM">+ הוספה מרובה</button>`:'')+`<input class="srch" id="q" type="search" placeholder="חיפוש תלמיד" aria-label="חיפוש תלמיד" value="${esc(q)}">`+(L.length?L.map(s=>`<button class="st${CUR&&CUR.id===s.id?' sel':''}" data-id="${s.id}"><span class="av a${s.color}">${esc(s.name[0])}</span><span class="fn"><b>${esc(s.name)}</b>${s.last?`<small>שיעור ${s.last.n} · ${fmt(s.last.date)}</small><em>${esc(s.last.title)}</em>`:'<small>עוד אין שיעורים</small>'}</span>${nextPill(s.next)}</button>`).join(''):'<p class="empty">לא נמצא</p>');
  const qi=$('#q');qi.oninput=()=>{const v=qi.value;list(v);const n=$('#q');n.focus();n.setSelectionRange(v.length,v.length)};
  $('#lst').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>openStudent(b.dataset.id,true));
  const ad=$('#addS');ad&&(ad.onclick=()=>needGH(()=>studentForm(null)));
+ const am=$('#addM');am&&(am.onclick=()=>needGH(bulkForm));
 }
 async function openStudent(id,user){
  CUR=IDX.students.find(s=>s.id===id);list($('#q')?$('#q').value:'');
@@ -369,6 +370,53 @@ function openPane(h){$('#det').innerHTML=`<button class="back show" id="pback">�
 function back(){if(CUR&&SD)detail();else{$('#det').innerHTML='';$('#main').classList.remove('show-det')}}
 const busy=(b,on,t)=>{b.disabled=on;if(t)b.textContent=t};
 const nextVal=s=>s?s.slice(0,16):'';
+/* ---------- v1.5: bulk add (one line per student, skips names already on the site) ---------- */
+const normName=x=>String(x||'').trim().replace(/\s+/g,' ');
+function sameName(a,b){a=normName(a);b=normName(b);if(!a||!b)return false;if(a===b)return true;
+ const x=a.split(' '),y=b.split(' ');return x[0]===y[0]&&(x.length===1||y.length===1)}
+function parseBulk(txt){const rows=[];
+ String(txt||'').split('\n').forEach(ln=>{if(!ln.trim())return;
+  const p=ln.split(/[|\t]/).map(t=>t.trim()),name=normName(p[0]);if(!name)return;
+  const n=Math.min(999,Math.max(1,parseInt(p[1])||1)),nx=(p[2]||'').slice(0,16);
+  rows.push({name,n,next:/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(nx)?nx:''})});
+ return rows}
+function bulkForm(){
+ openPane(`<h3 class="fh">הוספה מרובה</h3><form id="bfm" class="frm">
+ <label>שורה לכל תלמיד: שם | מספר השיעור הראשון | מועד השיעור הבא
+ <textarea id="b-txt" rows="10" spellcheck="false" placeholder="אדם לביא | 68 | 2026-12-27T15:00"></textarea></label>
+ <button class="go" id="bsb">הוספה</button><p class="err" id="berr" role="alert"></p></form>`);
+ $('#bfm').onsubmit=e=>{e.preventDefault();runBulk()};
+ $('#b-txt').focus();
+}
+function bulkResult(made,skip){
+ openPane(`<h3 class="fh">${made.length?'נוספו '+made.length+' תלמידים':'לא נוספו תלמידים'}</h3>`
+ +(skip.length?`<p class="hint">כבר היו באתר: ${esc(skip.join(', '))}</p>`:'')
+ +made.map((o,i)=>`<div class="pw"><b>${esc(o.e.name)}</b> · שיעור ${o.D.first} · קוד: <code>${o.code}</code> <button data-c="${i}">העתקה</button></div>`).join('')
+ +(made.length?`<button class="go" id="ball">העתקת הכול</button><p class="hint">הדפים יהיו זמינים בעוד כדקה</p>`:''));
+ const txt=o=>`השיעורים שלך עם דין:\n${linkOf(o.e)}\nקוד: ${o.code}`;
+ $('#det').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>copy(txt(made[+b.dataset.c])));
+ if(made.length)$('#ball').onclick=()=>copy(made.map(o=>`${o.e.name}\n${txt(o)}`).join('\n\n'));
+}
+async function runBulk(){
+ const b=$('#bsb'),rows=parseBulk($('#b-txt').value);
+ if(!rows.length){$('#berr').textContent='אין שורות להוספה';return}
+ const skip=[],todo=[];
+ rows.forEach(r=>{(IDX.students.some(st=>sameName(st.name,r.name))||todo.some(t=>sameName(t.name,r.name)))?skip.push(r.name):todo.push(r)});
+ if(!todo.length)return bulkResult([],skip);
+ busy(b,true,'יוצר…');$('#berr').textContent='';
+ try{
+  const made=todo.map(r=>{const id=rid(12,AZ),code=rid(8,'0123456789'),raw=rnd(32);
+   const D={v:1,id,name:r.name,since:today(),first:r.n,unlocked:{chords:[],strums:[],songs:[]},chordFiles:[],lessons:[],extra:{chords:[],strums:[],songs:[],chordFiles:[]}};
+   return {id,code,raw,D,e:{id,name:r.name,pw:code,key:b64(raw),...(r.next?{next:r.next}:{}),since:D.since}}});
+  let nb;
+  await commit(async read=>{const ch={};let tb=pj(await read('data/teacher.json'));
+   for(const o of made){if(await read('data/'+o.id+'.json'))throw new Error('id');
+    tb=await withEntry(tb,o.e);ch['data/'+o.id+'.json']=J(await newBox(o.code,o.raw,o.D))}
+   nb=tb;ch['data/teacher.json']=J(tb);return ch},'הוספת '+made.length+' תלמידים');
+  BOX=nb;made.forEach(o=>{o.e.color=IDX.students.length%5;IDX.students.push(o.e)});refreshList();
+  bulkResult(made,skip);
+ }catch(x){$('#berr').textContent=ghErr(x);busy(b,false,'הוספה')}
+}
 /* ---------- new / edit student ---------- */
 function studentForm(st){
  const ed=!!st;
