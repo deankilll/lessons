@@ -35,6 +35,13 @@ h4{font:700 26px/1 Ka;text-align:center;margin:22px 0 8px;border-bottom:2.5px so
 .rem input:checked+i{background:var(--gold)}.rem input:checked+i::after{content:'✓'}
 .err{color:#ffb4a8;text-align:center;font-weight:800;min-height:28px;margin-top:10px}
 .lst{background:var(--paper);padding:10px;border-radius:4px}
+.vt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 6px}
+.vt button{min-height:48px;border:2.5px solid var(--ink);border-radius:10px;font-weight:800;background:var(--card)}
+.vt button.on{background:var(--ink);color:var(--paper)}.vt b{font-size:22px;margin-inline-start:8px}
+.sb{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin:4px 0 10px;font-weight:700}
+.sb button{min-height:44px;padding:0 14px;border-radius:999px;border:2px solid var(--ink);font-weight:800;background:var(--card)}
+.sb button.on{background:var(--gold)}
+.frm .rem{display:flex;position:relative;align-items:center;gap:10px;min-height:44px;color:var(--ink);justify-content:flex-start;margin-top:14px}.frm .rem input{position:absolute;opacity:0;width:24px;height:24px;min-height:0;margin:0;padding:0;border:0}.frm .rem i{border-color:var(--ink)}.frm .rem input:checked+i{background:var(--ink);color:var(--paper)}
 .srch{width:100%;border:2.5px solid var(--ink);border-radius:10px;padding:10px 14px;margin-bottom:8px;min-height:46px;background:var(--card)}
 .st{display:flex;align-items:center;gap:12px;padding:10px 8px;border-bottom:1px solid #0002;min-height:72px;border-radius:8px;width:100%;text-align:right}
 .st.sel{background:#e0b23c55}
@@ -138,11 +145,11 @@ footer button{text-decoration:underline;min-height:44px;padding:0 8px}
  </section>
  <section class="setup hide" id="setup"></section>
  <main id="main" class="hide"><section class="lst" id="lst"></section><section class="det" id="det"></section></main>
- <footer id="foot" class="hide">נוצר על ידי דין קילשטיין · v1.10<br><button id="ghb">חיבור לאתר</button> · <button id="botb">סיסמת הבוט</button> · <button id="out">יציאה מהמכשיר הזה</button></footer>
+ <footer id="foot" class="hide">נוצר על ידי דין קילשטיין · v1.11<br><button id="ghb">חיבור לאתר</button> · <button id="botb">סיסמת הבוט</button> · <button id="pwb">שינוי קוד מורה</button> · <button id="out">יציאה מהמכשיר הזה</button></footer>
 </div>
 <script>
 'use strict';
-const VERSION='v1.10';
+const VERSION='v1.11';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -209,10 +216,10 @@ $('#lf').addEventListener('submit',async e=>{
 });
 function show(){
  $('#lock').classList.add('hide');$('#main').classList.remove('hide');$('#foot').classList.remove('hide');
- $('#sub').textContent=IDX.students.length===1?'תלמיד אחד':IDX.students.length+' תלמידים';
  IDX.students.forEach((s,i)=>s.color=i%5);
  IDX.students.sort((a,b)=>(a.next||'9')<(b.next||'9')?-1:(a.next||'9')>(b.next||'9')?1:a.name.localeCompare(b.name,'he'));
- list('');if(innerWidth>=800&&IDX.students.length)openStudent(IDX.students[0].id,false);
+ list('');{const f0=IDX.students.filter(s=>!s.off).sort((a,b)=>sortBy(a,b,sortMode()))[0];if(innerWidth>=800&&f0)openStudent(f0.id,false)}
+ $('#pwb').onclick=()=>{if(BOX.v===2)needGH(codeForm)};
  $('#out').onclick=()=>{LS.del('sp:admin');LS.del('sp:gh');LS.del('sp:bot');location.reload()};
  $('#ghb').onclick=()=>{if(BOX.v===2)ghForm(null)};
  $('#botb').onclick=botForm;if(BOX.v===2)loadBot().then(fetchNotes);
@@ -236,9 +243,16 @@ function setup(){
   }catch(x){$('#serr').textContent='משהו השתבש, אפשר לנסות שוב';$('#sb').disabled=false;$('#sb').textContent='יצירת קובץ חדש'}
  };
 }
+let LV='a';
+const sortMode=()=>LS.get('sp:sort')==='n'?'n':'d';
+function sortBy(a,b,m){const nm=a.name.localeCompare(b.name,'he');if(m==='n')return nm;const x=a.next||'9',y=b.next||'9';return x<y?-1:x>y?1:nm}
 function list(q){
- const L=IDX.students.filter(s=>!q||s.name.includes(q));
- $('#lst').innerHTML=notesBox()+(BOX.v===2?`<button class="newb" id="addS">+ תלמיד חדש</button><button class="newb" id="addM">+ הוספה מרובה</button>`:'')+`<input class="srch" id="q" type="search" placeholder="חיפוש תלמיד" aria-label="חיפוש תלמיד" value="${esc(q)}">`+(L.length?L.map(s=>`<button class="st${CUR&&CUR.id===s.id?' sel':''}" data-id="${s.id}"><span class="av a${s.color}">${esc(s.name[0])}</span><span class="fn"><b>${esc(s.name)}</b>${s.last?`<small>שיעור ${s.last.n} · ${fmt(s.last.date)}</small><em>${esc(s.last.title)}</em>`:'<small>עוד אין שיעורים</small>'}</span>${nextPill(s.next)}</button>`).join(''):'<p class="empty">לא נמצא</p>');
+ const act=IDX.students.filter(s=>!s.off),off=IDX.students.filter(s=>s.off),sm=sortMode();
+ $('#sub').textContent=act.length===1?'תלמיד פעיל אחד':act.length+' תלמידים פעילים';
+ const L=(LV==='i'?off:act).filter(s=>!q||s.name.includes(q)).sort((a,b)=>sortBy(a,b,sm));
+ $('#lst').innerHTML=notesBox()+(BOX.v===2?`<button class="newb" id="addS">+ תלמיד חדש</button><button class="newb" id="addM">+ הוספה מרובה</button>`:'')+`<div class="vt"><button class="${LV==='a'?'on':''}" data-v="a">פעילים<b>${act.length}</b></button><button class="${LV==='i'?'on':''}" data-v="i">לא פעילים<b>${off.length}</b></button></div><div class="sb"><span>מיון:</span><button class="${sm==='n'?'on':''}" data-s="n">שם</button><button class="${sm==='d'?'on':''}" data-s="d">תאריך ושעה</button></div><input class="srch" id="q" type="search" placeholder="חיפוש תלמיד" aria-label="חיפוש תלמיד" value="${esc(q)}">`+(L.length?L.map(s=>`<button class="st${CUR&&CUR.id===s.id?' sel':''}" data-id="${s.id}"><span class="av a${s.color}">${esc(s.name[0])}</span><span class="fn"><b>${esc(s.name)}</b>${s.last?`<small>שיעור ${s.last.n} · ${fmt(s.last.date)}</small><em>${esc(s.last.title)}</em>`:'<small>עוד אין שיעורים</small>'}</span>${nextPill(s.next)}</button>`).join(''):`<p class="empty">${!q&&LV==='i'?'אין תלמידים לא פעילים':'לא נמצא'}</p>`);
+ $('#lst').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{LV=b.dataset.v;list($('#q')?$('#q').value:'')});
+ $('#lst').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{LS.set('sp:sort',b.dataset.s);list($('#q')?$('#q').value:'')});
  const qi=$('#q');qi.oninput=()=>{const v=qi.value;list(v);const n=$('#q');n.focus();n.setSelectionRange(v.length,v.length)};
  $('#lst').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>openStudent(b.dataset.id,true));
  const ad=$('#addS');ad&&(ad.onclick=()=>needGH(()=>studentForm(null)));
@@ -256,7 +270,7 @@ const edB=L=>BOX.v===2?`<button class="ed" data-e="${L.n}">עריכת השיעו
 function filesHTML(L){return L.files.map((f,i)=>`<button class="fl" data-l="${L.n}" data-f="${i}"><span class="ft">${esc(f.kind)}</span>${esc(f.name)}</button>`).join('')}
 function detail(){
  const s=CUR,D=SD,L=D.lessons[0],u=D.unlocked,chips=xs=>xs.map(x=>`<span class="cp">${esc(x)}</span>`).join(''),op=D.open||{},uaB=k=>BOX.v===2?`<button class="ua" data-ua="${k}">${op[k]?'סגור גישה':'פתח גישה'}</button>`:'';
- let h=`<button class="back" id="back">‹ כל התלמידים</button><div class="dh"><span class="av a${s.color} big">${esc(s.name[0])}</span><div><h2>${esc(s.name)}</h2><p>${D.lessons.length} שיעורים${D.since?' · מ-'+fmt(D.since):''}${BOX.v===2?` · <button class="ed" id="eds">✎ עריכת שם ופרטים</button>`:''}</p></div></div>
+ let h=`<button class="back" id="back">‹ כל התלמידים</button><div class="dh"><span class="av a${s.color} big">${esc(s.name[0])}</span><div><h2>${esc(s.name)}</h2><p>${D.lessons.length} שיעורים${D.since?' · מ-'+fmt(D.since):''}${s.off?' · לא פעיל':''}${BOX.v===2?` · <button class="ed" id="eds">✎ עריכת שם ופרטים</button>`:''}</p></div></div>
  <div class="acts"><button class="b1" id="openp">פתיחת הדף</button><button class="b2" id="copy">העתקת קישור</button></div>
  <p class="pw">קוד: <code id="pwv">••••••</code><button id="pws">הצגה</button></p>${BOX.v===2?'<button class="newb" id="addL">+ שיעור חדש</button>':''}`;
  if(L)h+=`<h4>השיעור האחרון · ${fmt(L.date)}</h4><div class="card"><b>${esc(L.title)}</b>${L.summary?`<p>${esc(L.summary)}</p>`:''}${vidA(L)}${L.tasks.length?`<ol>${L.tasks.map(t=>`<li>${esc(t.text)} (${+t.min} דק׳)</li>`).join('')}</ol>`:''}${filesHTML(L)}${edB(L)}</div>`;
@@ -441,6 +455,7 @@ function studentForm(st){
  openPane(`<h3 class="fh">${ed?'פרטי '+esc(st.name):'תלמיד חדש'}</h3><form id="sfm" class="frm">
  <label>שם<input id="s-name" required maxlength="40" value="${ed?esc(st.name):''}"></label>
  <label>השיעור הבא<input type="datetime-local" id="s-next" value="${ed?nextVal(st.next):''}"></label>
+ ${ed?`<label class="rem"><input type="checkbox" id="s-act"${st.off?'':' checked'}><i></i><span>תלמיד פעיל</span></label>`:''}
  ${ed?'':'<label>מספר השיעור הראשון<input type="number" id="s-n" min="1" max="999" value="1" inputmode="numeric"></label>'}
  <button class="go" id="ssb">${ed?'שמירה':'יצירת תלמיד'}</button><p class="err" id="serr2" role="alert"></p>
  ${ed?'<button type="button" class="del" id="sdel">מחיקת התלמיד</button>':''}</form>`);
@@ -466,10 +481,10 @@ async function createStudent(){
  }catch(x){$('#serr2').textContent=ghErr(x);busy(b,false,'יצירת תלמיד')}
 }
 async function editStudent(st){
- const name=$('#s-name').value.trim(),next=$('#s-next').value,b=$('#ssb');if(!name)return;
+ const name=$('#s-name').value.trim(),next=$('#s-next').value,off=!$('#s-act').checked,b=$('#ssb');if(!name)return;
  busy(b,true,'שומר…');$('#serr2').textContent='';
- try{await saveStudent(st,(D,e)=>{D.name=name;if(next)D.next=next;else delete D.next;const n={...e,name};if(next)n.next=next;else delete n.next;return n},null,'עדכון פרטי תלמיד');
-  if(!next)delete CUR.next;refreshList();toast('נשמר');detail()}
+ try{await saveStudent(st,(D,e)=>{D.name=name;if(next)D.next=next;else delete D.next;const n={...e,name};if(next)n.next=next;else delete n.next;if(off)n.off=true;else delete n.off;return n},null,'עדכון פרטי תלמיד');
+  if(!next)delete CUR.next;if(off)CUR.off=true;else delete CUR.off;refreshList();toast(off?'הועבר ללא פעילים':'נשמר');detail()}
  catch(x){$('#serr2').textContent=ghErr(x);busy(b,false,'שמירה')}
 }
 async function deleteStudent(st){
@@ -480,7 +495,7 @@ async function deleteStudent(st){
   await commit(async read=>{const tb=pj(await read('data/teacher.json')),db=await read('data/'+st.id+'.json'),ch={};
    if(db){const D=await withKey(pj(db),ub64(st.key));allFids(D).forEach(f=>ch['files/'+f+'.bin']=null);ch['data/'+st.id+'.json']=null}
    nb=await withEntry(tb,st.id,true);ch['data/teacher.json']=J(nb);return ch},'מחיקת תלמיד');
-  BOX=nb;IDX.students=IDX.students.filter(s=>s.id!==st.id);CUR=null;SD=null;$('#sub').textContent=IDX.students.length===1?'תלמיד אחד':IDX.students.length+' תלמידים';refreshList();back();toast('נמחק');
+  BOX=nb;IDX.students=IDX.students.filter(s=>s.id!==st.id);CUR=null;SD=null;refreshList();back();toast('נמחק');
  }catch(x){toast(ghErr(x));busy(b,false,'מחיקת התלמיד')}
 }
 /* ---------- new / edit lesson ---------- */
@@ -640,6 +655,29 @@ function botForm(){
  $('#bf').onsubmit=async e=>{e.preventDefault();const t=$('#btk').value.trim();if(!t)return;const b=$('#bsb');busy(b,true,'שומר…');
   try{await saveBot(t);$('#btk').value='';toast('נשמרה');back();NOTE_ALL=false;fetchNotes()}catch(x){$('#berr').textContent='השמירה נכשלה';busy(b,false,'שמירה')}};
  const d=$('#bdel');d&&(d.onclick=()=>{LS.del('sp:bot');BOTK=null;NOTES=[];NOTE_MSG='';toast('הסיסמה נמחקה מהמכשיר');back();list($('#q')?$('#q').value:'')});
+}
+/* ---------- change teacher code ---------- */
+function codeForm(){
+ const fld=(id,l,ac)=>`<label>${l}<input type="password" id="${id}" dir="ltr" autocomplete="${ac}" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>`;
+ openPane(`<h3 class="fh">שינוי קוד מורה</h3><form id="cf" class="frm">${fld('c0','הקוד הנוכחי','current-password')}${fld('c1','קוד חדש','new-password')}${fld('c2','קוד חדש, שוב','new-password')}<button class="go" id="csb">שינוי קוד</button><p class="err" id="cerr" role="alert"></p></form>`);
+ $('#cf').onsubmit=async e=>{e.preventDefault();
+  const o=$('#c0').value.trim().toLowerCase(),a=$('#c1').value.trim().toLowerCase(),a2=$('#c2').value.trim().toLowerCase(),er=$('#cerr'),bt=$('#csb');er.textContent='';
+  if(a.length<12){er.textContent='קוד חדש: לפחות 12 תווים';return}
+  if(a!==a2){er.textContent='שני הקודים החדשים לא זהים';return}
+  if(/^(.)\1+$/.test(a)||/^\d+$/.test(a)){er.textContent='כדאי קוד עם אותיות ולא תו אחד שחוזר';return}
+  if(a===o){er.textContent='הקוד החדש זהה לנוכחי';return}
+  busy(bt,true,'מחליף…');
+  try{
+   if(!await unlockV2(BOX,o).then(()=>true,()=>false)){er.textContent='הקוד הנוכחי לא נכון';busy(bt,false,'שינוי קוד');return}
+   let nb;
+   await commit(async read=>{const tb=pj(await read('data/teacher.json')),cur=await unlockV2(tb,o);
+    if(b64(cur.raw)!==b64(RAW))throw new Error('key');
+    const salt=rnd(16),it=600000,kek=await kekOf(a,salt,it,['encrypt']),iv=rnd(12);
+    tb.kdf={s:b64(salt),i:it};tb.priv={iv:b64(iv),ct:b64(await crypto.subtle.encrypt({name:'AES-GCM',iv},kek,cur.raw))};
+    nb=tb;return {'data/teacher.json':J(tb)}},'שינוי קוד מורה');
+   BOX=nb;toast('הקוד הוחלף');back();
+  }catch(x){er.textContent=x&&x.status!==undefined?ghErr(x):'משהו השתבש, הקוד לא הוחלף';busy(bt,false,'שינוי קוד')}
+ };
 }
 /*end-edit-v13*/
 start();
