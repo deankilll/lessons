@@ -7,8 +7,8 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#1b1a19">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=11">
+<link rel="icon" type="image/png" href="icons/icon-192.png?v=11">
 <link rel="manifest" id="mf" href="">
 <meta name="apple-mobile-web-app-title" content="שיעורי גיטרה">
 <title>My lessons · Guitar with Dean</title>
@@ -259,7 +259,7 @@ html.in .view:not(.framed){padding:calc(var(--tb) + env(safe-area-inset-top)) 0 
 <nav class="bnav hide" id="bnav" aria-label="Tools"></nav>
 <script>
 'use strict';
-const VERSION='v1.10';
+const VERSION='v1.11';
 const ORIGIN='https://deankilll.github.io';
 const URLS={tab:ORIGIN+'/tabstorage/',strum:ORIGIN+'/strumstorage/',chord:ORIGIN+'/guitar-chord-sheet/',wtk:ORIGIN+'/whatsthekey/'};
 const $=s=>document.querySelector(s);
@@ -721,8 +721,8 @@ function drawA2(){const box=$('#a2');if(!box)return;const e=a2Env();
  box.innerHTML=`<div class="a2"><b>${esc(tx('a2T'))}</b><small>${esc(tx('a2S'))}</small>${DEFP?'':`<p dir="auto">${esc(a2Steps(e))}</p>`}<div class="ab">${DEFP?`<button class="pri" id="a2a" type="button">${esc(tx('a2Add'))}</button>`:`<button class="pri" id="a2d" type="button">${esc(tx('a2Done'))}</button>`}<button id="a2l" type="button">${esc(tx('a2Later'))}</button></div></div>`;
  const a=$('#a2a');a&&(a.onclick=async()=>{try{DEFP.prompt();const r=await DEFP.userChoice;if(r&&r.outcome==='accepted')LS.set('sp:a2hs','done')}catch(x){}DEFP=null;drawA2()});
  const d=$('#a2d');d&&(d.onclick=()=>{LS.set('sp:a2hs','done');drawA2()});$('#a2l').onclick=()=>{LS.set('sp:a2hs:snooze',String(Date.now()+14*864e5));drawA2()}}
-function setManifest(){try{const he=LANG==='he',base=new URL('.',location.href).href,ic=(f,sz,pur)=>({src:base+'icons/'+f,sizes:sz,type:'image/png',...(pur?{purpose:pur}:{})});
- const m={name:he?'שיעורי גיטרה עם דין':'Guitar lessons with Dean',short_name:he?'שיעורי גיטרה':'Guitar lessons',start_url:location.href,scope:base,display:'standalone',background_color:'#1b1a19',theme_color:'#1b1a19',lang:he?'he':'en',dir:he?'rtl':'ltr',icons:[ic('icon-192.png','192x192'),ic('icon-512.png','512x512'),ic('icon-512.png','512x512','maskable')]};
+function setManifest(){try{const he=LANG==='he',base=new URL('.',location.href).href,ic=(f,sz,pur)=>({src:base+'icons/'+f+'?v=11',sizes:sz,type:'image/png',...(pur?{purpose:pur}:{})});
+ const m={name:he?'שיעורי גיטרה עם דין':'Guitar lessons with Dean',short_name:he?'שיעורי גיטרה':'Guitar lessons',start_url:location.href,scope:base,display:'standalone',background_color:'#1b1a19',theme_color:'#1b1a19',lang:he?'he':'en',dir:he?'rtl':'ltr',icons:[ic('icon-192.png','192x192'),ic('icon-512.png','512x512'),ic('icon-512-maskable.png','512x512','maskable')]};
  const l=$('#mf');if(l){if(l.dataset.u)URL.revokeObjectURL(l.dataset.u);const u=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/manifest+json'}));l.dataset.u=u;l.href=u}}catch(e){}}
 applyStatic();$('#lklang').onclick=()=>setLang(LANG==='en'?'he':'en');
 start();
