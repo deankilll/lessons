@@ -218,7 +218,7 @@ html[dir=rtl] .tbmid{direction:rtl}
 html:not(.in) .topbar,html:not(.in) .bnav{display:none}
 html.in .wrap{padding-top:calc(var(--tb) + env(safe-area-inset-top));padding-bottom:calc(var(--bn) + 12px + env(safe-area-inset-bottom))}
 html.in header{padding-top:8px}
-.view.framed{inset:auto;left:0;right:0;top:calc(var(--tb) + env(safe-area-inset-top));bottom:calc(var(--bn) + env(safe-area-inset-bottom))}
+.view.framed{min-height:0;inset:auto;left:0;right:0;top:calc(var(--tb) + env(safe-area-inset-top));bottom:calc(var(--bn) + env(safe-area-inset-bottom))}
 html.in .view:not(.framed){padding:calc(var(--tb) + env(safe-area-inset-top)) 0 calc(var(--bn) + 20px + env(safe-area-inset-bottom))}
 .vbar{padding-top:10px!important}
 .bsp{flex:0 0 76px}
@@ -259,7 +259,7 @@ html.in .view:not(.framed){padding:calc(var(--tb) + env(safe-area-inset-top)) 0 
 <nav class="bnav hide" id="bnav" aria-label="Tools"></nav>
 <script>
 'use strict';
-const VERSION='v1.12';
+const VERSION='v1.13';
 const ORIGIN='https://deankilll.github.io';
 const URLS={tab:ORIGIN+'/tabstorage/',strum:ORIGIN+'/strumstorage/',chord:ORIGIN+'/guitar-chord-sheet/',wtk:ORIGIN+'/whatsthekey/'};
 const $=s=>document.querySelector(s);
@@ -652,7 +652,7 @@ function chordsView(){
  pushView('chord',tx('chord'),tx('chordsSub'),body=>{
   let b=`<div class="chips">${rc.map(c=>`<div class="chip">${newC.includes(c)?'<i class="new">'+esc(tx('isNew'))+'</i>':''}<b>${esc(c)}</b>${chordSVG(c)}</div>`).join('')}</div>`;
   const byP={};D.lessons.slice().reverse().forEach(l=>{if(!l.project)return;l.did.forEach(x=>{if(x.type==='chords')x.chords.forEach(c=>{const a=byP[l.project]||(byP[l.project]=[]);if(!a.includes(c))a.push(c)})})});
-  Object.entries(byP).forEach(([n,cs])=>{b+=`<h5 class="sh5">${esc(n)}</h5><div class="chips">${cs.map(c=>`<div class="chip"><b>${esc(c)}</b>${chordSVG(c)}</div>`).join('')}</div>`});
+  Object.entries(byP).forEach(([n,c0])=>{const cs=c0.filter(c=>!rc.includes(c));if(!cs.length)return;b+=`<h5 class="sh5">${esc(n)}</h5><div class="chips">${cs.map(c=>`<div class="chip"><b>${esc(c)}</b>${chordSVG(c)}</div>`).join('')}</div>`});
   if(files.length)b+=`<h5 class="sh5">${esc(tx('mySheets'))}</h5>`+files.map((f,i)=>`<div class="cf"><span class="fn"><b>${esc(f.title)}</b><small dir="auto">${esc(tx('lesson'))} ${f.lesson} · ${esc(f.chords.join(' '))}${f.capo?' · '+esc(tx('capoFret'))+f.capo:''}</small></span><button class="mini" data-cf="${i}" data-v="chart">${esc(tx('chart'))}</button><button class="mini" data-cf="${i}" data-v="sheet">${esc(tx('sheet'))}</button></div>`).join('');
   b+=`<button class="main" id="allc">${esc(tx('allChords'))} · ${D.unlocked.chords.length}</button>`;
   body.innerHTML=`<div class="vpaper">${b}</div>`;
