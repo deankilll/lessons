@@ -259,7 +259,7 @@ html.in .view:not(.framed){padding:calc(var(--tb) + env(safe-area-inset-top)) 0 
 <nav class="bnav hide" id="bnav" aria-label="Tools"></nav>
 <script>
 'use strict';
-const VERSION='v1.11';
+const VERSION='v1.12';
 const ORIGIN='https://deankilll.github.io';
 const URLS={tab:ORIGIN+'/tabstorage/',strum:ORIGIN+'/strumstorage/',chord:ORIGIN+'/guitar-chord-sheet/',wtk:ORIGIN+'/whatsthekey/'};
 const $=s=>document.querySelector(s);
@@ -725,6 +725,7 @@ function setManifest(){try{const he=LANG==='he',base=new URL('.',location.href).
  const m={name:he?'שיעורי גיטרה עם דין':'Guitar lessons with Dean',short_name:he?'שיעורי גיטרה':'Guitar lessons',start_url:location.href,scope:base,display:'standalone',background_color:'#1b1a19',theme_color:'#1b1a19',lang:he?'he':'en',dir:he?'rtl':'ltr',icons:[ic('icon-192.png','192x192'),ic('icon-512.png','512x512'),ic('icon-512-maskable.png','512x512','maskable')]};
  const l=$('#mf');if(l){if(l.dataset.u)URL.revokeObjectURL(l.dataset.u);const u=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/manifest+json'}));l.dataset.u=u;l.href=u}}catch(e){}}
 applyStatic();$('#lklang').onclick=()=>setLang(LANG==='en'?'he':'en');
+if('serviceWorker' in navigator&&window.isSecureContext)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 start();
 </script>
 </body>
