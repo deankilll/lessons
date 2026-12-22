@@ -247,7 +247,7 @@ html.in .view:not(.framed){padding:calc(var(--tb) + env(safe-area-inset-top)) 0 
  <section class="lock hide" id="lock">
   <form id="lf" autocomplete="on">
    <input type="text" name="username" autocomplete="username" class="hide" aria-hidden="true" tabindex="-1">
-   <input type="password" id="pw" inputmode="numeric" pattern="[0-9]*" autocomplete="current-password" placeholder="" aria-label="" required>
+   <input type="password" id="pw" inputmode="numeric" pattern="[0-9 \-]*" autocomplete="current-password" placeholder="" aria-label="" required>
    <button class="go" id="gob" type="submit"></button>
    <label class="rem"><input type="checkbox" id="rem" checked><i></i><span id="remt"></span></label>
    <p class="err" id="err" role="alert"></p>
@@ -259,7 +259,7 @@ html.in .view:not(.framed){padding:calc(var(--tb) + env(safe-area-inset-top)) 0 
 <nav class="bnav hide" id="bnav" aria-label="Tools"></nav>
 <script>
 'use strict';
-const VERSION='v1.13';
+const VERSION='v1.14';
 const ORIGIN='https://deankilll.github.io';
 const URLS={tab:ORIGIN+'/tabstorage/',strum:ORIGIN+'/strumstorage/',chord:ORIGIN+'/guitar-chord-sheet/',wtk:ORIGIN+'/whatsthekey/'};
 const $=s=>document.querySelector(s);
@@ -425,7 +425,7 @@ async function start(){
  $('#lock').classList.remove('hide');$('#pw').focus();
 }
 $('#lf').addEventListener('submit',async e=>{
- e.preventDefault();const pw=$('#pw').value.trim().toLowerCase();if(!pw)return;
+ e.preventDefault();const pw=$('#pw').value.replace(/[\s-]/g,'').toLowerCase();if(!pw)return;
  $('#gob').disabled=true;$('#gob').textContent=tx('opening');$('#err').textContent='';
  try{const o=await openBox(BOX,pw);KEY=o.raw;D=o.data;if($('#rem').checked)LS.set('sp:k:'+ID,b64(KEY));$('#lock').classList.add('hide');render()}
  catch(x){$('#err').textContent=tx('badCode');$('#pw').select()}

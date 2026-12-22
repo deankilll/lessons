@@ -1,0 +1,16 @@
+# מקורות ותכנים לא מוצפנים — לא להעלות לעולם (האתר ציבורי)
+*.plain.json
+plain/
+plaintext/
+decrypted/
+backup/
+backups/
+*.pdf
+*.gp
+*.gp3
+*.gp4
+*.gp5
+*.gpx
+lessons-backup-*.json
+# דוח אבטחה — לא לריפו הציבורי
+SECURITY-REVIEW.md

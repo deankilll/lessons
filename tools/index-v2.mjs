@@ -1,7 +1,7 @@
 // Builder tool for the lessons site (Node 20+, no packages).
 // The teacher index (data/teacher.json, v2) holds a public key, so a builder can add or update
 // a student without the teacher code. Only the teacher page, with the teacher code, can read it.
-//   node tools/index-v2.mjs code                               -> new random 8-digit student code
+//   node tools/index-v2.mjs code                               -> new random 12-digit student code
 //   node tools/index-v2.mjs student <plain.json> <code> <out.json>  -> encrypted student file; prints the data key (base64)
 //   node tools/index-v2.mjs file <in> <keyB64> <out.bin>       -> encrypted lesson file (12-byte IV + AES-GCM)
 //   node tools/index-v2.mjs entry <teacher.json> <entry.json>  -> add or replace one student in the teacher index
@@ -11,7 +11,7 @@ const { subtle } = globalThis.crypto, te = new TextEncoder();
 const b64 = u => Buffer.from(u).toString('base64'), ub64 = s => new Uint8Array(Buffer.from(s, 'base64'));
 const rnd = n => crypto.getRandomValues(new Uint8Array(n)), EC = { name: 'ECDH', namedCurve: 'P-256' };
 const pubOnly = j => ({ kty: j.kty, crv: j.crv, x: j.x, y: j.y });
-export function code() { let s = ''; for (const b of rnd(16)) { if (b < 250 && s.length < 8) s += b % 10; } return s.length === 8 ? s : code(); }
+export function code() { let s = ''; for (const b of rnd(16)) { if (b < 250 && s.length < 12) s += b % 10; } return s.length === 12 ? s : code(); }
 async function sharedKey(priv, pub) {
   const bits = await subtle.deriveBits({ name: 'ECDH', public: pub }, priv, 256);
   const h = await subtle.importKey('raw', bits, 'HKDF', false, ['deriveKey']);
