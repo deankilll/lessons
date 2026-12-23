@@ -81,6 +81,8 @@ h4{font:700 26px/1 Ka;text-align:center;margin:22px 0 8px;border-bottom:2.5px so
 .nbx h5 span{background:var(--red);color:var(--paper);font:800 15px As;border-radius:12px;padding:2px 9px}
 .nr{display:flex;align-items:center;gap:6px;border-bottom:1px solid #0002;min-height:52px;padding-inline-end:4px}
 .nr .go1{display:flex;align-items:center;gap:8px;flex:1;min-width:0;text-align:right;padding:9px 6px 9px 10px;min-height:52px}
+#foot .subtle{opacity:.5;font-size:12px}
+.old8{display:inline-block;margin-inline-start:7px;font:800 11px/1.5 As;color:var(--red);border:1.5px solid var(--red);border-radius:6px;padding:1px 6px;vertical-align:middle}
 .nr .ig{font-size:13px;font-weight:600;opacity:.55;text-decoration:underline;min-height:44px;padding:0 8px;white-space:nowrap}
 .nerr{text-align:center;font-weight:700;opacity:.7;padding:6px;font-size:14px;border-bottom:1px solid #0002}
 .nr .m{flex:1;min-width:0}.nr b{font-size:17px}.nr small{font-weight:700;opacity:.65}.nr em{font-style:normal;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -149,11 +151,11 @@ footer button{text-decoration:underline;min-height:44px;padding:0 8px}
  </section>
  <section class="setup hide" id="setup"></section>
  <main id="main" class="hide"><section class="lst" id="lst"></section><section class="det" id="det"></section></main>
- <footer id="foot" class="hide">נוצר על ידי דין קילשטיין · v1.13<br><button id="ghb">חיבור לאתר</button> · <button id="botb">סיסמת הבוט</button> · <button id="pwb">שינוי קוד מורה</button> · <button id="rotb">החלפת כל הקודים</button> · <button id="out">יציאה מהמכשיר הזה</button></footer>
+ <footer id="foot" class="hide">נוצר על ידי דין קילשטיין · v1.14<br><button id="ghb">חיבור לאתר</button> · <button id="botb">סיסמת הבוט</button> · <button id="pwb">שינוי קוד מורה</button> · <button id="rotNL">החלפה לתלמידים בלי שיעורים</button> · <button id="rotb" class="subtle">החלפת כל הקודים</button> · <button id="out">יציאה מהמכשיר הזה</button></footer>
 </div>
 <script>
 'use strict';
-const VERSION='v1.13';
+const VERSION='v1.14';
 /* v1.13: new student codes are 12 digits; shown grouped 4-4-4. fmtCode groups all-digit codes (8 or 12) for display. */
 const fmtCode=c=>/^\d{8}$|^\d{12}$/.test(String(c||''))?String(c).replace(/(\d{4})(?=\d)/g,'$1 '):String(c||'');
 const $=s=>document.querySelector(s);
@@ -229,6 +231,7 @@ function show(){
  $('#out').onclick=()=>{LS.del('sp:admin');LS.del('sp:gh');LS.del('sp:bot');location.reload()};
  $('#ghb').onclick=()=>{if(BOX.v===2)ghForm(null)};
  $('#rotb').onclick=()=>{if(BOX.v===2)needGH(rotateForm)};
+ $('#rotNL').onclick=()=>{if(BOX.v===2)needGH(noLessonsForm)};
  $('#botb').onclick=botForm;if(BOX.v===2)loadBot().then(fetchNotes);
  if(BOX.v!==2)setup();else{loadGH();loadRot().then(()=>list($('#q')?$('#q').value:''))}
 }
@@ -257,7 +260,7 @@ function list(q){
  const act=IDX.students.filter(s=>!s.off),off=IDX.students.filter(s=>s.off),sm=sortMode();
  $('#sub').textContent=act.length===1?'תלמיד פעיל אחד':act.length+' תלמידים פעילים';
  const L=(LV==='i'?off:act).filter(s=>!q||s.name.includes(q)).sort((a,b)=>sortBy(a,b,sm));
- $('#lst').innerHTML=rotBanner()+notesBox()+(BOX.v===2?`<button class="newb" id="addS">+ תלמיד חדש</button><button class="newb" id="addM">+ הוספה מרובה</button>`:'')+`<div class="vt"><button class="${LV==='a'?'on':''}" data-v="a">פעילים<b>${act.length}</b></button><button class="${LV==='i'?'on':''}" data-v="i">לא פעילים<b>${off.length}</b></button></div><div class="sb"><span>מיון:</span><button class="${sm==='n'?'on':''}" data-s="n">שם</button><button class="${sm==='d'?'on':''}" data-s="d">תאריך ושעה</button></div><input class="srch" id="q" type="search" placeholder="חיפוש תלמיד" aria-label="חיפוש תלמיד" value="${esc(q)}">`+(L.length?L.map(s=>`<button class="st${CUR&&CUR.id===s.id?' sel':''}" data-id="${s.id}"><span class="av a${s.color}">${esc(s.name[0])}</span><span class="fn"><b>${esc(s.name)}</b>${s.last?`<small>שיעור ${s.last.n} · ${fmt(s.last.date)}</small><em>${esc(s.last.title)}</em>`:'<small>עוד אין שיעורים</small>'}</span>${nextPill(s.next)}</button>`).join(''):`<p class="empty">${!q&&LV==='i'?'אין תלמידים לא פעילים':'לא נמצא'}</p>`);
+ $('#lst').innerHTML=rotBanner()+notesBox()+(BOX.v===2?`<button class="newb" id="addS">+ תלמיד חדש</button><button class="newb" id="addM">+ הוספה מרובה</button>`:'')+`<div class="vt"><button class="${LV==='a'?'on':''}" data-v="a">פעילים<b>${act.length}</b></button><button class="${LV==='i'?'on':''}" data-v="i">לא פעילים<b>${off.length}</b></button></div><div class="sb"><span>מיון:</span><button class="${sm==='n'?'on':''}" data-s="n">שם</button><button class="${sm==='d'?'on':''}" data-s="d">תאריך ושעה</button></div><input class="srch" id="q" type="search" placeholder="חיפוש תלמיד" aria-label="חיפוש תלמיד" value="${esc(q)}">`+(L.length?L.map(s=>`<button class="st${CUR&&CUR.id===s.id?' sel':''}" data-id="${s.id}"><span class="av a${s.color}">${esc(s.name[0])}</span><span class="fn"><b>${esc(s.name)}</b>${/^\d{8}$/.test(String(s.pw||''))?'<i class="old8">קוד ישן</i>':''}${s.last?`<small>שיעור ${s.last.n} · ${fmt(s.last.date)}</small><em>${esc(s.last.title)}</em>`:'<small>עוד אין שיעורים</small>'}</span>${nextPill(s.next)}</button>`).join(''):`<p class="empty">${!q&&LV==='i'?'אין תלמידים לא פעילים':'לא נמצא'}</p>`);
  $('#lst').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{LV=b.dataset.v;list($('#q')?$('#q').value:'')});
  $('#lst').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{LS.set('sp:sort',b.dataset.s);list($('#q')?$('#q').value:'')});
  const qi=$('#q');qi.oninput=()=>{const v=qi.value;list(v);const n=$('#q');n.focus();n.setSelectionRange(v.length,v.length)};
@@ -280,7 +283,7 @@ function detail(){
  const s=CUR,D=SD,L=D.lessons[0],u=D.unlocked,chips=xs=>xs.map(x=>`<span class="cp">${esc(x)}</span>`).join(''),op=D.open||{},uaB=k=>BOX.v===2?`<button class="ua" data-ua="${k}">${op[k]?'סגור גישה':'פתח גישה'}</button>`:'';
  let h=`<button class="back" id="back">‹ כל התלמידים</button><div class="dh"><span class="av a${s.color} big">${esc(s.name[0])}</span><div><h2>${esc(s.name)}</h2><p>${D.lessons.length} שיעורים${D.since?' · מ-'+fmt(D.since):''}${s.off?' · לא פעיל':''}${BOX.v===2?` · <button class="ed" id="eds">✎ עריכת שם ופרטים</button>`:''}</p></div></div>
  <div class="acts"><button class="b1" id="openp">פתיחת הדף</button><button class="b2" id="copy">העתקת קישור</button></div>
- <p class="pw">קוד: <code id="pwv">••••••</code><button id="pws">הצגה</button></p>${BOX.v===2?'<button class="newb" id="addL">+ שיעור חדש</button>':''}`;
+ <p class="pw">קוד: <code id="pwv">••••••</code><button id="pws">הצגה</button>${/^\d{8}$/.test(String(s.pw||''))?'<i class="old8">קוד ישן</i>':''}${BOX.v===2?'<button id="rotOne">החלפת קוד</button>':''}</p>${BOX.v===2?'<button class="newb" id="addL">+ שיעור חדש</button>':''}`;
  if(L)h+=`<h4>השיעור האחרון · ${fmt(L.date)}</h4><div class="card"><b>${esc(L.title)}</b>${L.summary?`<p>${esc(L.summary)}</p>`:''}${vidA(L)}${L.tasks.length?`<ol>${L.tasks.map(t=>`<li>${esc(t.text)} (${+t.min} דק׳)</li>`).join('')}</ol>`:''}${filesHTML(L)}${edB(L)}</div>`;
  h+=`<h4>פתוח בכלים</h4><div class="unl"><div><i style="background:#d9694a"></i><b>אקורדים</b>${op.chords?`<span class="cp">כל ${u.chords.length} האקורדים</span>`:chips(u.chords)}${uaB('chords')}</div><div><i style="background:#6fa8a0"></i><b>פריטות</b>${op.strums?`<span class="cp">כל ${u.strums.length} הפריטות</span>`:chips(u.strums.map(p=>arrows(p.s)))}${uaB('strums')}</div><div><i style="background:#d8b24a"></i><b>טאבים</b>${chips(u.songs.map(x=>x.title))}</div></div>`;
  if(D.lessons.length>1)h+=`<h4>היסטוריה</h4>`+D.lessons.slice(1).map(x=>`<button class="hi" data-h="${x.n}" aria-expanded="false"><span class="n">${x.n}</span><span class="fn"><b>${esc(x.title)}</b><small>${fmt(x.date)}</small></span><span class="nf">${x.files.length===1?'קובץ אחד':x.files.length?x.files.length+' קבצים':''}</span></button><div class="hix hide" id="h${x.n}">${x.summary?`<p>${esc(x.summary)}</p>`:''}${vidA(x)}${filesHTML(x)}${edB(x)}</div>`).join('');
@@ -292,6 +295,7 @@ function detail(){
  $('#det').querySelectorAll('[data-ua]').forEach(b=>b.onclick=()=>needGH(()=>toggleOpen(b.dataset.ua,b)));
  $('#det').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>needGH(()=>lessonForm(SD.lessons.find(x=>x.n==b.dataset.e))));
  $('#pws').onclick=()=>{const v=$('#pwv'),hidden=v.textContent.startsWith('•');v.textContent=hidden?fmtCode(s.pw):'••••••';$('#pws').textContent=hidden?'הסתרה':'הצגה'};
+ const r1=$('#rotOne');r1&&(r1.onclick=()=>needGH(()=>rotOneForm(s)));
  $('#det').querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{const o=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',!o);$('#h'+b.dataset.h).classList.toggle('hide',o)});
  $('#det').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>download(D.lessons.find(x=>x.n==b.dataset.l).files[+b.dataset.f],b));
 }
@@ -697,10 +701,11 @@ function rotBanner(){if(!ROT||!ROT.list||!ROT.list.length)return'';const d=ROT.t
  return `<div class="nbx"><h5>קודים חדשים מההחלפה <span>${ROT.list.length}</span></h5>${warn}<button class="go1" id="rotShow"><span class="m"><b>הצגת הרשימה</b> · <small>${esc(d)}</small></span><i>פתיחה</i></button></div>`}
 const aesDec=async(raw,u)=>new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.subarray(0,12)},await aes(raw),u.subarray(12)));
 const eqBytes=(a,b)=>{if(a.length!==b.length)return false;for(let i=0;i<a.length;i++)if(a[i]!==b[i])return false;return true};
+const getFile=async p=>{if(GH){try{const u=await readAt(p,'main');if(u)return u}catch(e){}}const r=await fetch(p,{cache:'no-cache'});if(!r.ok)return null;return new Uint8Array(await r.arrayBuffer())};
 async function downloadBackup(btn){
  busy(btn,true,'מכין…');
  try{
-  const get=async p=>{if(GH){try{const u=await readAt(p,'main');if(u)return u}catch(e){}}const r=await fetch(p,{cache:'no-cache'});if(!r.ok)return null;return new Uint8Array(await r.arrayBuffer())};
+  const get=getFile;
   const snap={app:'lessons-backup',v:1,ts:new Date().toISOString(),note:'עותק מוצפן של כל הנתונים לפני החלפת קודים. לשחזור: להחזיר את הקבצים לאתר, והקודים הישנים יעבדו.',files:{}};
   const tb=await get('data/teacher.json');if(tb)snap.files['data/teacher.json']=td.decode(tb);
   for(const s of IDX.students){const db=await get('data/'+s.id+'.json');if(!db)continue;snap.files['data/'+s.id+'.json']=td.decode(db);
@@ -719,17 +724,19 @@ function rotateForm(){
  <button class="go" id="rotgo" type="button" style="background:var(--red)">החלפת הקודים עכשיו</button>
  <p class="err" id="roterr" role="alert"></p><p class="hint" id="rotprog" role="status"></p>`);
  $('#rotbk').onclick=()=>downloadBackup($('#rotbk'));
- $('#rotgo').onclick=()=>{if(!confirm('להחליף את הקוד של כל '+n+' התלמידים? הקודים הישנים יפסיקו לעבוד.'))return;if(!confirm('בטוח? אחרי זה צריך לשלוח לכל תלמיד את הקוד החדש.'))return;runRotate()};
+ $('#rotgo').onclick=()=>{if(!confirm('להחליף את הקוד של כל '+n+' התלמידים? הקודים הישנים יפסיקו לעבוד.'))return;if(!confirm('בטוח? אחרי זה צריך לשלוח לכל תלמיד את הקוד החדש.'))return;runRotate(IDX.students,{commitMsg:'החלפת כל הקודים'})};
 }
-async function runRotate(){
- const go=$('#rotgo'),err=t=>{const e=$('#roterr');if(e)e.textContent=t},prog=t=>{const p=$('#rotprog');if(p)p.textContent=t};
+async function runRotate(targets,opts){
+ opts=opts||{};const goSel=opts.goSel||'#rotgo',errSel=opts.errSel||'#roterr',progSel=opts.progSel||'#rotprog',busyLbl=opts.busyLabel||'החלפת הקודים עכשיו',cmsg=opts.commitMsg||'החלפת קודים';
+ targets=targets||IDX.students;
+ const go=$(goSel),err=t=>{const e=$(errSel);if(e)e.textContent=t},prog=t=>{const p=$(progSel);if(p)p.textContent=t};
  if(go)busy(go,true,'מחליף…');err('');
  let out=null;
  try{
   await commit(async read=>{
    const tb=pj(await read('data/teacher.json'));if(tb.v!==2||!tb.pub)throw Object.assign(new Error('הקובץ אינו מגרסה 2'),{status:-9});
    let nb=tb;const ch={},list=[],ents=[],skipped=[];let i=0;
-   for(const s of IDX.students){i++;prog('מעבד '+i+' מתוך '+IDX.students.length+'…');
+   for(const s of targets){i++;prog('מעבד '+i+' מתוך '+targets.length+'…');
     const db=await read('data/'+s.id+'.json');if(!db){skipped.push(s.name);continue}
     let D;try{D=await withKey(pj(db),ub64(s.key))}catch(e){skipped.push(s.name);continue}
     const before=J(D),fids=[...allFids(D)],plain={};
@@ -747,7 +754,7 @@ async function runRotate(){
    ch['data/teacher.json']=J(nb);out={nb,list,ents,skipped};
    await saveRot({ts:new Date().toISOString(),state:'pending',list,skipped}); // persist before the ref update, so a lost response never loses the codes
    return ch;
-  },'החלפת כל הקודים');
+  },cmsg);
   BOX=out.nb;const byId={};out.ents.forEach(e=>byId[e.id]=e);
   IDX.students=IDX.students.map(s=>byId[s.id]?Object.assign({},s,byId[s.id]):s);
   if(CUR&&byId[CUR.id]){Object.assign(CUR,byId[CUR.id]);SD=null}
@@ -756,7 +763,7 @@ async function runRotate(){
  }catch(x){
   let msg=x&&x.status===-9?x.message:x&&x.status!==undefined?ghErr(x):'ההחלפה נכשלה — כלום לא שונה';
   if(ROT&&ROT.state==='pending')msg+=' · אם נשמרה רשימת קודים למטה, ייתכן שההחלפה כן עברה — בדקו קוד אחד מול הדף';
-  if(go)busy(go,false,'החלפת הקודים עכשיו');err(msg);prog('');toast(msg);refreshList();
+  if(go)busy(go,false,busyLbl);err(msg);prog('');toast(msg);refreshList();
  }
 }
 function rotResult(list,pending,skipped){
@@ -771,6 +778,45 @@ function rotResult(list,pending,skipped){
  $('#det').querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>copy(txt(list[+b.dataset.rc])));
  $('#rotall').onclick=()=>copy(list.map(o=>`${o.name}\n${txt(o)}`).join('\n\n'));
  $('#rotclr').onclick=()=>{if(confirm('למחוק את רשימת הקודים מהמכשיר? ודאו ששלחתם לכולם.')){clearRot();refreshList();back()}};
+}
+/* ---------- v1.14: targeted code replacement — students with no lessons, and single-student ---------- */
+async function classifyStudents(){
+ const noLessons=[],stays=[],failed=[];
+ for(const s of IDX.students){
+  let db;try{db=await getFile('data/'+s.id+'.json')}catch(e){db=null}
+  if(!db){failed.push(s);continue}
+  let D;try{D=await withKey(pj(db),ub64(s.key))}catch(e){failed.push(s);continue}
+  if(D.lessons.length===0&&allFids(D).size===0)noLessons.push(s);else stays.push(s);
+ }
+ return {noLessons,stays,failed};
+}
+async function noLessonsForm(){
+ openPane('<h3 class="fh">החלפה לתלמידים בלי שיעורים</h3><div id="nlbox"><p class="hint" role="status">בודק את התלמידים…</p></div>');
+ let cls;try{cls=await classifyStudents()}catch(e){const b=$('#nlbox');if(b)b.innerHTML='<p class="err">לא הצלחתי לקרוא את הנתונים</p>';return}
+ const box=$('#nlbox');if(!box)return;
+ const excl=new Set();
+ const draw=()=>{
+  const pick=cls.noLessons.filter(s=>!excl.has(s.id)),removed=cls.noLessons.filter(s=>excl.has(s.id));
+  let h=`<p class="hint">מחליף קוד רק למי שאין לו אף שיעור ואף קובץ. הקישור לא משתנה, ושאר התלמידים לא מושפעים.</p><h4>יוחלפו · ${pick.length}</h4>`;
+  h+=pick.length?pick.map(s=>`<div class="pw"><b>${esc(s.name)}</b> <button data-ex="${s.id}">הסרה</button></div>`).join(''):`<p class="hint">אין כרגע תלמידים בלי שיעורים.</p>`;
+  if(removed.length)h+=`<h4>הוסרו מהרשימה · ${removed.length}</h4>`+removed.map(s=>`<div class="pw"><b>${esc(s.name)}</b> <button data-un="${s.id}">החזרה</button></div>`).join('');
+  if(cls.stays.length)h+=`<h4>יישארו · ${cls.stays.length}</h4><p class="hint">${cls.stays.map(s=>esc(s.name)).join(', ')}</p>`;
+  if(cls.failed.length)h+=`<h4>לא נטענו · ${cls.failed.length}</h4><p class="hint">הנתונים שלהם לא נפתחו — לא מחליפים להם: ${cls.failed.map(s=>esc(s.name)).join(', ')}</p>`;
+  h+=`<button class="go" id="nlbk" type="button">הורדת גיבוי (מומלץ)</button><button class="go" id="nlgo" type="button" style="background:var(--red)"${pick.length?'':' disabled'}>החלפת ${pick.length} קודים</button><p class="err" id="nlerr" role="alert"></p><p class="hint" id="nlprog" role="status"></p>`;
+  box.innerHTML=h;
+  box.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{excl.add(b.dataset.ex);draw()});
+  box.querySelectorAll('[data-un]').forEach(b=>b.onclick=()=>{excl.delete(b.dataset.un);draw()});
+  const bk=$('#nlbk');bk&&(bk.onclick=()=>downloadBackup(bk));
+  const g=$('#nlgo');g&&(g.onclick=()=>{const p2=cls.noLessons.filter(s=>!excl.has(s.id));if(!p2.length)return;if(!confirm('להחליף קוד ל-'+p2.length+' תלמידים בלי שיעורים? הקודים הישנים שלהם יפסיקו לעבוד.'))return;runRotate(p2,{goSel:'#nlgo',errSel:'#nlerr',progSel:'#nlprog',busyLabel:'החלפת '+p2.length+' קודים',commitMsg:'החלפת קודים לתלמידים בלי שיעורים'})});
+ };
+ draw();
+}
+function rotOneForm(s){
+ openPane(`<h3 class="fh">החלפת קוד · ${esc(s.name)}</h3>
+ <p class="hint">${esc(s.name)} יקבל קוד חדש של 12 ספרות ומפתח הצפנה חדש, והקבצים שלו יוצפנו מחדש. הקישור לא משתנה, ושאר התלמידים לא מושפעים. הקוד הישן יפסיק לעבוד.</p>
+ <button class="go" id="srgo" type="button" style="background:var(--red)">החלפת הקוד של ${esc(s.name)}</button>
+ <p class="err" id="srerr" role="alert"></p><p class="hint" id="srprog" role="status"></p>`);
+ $('#srgo').onclick=()=>{if(!confirm('להחליף את הקוד של '+s.name+'? הקוד הישן יפסיק לעבוד.'))return;runRotate([s],{goSel:'#srgo',errSel:'#srerr',progSel:'#srprog',busyLabel:'החלפת הקוד של '+s.name,commitMsg:'החלפת קוד · '+s.name})};
 }
 /*end-edit-v13*/
 start();
