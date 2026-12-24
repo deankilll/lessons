@@ -626,7 +626,7 @@ function resetViews(){VIEWS.splice(0).forEach(v=>v.remove());$('#page').classLis
 function goTab(k){
  closeSettings();
  const had=VIEWS.length;
- if(k==='home'){if(had){resetViews();history.replaceState({spv:0},'')}CUR='home';markTab();scrollTo(0,0);return}
+ if(k==='home'){if(had){resetViews();mark(0)}CUR='home';markTab();scrollTo(0,0);return}
  if(k===CUR&&had===1&&!ONE)return;
  if(had)resetViews();
  REPLACE=had>0;tool(k);REPLACE=false;
@@ -640,7 +640,7 @@ function pushView(k,title,sub,build){
  v.innerHTML=`<div class="vbar">${nested?`<button class="back" aria-label="${esc(tx('backAria'))}">${esc(tx('back'))}</button>`:'<span class="bsp"></span>'}<div class="vt"><h3>${esc(title)}</h3>${sub?`<p dir="auto">${esc(sub)}</p>`:''}</div><div class="vx"></div></div><div class="vb"></div>`;
  VIEWS.forEach(x=>x.classList.add('hide'));$('#page').classList.add('hide');document.documentElement.classList.add('inview');document.getElementById('app').appendChild(v);VIEWS.push(v);
  const bk=v.querySelector('.back');if(bk)bk.onclick=()=>history.back();
- if(REPLACE)history.replaceState({spv:VIEWS.length},'');else history.pushState({spv:VIEWS.length},'');
+ if(REPLACE)mark(VIEWS.length);else history.pushState({spv:VIEWS.length,i:++HI},'');
  build(v.querySelector('.vb'),v);scrollTo(0,0);
  if(bk)bk.focus({preventScroll:true});
 }
@@ -649,7 +649,14 @@ function popView(){
  if(VIEWS.length)VIEWS[VIEWS.length-1].classList.remove('hide');
  else{$('#page').classList.remove('hide');document.documentElement.classList.remove('locked','inview');CUR='home';markTab();scrollTo(0,pageY)}
 }
-addEventListener('popstate',()=>{while(VIEWS.length>(history.state&&history.state.spv||0))popView()});
+/* i counts the page's history entries. Tab switches leave entries that show nothing new; "back" passes over them, so one press is enough */
+let HI=0,PASS=false;
+const mark=spv=>history.replaceState({spv,i:HI},'');
+addEventListener('popstate',()=>{const s=history.state,had=VIEWS.length,fwd=!!s&&s.i>HI;
+ while(VIEWS.length>(s&&s.spv||0))popView();
+ if(!s||!Number.isInteger(s.i))return;HI=s.i;
+ if(PASS){PASS=false;return}
+ if(fwd){PASS=true;history.back()}else if(VIEWS.length===had)history.back()});
 function toolView(k,title,sub,src,make,extra){
  pushView(k,title,sub,(body,v)=>{
   document.documentElement.classList.add('locked');v.classList.add('framed');
@@ -764,7 +771,7 @@ if('serviceWorker' in navigator&&window.isSecureContext){const sw=navigator.serv
  if(!sw.controller)sw.addEventListener('controllerchange',()=>{const fonts=new URL('fonts/',location.href).href;
   [...new Set(['index.html',...(BOX?['data/'+ID+'.json']:[]),...performance.getEntriesByType('resource').map(r=>r.name).filter(u=>u.startsWith(fonts))])].forEach(u=>fetch(u).catch(()=>{}))},{once:true});
  addEventListener('load',()=>sw.register('sw.js').catch(()=>{}))}
-if(history.state&&history.state.spv)history.replaceState({spv:0},''); // a refresh inside a tool starts on the lesson page
+HI=history.state&&history.state.i||0;mark(0); // a refresh inside a tool starts on the lesson page
 start();
 </script>
 </body>

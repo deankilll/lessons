@@ -279,7 +279,7 @@ function list(q){
 /* PANE changes whenever another student or form is opened, so a slow load or save that ends later does not replace it */
 let PANE=0;
 async function openStudent(id,user){
- const me=++PANE;CUR=IDX.students.find(s=>s.id===id);list($('#q')?$('#q').value:'');
+ const me=++PANE;SD=null;CUR=IDX.students.find(s=>s.id===id);list($('#q')?$('#q').value:'');
  $('#det').innerHTML='<p class="empty">טוען…</p>';$('#main').classList.add('show-det');if(user&&innerWidth<800)scrollTo(0,0);
  let D;try{const key=ub64(CUR.key);let bx=null;if(GH){try{const u=await readAt('data/'+id+'.json','main');if(u)bx=pj(u)}catch(e){}}D=await withKey(bx||await getJSON('data/'+id+'.json'),key)}catch(e){if(me!==PANE)return false;$('#det').innerHTML='<button class="back" id="back">‹ כל התלמידים</button><p class="empty">לא הצלחתי לפתוח את הנתונים</p>';$('#back').onclick=toList;return false}
  if(CUR&&CUR.id===id)SD=D;if(me!==PANE)return false;
@@ -335,7 +335,7 @@ async function gh(path,opt={},raw){
  if(!r.ok){const x=new Error('gh '+r.status);x.status=r.status;throw x}
  return raw?new Uint8Array(await r.arrayBuffer()):r.status===204?null:r.json();
 }
-const ghErr=e=>e.status===401?'המפתח של GitHub לא תקין או שפג תוקפו':e.status===403||e.status===404?'למפתח של GitHub אין הרשאה לשמור באתר':e.status===0?'אין חיבור לאינטרנט':'השמירה לא הצליחה, אפשר לנסות שוב';
+const ghErr=e=>e.status===-9?e.message:e.status===401?'המפתח של GitHub לא תקין או שפג תוקפו':e.status===403||e.status===404?'למפתח של GitHub אין הרשאה לשמור באתר':e.status===0?'אין חיבור לאינטרנט':'השמירה לא הצליחה, אפשר לנסות שוב';
 async function readAt(path,ref){try{return await gh('/contents/'+path+'?ref='+ref,{},true)}catch(e){if(e.status===404)return null;throw e}}
 /* one commit for all changes; build(read) gets the latest files and returns {path: bytes|string|null} */
 async function commit(build,msg){
@@ -542,6 +542,14 @@ function lessonForm(L,P){
  const st=CUR,D=SD,ed=!!L,prev=D.lessons[0],ch=ed?L.did.find(x=>x.type==='chords'):null,met=ed?L.did.find(x=>x.type==='metronome'):null;
  const n=ed?L.n:prev?prev.n+1:(D.first||1),tun=(ed?L.tuning:prev&&prev.tuning)||'std';
  const F={files:ed?L.files.map(f=>({f})):[]};
+ /* the site may have changed since this form was opened (another device, an old copy). Nothing that the form does not know is replaced;
+    SENT holds what this form already sent, so a second try after a lost answer still works */
+ const sig=l=>JSON.stringify(l,(k,v)=>k==='new'?undefined:v),was=ed?sig(L):'',names=ed?new Map(L.files.map(f=>[f.fid,f.name])):new Map(),SENT=new Set(),next0=nextVal(CUR.next);
+ const clash=(D2,t)=>{throw Object.assign(new Error(t+'. שום דבר לא נדרס'),{status:-9,D:D2})};
+ const guard=(D2,num)=>{const at=n=>D2.lessons.find(x=>x.n===n),cur=ed?at(L.n):null,own=x=>SENT.has(sig(x)),to=at(num);
+  if(ed&&(cur?sig(cur)!==was&&!own(cur):!(to&&own(to))))clash(D2,'השיעור השתנה ממכשיר אחר. חוזרים אחורה ופותחים אותו שוב');
+  if(to&&to!==cur&&!own(to))clash(D2,'שיעור '+num+' כבר נשמר ממכשיר אחר. אפשר לשמור כשיעור '+(Math.max(...D2.lessons.map(x=>x.n))+1))};
+ const fresh=x=>{if(x&&x.D&&CUR===st)SD=x.D};
  openPane(`<h3 class="fh">${ed?'עריכת שיעור':'שיעור חדש'} · ${esc(CUR.name)}</h3><form id="lfm" class="frm">
  <div class="two"><label>מספר<input type="number" id="l-n" min="1" max="999" inputmode="numeric" value="${n}"></label><label>תאריך<input type="date" id="l-date" value="${ed?L.date:P?P.date:today()}" required></label></div>
  <label>כותרת<input id="l-title" required maxlength="80" value="${ed?esc(L.title):P?esc(P.title):''}"></label>
@@ -567,6 +575,7 @@ function lessonForm(L,P){
  const chDraw=()=>{$('#l-chp').innerHTML=CHG.map(([h,cs])=>`<p class="gh">${h}</p><div class="pk">${cs.map(c=>`<button type="button" data-c="${c}" aria-pressed="${PS.ch.includes(c)}">${c}</button>`).join('')}</div>`).join('');
   $('#l-chp').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const c=b.dataset.c,i=PS.ch.indexOf(c);i>=0?PS.ch.splice(i,1):PS.ch.push(c);b.setAttribute('aria-pressed',i<0);chSel()})};
  const chList=()=>{const o=$('#l-ch').value.split(/[\s,]+/).map(s=>s.trim()).filter(Boolean),all=[...PS.ch];o.forEach(c=>all.includes(c)||all.push(c));return all};
+ let chWas='';
  const chSel=()=>{const a=chList();$('#l-chs').textContent=a.length?a.join(' '):''};
  const plDraw=()=>{$('#lfm').querySelectorAll('[data-mm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mm===PS.mm));
   $('#l-pl').innerHTML=SLIB.map((p,i)=>p.m!==PS.mm?'':`<button type="button" data-sl="${i}" aria-pressed="${PS.st.includes(p)}"><b>${showS(p.sp)}</b><small>${p.name}</small></button>`).join('');
@@ -575,7 +584,7 @@ function lessonForm(L,P){
   $('#l-files').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{F.files.splice(+b.dataset.x,1);fDraw()});
   $('#l-files').querySelectorAll('.fnm').forEach(inp=>inp.oninput=()=>F.files[+inp.dataset.i].f.name=inp.value)};
  (ed?L.tasks:P&&P.tasks.length?P.tasks:[{text:'',min:5}]).forEach(tRow);if(ed)L.did.filter(x=>x.type==='strum'&&!inLib(x)).forEach(sRow);fDraw();
- if(PS.st.length&&PS.st.every(p=>p.m==='68'))PS.mm='68';chDraw();chSel();plDraw();$('#l-ch').oninput=chSel;
+ if(PS.st.length&&PS.st.every(p=>p.m==='68'))PS.mm='68';chDraw();chSel();plDraw();chWas=chList().join(' ');$('#l-ch').oninput=chSel;
  $('#lfm').querySelectorAll('[data-mm]').forEach(b=>b.onclick=()=>{PS.mm=b.dataset.mm;plDraw()});
  const pjDraw=()=>{const v=$('#l-proj').value.trim();$('#l-pjc').innerHTML=PROJS(D).map(x=>`<button type="button" data-pj="${esc(x)}" aria-pressed="${x===v}">${esc(x)}</button>`).join('');$('#l-pjc').querySelectorAll('[data-pj]').forEach(b=>b.onclick=()=>{$('#l-proj').value=b.dataset.pj;pjDraw()})};
  $('#l-proj').oninput=pjDraw;pjDraw();
@@ -584,29 +593,31 @@ function lessonForm(L,P){
  $('#l-file').onchange=async e=>{for(const file of e.target.files){if(file.size>MAXF){toast(file.name+' גדול מדי (עד 25MB)');continue}
   const m=file.name.match(/^(.*?)(?:\.([^.]+))?$/),ext=(m[2]||'').toLowerCase();F.files.push({f:{fid:hex(10),name:m[1]||file.name,ext,kind:KIND(ext),size:file.size},file})}e.target.value='';fDraw()};
  if(ed)$('#ldel').onclick=(async()=>{if(!confirm('למחוק את שיעור '+L.n+'?'))return;const b=$('#ldel');busy(b,true,'מוחק…');
-  try{await saveStudent(st,(D2,e)=>{D2.lessons=D2.lessons.filter(x=>x.n!==L.n);return e},null,'מחיקת שיעור');refreshList();toast('נמחק');after()}catch(x){toast(ghErr(x));busy(b,false,'מחיקת השיעור')}});
+  try{await saveStudent(st,(D2,e)=>{const c=D2.lessons.find(x=>x.n===L.n);if(c&&sig(c)!==was&&!SENT.has(sig(c)))clash(D2,'השיעור השתנה ממכשיר אחר. חוזרים אחורה ופותחים אותו שוב');D2.lessons=D2.lessons.filter(x=>x.n!==L.n);return e},null,'מחיקת שיעור');refreshList();toast('נמחק');after()}catch(x){fresh(x);toast(ghErr(x));busy(b,false,'מחיקת השיעור')}});
  $('#lfm').onsubmit=e=>{e.preventDefault();
   const le=$('#lerr'),err=t=>{le.textContent=t},num=parseInt($('#l-n').value),title=$('#l-title').value.trim(),date=$('#l-date').value,vid=$('#l-vid').value.trim();
   if(!num||num<1)return err('צריך מספר שיעור');if(!title)return err('צריך כותרת');
   if(vid&&!/^https:\/\/\S+$/.test(vid))return err('הקישור לסרטון צריך להתחיל ב-https://');
   if(D.lessons.some(x=>x.n===num&&(!ed||x.n!==L.n)))return err('כבר יש שיעור '+num);
-  const strums=PS.st.map(p=>({type:'strum',name:p.name,m:p.m,res:p.res,s:p.s}));for(const r of $('#l-st').querySelectorAll('.trow')){const raw=r.querySelector('.sp').value.trim();if(!raw)continue;const m=r.querySelector('.sm').value,s=strumNorm(raw,m);if(!s)return err(m==='68'?'פריטה ב-6/8 צריכה 6 או 12 סימנים של D, U ו-':'פריטה ב-4/4 צריכה 4, 8, 12 או 16 סימנים של D, U ו-');if(!strums.some(q=>q.s===s&&q.m===m))strums.push({type:'strum',name:r.querySelector('.sn').value.trim(),m,res:strumRes(s,m),s})}
+  const strums=PS.st.map(p=>({...((ed&&L.did.find(x=>x.type==='strum'&&sameS(x,p)))||{type:'strum',name:p.name,m:p.m,res:p.res,s:p.s})}));for(const r of $('#l-st').querySelectorAll('.trow')){const raw=r.querySelector('.sp').value.trim();if(!raw)continue;const m=r.querySelector('.sm').value,s=strumNorm(raw,m);if(!s)return err(m==='68'?'פריטה ב-6/8 צריכה 6 או 12 סימנים של D, U ו-':'פריטה ב-4/4 צריכה 4, 8, 12 או 16 סימנים של D, U ו-');if(!strums.some(q=>q.s===s&&q.m===m))strums.push({type:'strum',name:r.querySelector('.sn').value.trim(),m,res:strumRes(s,m),s})}
   const tasks=[...$('#l-tasks').querySelectorAll('.trow')].map(r=>({min:Math.max(0,parseInt(r.querySelector('.tm').value)||0),text:r.querySelector('.tt').value.trim()})).filter(t=>t.text);
-  const chords=chList(),capo=parseInt($('#l-capo').value)||0,bpm=parseInt($('#l-bpm').value);
+  const same=!!ch&&chList().join(' ')===chWas,chords=same?ch.chords:chList(),capo=parseInt($('#l-capo').value)||0,bpm=parseInt($('#l-bpm').value);
   const files=F.files.map(x=>({...x.f,name:(x.f.name||'').trim()||'קובץ'}));
+  if(ch&&ch.file&&!same&&!confirm('האקורדים השתנו, ולכן דף האקורדים המצורף לשיעור יימחק. להמשיך?'))return;
   const did=[...strums];
-  if(chords.length)did.push({type:'chords',chords,capo,...(ch&&ch.file&&ch.chords.join(' ')===chords.join(' ')?{file:ch.file,title:ch.title}:{title})});
-  files.filter(f=>f.kind==='GP').forEach(f=>{const old=ed&&L.did.find(x=>x.type==='tab'&&x.file&&x.file.fid===f.fid);did.push({type:'tab',title:f.name.replace(/\s*[–-]\s*טאב$/,''),bars:old?old.bars:'',file:f,track:old?old.track:null})});
+  if(chords.length)did.push({type:'chords',chords,capo,...(same&&ch.file?{file:ch.file,title:ch.title}:{title:same&&ch.title&&ch.title!==L.title?ch.title:title})});
+  if(ed)did.push(...L.did.filter(x=>x.type==='chords'&&x!==ch)); // the form shows one group of chords; the others stay as they are
+  files.filter(f=>f.kind==='GP').forEach(f=>{const old=ed&&L.did.find(x=>x.type==='tab'&&x.file&&x.file.fid===f.fid);did.push({type:'tab',title:old&&names.get(f.fid)===f.name?old.title:f.name.replace(/\s*[–-]\s*טאב$/,''),bars:old?old.bars:'',file:f,track:old?old.track:null})});
   if(ed)L.did.filter(x=>x.type==='tab'&&x.file&&!files.some(f=>f.fid===x.file.fid)&&!L.files.some(f=>f.fid===x.file.fid)).forEach(x=>did.push(x));
   if(bpm>=30)did.push({type:'metronome',bpm,drums:(met&&met.drums)||'rock'});
   const proj=$('#l-proj').value.trim().slice(0,60);
   const NL={n:num,date,title,summary:$('#l-sum').value.trim(),tuning:$('#l-tun').value,...(proj?{project:proj}:{}),...(vid?{video:vid}:{}),did,tasks,files};
-  const next=$('#l-next').value;
+  const next=$('#l-next').value,nextOf=D2=>next===next0?nextVal(D2.next)||next:next; // a date that was not touched here does not replace a newer one
   (async()=>{const b=$('#lsb');busy(b,true,'שומר…');err('');
    try{const up={};for(const x of F.files)if(x.file)up[x.f.fid]=new Uint8Array(await x.file.arrayBuffer());
-    await saveStudent(st,(D2,e)=>{D2.lessons=D2.lessons.filter(x=>!(ed&&x.n===L.n)&&x.n!==num);D2.lessons.push(NL);if(next)D2.next=next;else delete D2.next;const n2={...e};if(next)n2.next=next;else delete n2.next;return n2},up,ed?'עדכון שיעור':'שיעור חדש');
-    if(!next)delete st.next;if(P)await ackNote(P.id);refreshList();toast('נשמר. הדף של התלמיד מתעדכן תוך כדקה');after()}
-   catch(x){err(ghErr(x));if(at!==PANE)toast(ghErr(x));busy(b,false,'שמירה ופרסום')}})();
+    const out=await saveStudent(st,(D2,e)=>{guard(D2,num);SENT.add(sig(NL));const nx=nextOf(D2);D2.lessons=D2.lessons.filter(x=>!(ed&&x.n===L.n)&&x.n!==num);D2.lessons.push(NL);if(nx)D2.next=nx;else delete D2.next;const n2={...e};if(nx)n2.next=nx;else delete n2.next;return n2},up,ed?'עדכון שיעור':'שיעור חדש');
+    if(!out.e.next)delete st.next;if(P)await ackNote(P.id);refreshList();toast('נשמר. הדף של התלמיד מתעדכן תוך כדקה');after()}
+   catch(x){fresh(x);err(ghErr(x));if(at!==PANE)toast(ghErr(x));busy(b,false,'שמירה ופרסום')}})();
  };
 }
 function refreshList(){IDX.students.forEach((s,i)=>s.color??=i%5);list($('#q')?$('#q').value:'')}

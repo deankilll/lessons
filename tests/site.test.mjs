@@ -56,6 +56,13 @@ test('switching language inside a tool keeps the tool, in the new language, with
   assert.equal(await p.isVisible('#page'), false); assert.equal(await views(p), 1); assert.equal(await p.textContent('.view h3'), 'Metronome'); assert.match(await p.getAttribute('.view iframe', 'src'), /lang=en/);
   await p.goBack(); await until(() => p.isVisible('#page')); assert.equal(await views(p), 0);
 });
+test('phone back button after switching tabs: one press returns to the lesson', async () => {
+  const p = await studentLogin(await phone(), S, A), page = () => until(async () => await p.isVisible('#page') && await views(p) === 0);
+  await p.click('[data-bn=chord]'); await p.click('#allc'); await until(async () => await views(p) === 2); await p.click('[data-bn=strum]'); await until(async () => await views(p) === 1); await p.goBack(); await page();
+  await p.click('[data-bn=chord]'); await p.click('#allc'); await until(async () => await views(p) === 2); await p.goBack(); await until(async () => await views(p) === 1); await p.goBack(); await page();
+  await p.click('[data-bn=strum]'); await p.click('[data-bn=home]'); await p.click('[data-bn=chord]'); await p.goBack(); await page(); assert.match(p.url(), /lessons/);
+  await p.goForward().catch(() => {}); await p.waitForTimeout(500); await page(); await p.click('[data-bn=strum]'); await p.goBack(); await page();
+});
 test('refresh inside a tool, then the phone\'s back button', async () => {
   const p = await studentLogin(await phone(), S, A); await p.click('[data-bn=met]'); await p.reload(); await p.waitForSelector('#bnav:not(.hide)'); await p.click('[data-bn=chord]'); await p.goBack(); await until(async () => await views(p) === 0);
 });
@@ -160,15 +167,36 @@ test('teacher: the answer to "new student" was lost, a second try does not add a
   await p.click('#pback'); await p.click('#back'); await p.click('#addM'); await p.fill('#b-txt', 'ראשון מומצא | 5\nשני מומצא'); lost(); await p.click('#bsb'); await p.waitForFunction(() => document.querySelector('#berr').textContent); await p.click('#bsb'); await p.waitForSelector('#ball'); assert.equal(count(), 6);
 });
 
-/* ---------- known, not fixed: they can delete content, so they wait for Dean's decision ---------- */
-const wait = { todo: 'waits for a decision' };
-test('teacher: a new lesson from an outdated page must not replace a lesson with the same number', wait, async () => {
+/* ---------- saving never replaces or deletes content that the form does not know ---------- */
+test('teacher: a new lesson from an outdated page must not replace a lesson with the same number', async () => {
   const p = await teacherLogin(await phone()); await openSt(p, A); const D = await S.read(A); D.lessons.unshift(lesson(4, 0, { title: 'ממכשיר אחר' })); await S.write(A, D);
   await p.click('#addL'); await p.fill('#l-title', 'שיעור אחר'); await p.click('#lsb'); await p.waitForTimeout(1500); assert.ok((await S.read(A)).lessons.some(l => l.title === 'ממכשיר אחר'));
 });
-test('teacher: editing only the title must keep the chord sheet file and the chord order', wait, async () => {
+test('teacher: editing only the title must keep the chord sheet file and the chord order', async () => {
   const p = await teacherLogin(await phone()); await openSt(p, A); await p.click('[data-e="3"]'); await p.fill('#l-title', 'כותרת אחרת'); await p.click('#lsb'); await saved(p); assert.ok(S.repoFiles().has('files/' + CHF + '.bin')); eq((await S.read(A)).lessons[0].did.find(x => x.type === 'chords').chords, ['Bm7', 'G', 'D']);
 });
-test('teacher: a student that did not load must not show the previous student\'s lessons', wait, async () => {
+test('teacher: a student that did not load must not show the previous student\'s lessons', async () => {
   const p = await teacherLogin(await phone()); await openSt(p, A); await p.click('#back'); S.down = /data\/Test/; await p.click(`[data-id=${C}]`); await p.waitForFunction(() => /לא הצלחתי לפתוח/.test(document.querySelector('#det').textContent)); S.down = false; await p.click('#botb'); await p.click('#pback'); assert.ok(!/שיעור בדיקה 3/.test(await p.textContent('#det')));
+});
+test('teacher: after "saved from another device" the lesson can be saved with the next number', async () => {
+  const p = await teacherLogin(await phone()); await openSt(p, A); const D = await S.read(A); D.lessons.unshift(lesson(4, 0, { title: 'ממכשיר אחר' })); D.next = '2031-01-01'; await S.write(A, D);
+  await p.click('#addL'); await p.fill('#l-title', 'שיעור אחר'); await p.click('#lsb'); await p.waitForFunction(() => /שיעור 4 כבר נשמר/.test(document.querySelector('#lerr').textContent));
+  await p.fill('#l-n', '5'); await p.click('#lsb'); await saved(p); const N = await S.read(A); eq(N.lessons.slice(0, 2).map(l => l.title), ['שיעור אחר', 'ממכשיר אחר']); assert.equal(N.next, '2031-01-01');
+});
+test('teacher: an edit or a delete from an outdated page does not touch a newer edit', async () => {
+  const p = await teacherLogin(await phone()); await openSt(p, A); const D = await S.read(A); D.lessons[0].title = 'עריכה חדשה'; await S.write(A, D);
+  await p.click('[data-e="3"]'); await p.fill('#l-title', 'עריכה ישנה'); await p.click('#lsb'); await p.waitForFunction(() => /השתנה ממכשיר אחר/.test(document.querySelector('#lerr').textContent)); await p.click('#ldel'); await p.waitForTimeout(1500);
+  const N = await S.read(A); assert.equal(N.lessons.length, D.lessons.length); assert.equal(N.lessons[0].title, 'עריכה חדשה');
+  await p.click('#pback'); await p.click('[data-e="3"]'); assert.equal(await p.inputValue('#l-title'), 'עריכה חדשה'); await p.fill('#l-title', 'שלישית'); await p.click('#lsb'); await saved(p); assert.equal((await S.read(A)).lessons[0].title, 'שלישית');
+});
+test('teacher: an edit whose answer was lost can be saved again', async () => {
+  const p = await teacherLogin(await phone()); await openSt(p, A); await p.click('[data-e="3"]'); await p.fill('#l-title', 'נשמר פעמיים'); S.lose = true; await p.click('#lsb');
+  await p.waitForFunction(() => { const e = document.querySelector('#lerr'); return !e || e.textContent; }); assert.equal(S.lose, false); if (await p.isVisible('#lsb')) await p.click('#lsb'); await until(async () => !await p.isVisible('#lsb')); // the browser itself may send the request again
+  const N = await S.read(A); assert.equal(N.lessons.filter(l => l.title === 'נשמר פעמיים').length, 1); assert.equal(N.lessons.filter(l => l.n === 3).length, 1);
+});
+test('teacher: a second group of chords stays, and changing the chords asks before the chord sheet is deleted', async () => {
+  const p = await teacherLogin(await phone()), D = await S.read(A); D.lessons[0].did.push({ type: 'chords', chords: ['Am', 'E7'], capo: 2, title: 'קבוצה שנייה' }); await S.write(A, D); await openSt(p, A);
+  let asked = 0, yes = false; p.removeAllListeners('dialog'); p.on('dialog', d => { asked++; return yes ? d.accept() : d.dismiss(); });
+  await p.click('[data-e="3"]'); await p.fill('#l-ch', 'F#m'); await p.click('#lsb'); await until(() => asked === 1); assert.ok(S.repoFiles().has('files/' + CHF + '.bin'));
+  yes = true; await p.click('#lsb'); await saved(p); assert.equal(asked, 2); const c = (await S.read(A)).lessons[0].did.filter(x => x.type === 'chords'); assert.equal(c.length, 2); eq(c[1].chords, ['Am', 'E7']); assert.ok(c[0].chords.includes('F#m')); assert.ok(!S.repoFiles().has('files/' + CHF + '.bin'));
 });
