@@ -478,7 +478,7 @@ function lessonBody(L,latest,isNewest=latest){
   const [k,name,sub,isNew]=x.type==='strum'?['strum',x.name||tx('strumDef'),arrows(x.s),x.new]:x.type==='chords'?['chord',tx('chord'),x.chords.join(' · ')+(x.capo?' · '+tx('capo')+x.capo:''),x.new&&x.new.length]
    :x.type==='tab'?['tab',x.title+tx('tabSfx'),bl(x.bars),x.new]:['met',tx('met'),x.bpm+' BPM',false];
   return `<button class="row k-${k}" data-did="${i}"><span class="sq">${I[k]}</span><span class="fn"><b dir="auto">${esc(name)}${isNew&&isNewest?'<i class="new">'+esc(tx('isNew'))+'</i>':''}</b><small dir="auto">${esc(sub)}</small></span><span class="go2">${esc(tx('go'))}</span></button>`}).join('');
- if(L.tasks.length)h+=`<${H}>${esc(isNewest?tx('tasksNow'):tx('tasksOld'))}</${H}><ol class="tasks">${L.tasks.map(t=>`<li><span class="min">${+t.min||''}<small>${esc(tx('min'))}</small></span><span dir="auto">${esc(t.text)}</span></li>`).join('')}</ol>`;
+ if(L.tasks.length)h+=`<${H}>${esc(isNewest?tx('tasksNow'):tx('tasksOld'))}</${H}><ol class="tasks">${L.tasks.map(t=>`<li>${+t.min?`<span class="min">${+t.min}<small>${esc(tx('min'))}</small></span>`:''}<span dir="auto">${esc(t.text)}</span></li>`).join('')}</ol>`;
  h+=daysRow(L,latest);
  if(L.files.length)h+=`<${H}>${esc(tx('files'))}</${H}>`+L.files.map((f,i)=>`<button class="file" data-file="${i}"><span class="ft">${esc(f.kind)}</span><span class="fn"><b dir="auto">${esc(f.name)}</b><small>${f.kind==='GP'?'Guitar Pro':f.kind==='IMG'?tx('img'):f.kind}</small></span><span class="dl" aria-label="${esc(tx('dl'))}">${I.dl}</span></button>`).join('');
  h+=`<div class="mine" data-mine="${L.n}"></div>`;

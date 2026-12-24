@@ -1,6 +1,6 @@
 // Local test site: the real pages, invented students, a fake GitHub API. Nothing here reads data/ or files/, and
 // the browser cannot reach the internet (every host is mapped to this server or to nothing).
-//   TOOLS_DIR=/path  optional folder with clones of tabstorage, strumstorage, guitar-chord-sheet, whatsthekey (else: stubs)
+//   TOOLS_DIR=/path  optional folder with clones of tabstorage, strumstorage, guitar-chord-sheet, whatsthekey (used by the test that sets realTools; else stubs)
 import { createServer } from 'node:https';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, existsSync, statSync, mkdtempSync } from 'node:fs';
@@ -51,7 +51,7 @@ export async function openSite() {
     pages: new Map(),            // data/… and files/… as the public site serves them
     repo: { commits: new Map(), trees: new Map(), blobs: new Map(), head: null }, // the fake repository behind the API
     publish: true,               // false: the public site keeps the old copy after a save (GitHub Pages takes about a minute)
-    down: false, lose: false /* true: the next save goes through but its answer is lost */, slow: [], fail: [], log: [], notes: [], over: new Map(),
+    down: false, lose: false /* true: the next save goes through but its answer is lost */, realTools: false, slow: [], fail: [], log: [], notes: [], over: new Map(),
     codes: {}, keys: {},
   };
   const git = S.repo, sha = () => randomBytes(20).toString('hex');
@@ -105,7 +105,7 @@ export async function openSite() {
       return send(404, 'text/plain', 'no');
     }
     if (TOOLS.includes(top)) {
-      if (process.env.TOOLS_DIR) { const f = join(process.env.TOOLS_DIR, p); return existsSync(f) ? send(200, MIME[extname(f)] || 'application/octet-stream', readFileSync(f)) : send(404, 'text/plain', 'no'); }
+      if (S.realTools) { const f = join(process.env.TOOLS_DIR, p); return existsSync(f) ? send(200, MIME[extname(f)] || 'application/octet-stream', readFileSync(f)) : send(404, 'text/plain', 'no'); }
       if (!p.endsWith('index.html')) return send(404, 'text/plain', 'no');
       return send(200, MIME['.html'], `<!doctype html><title>stub ${top}</title><body><p>${top}</p><script>window.GOT=[];addEventListener('message',e=>GOT.push(e.data));if(location.hash==='#from-student')parent.postMessage({type:'sp-ready'},location.origin)</script>`);
     }

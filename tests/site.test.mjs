@@ -9,11 +9,11 @@ let S; const open = [];
 const phone = async o => { const c = await S.phone(o); open.push(c); return c; }, desk = async () => { const c = await S.desk(); open.push(c); return c; };
 before(async () => { S = await openSite(); });
 after(async () => { await S.close(); });
-beforeEach(async () => { for (const c of open.splice(0)) await c.close(); Object.assign(S, { publish: true, down: false, lose: false, slow: [], fail: [], notes: [] }); S.over.clear(); await S.setStudents(students(), files()); });
+beforeEach(async () => { for (const c of open.splice(0)) await c.close(); Object.assign(S, { publish: true, down: false, lose: false, realTools: false, slow: [], fail: [], notes: [] }); S.over.clear(); await S.setStudents(students(), files()); });
 const clean = c => eq(c.errors, []);
 const until = async (fn, ms = 8000) => { const t = Date.now(); for (;;) { if (await fn()) return; if (Date.now() - t > ms) throw new Error('timeout: ' + fn); await new Promise(r => setTimeout(r, 60)); } };
 const views = p => p.locator('.view').count();
-const got = p => p.frames().find(f => /tabstorage/.test(f.url())).evaluate(() => (window.GOT || []).map(m => [m.type, m.files ? m.files.map(f => f.name) : m.name]));
+const got = async p => { const f = p.frames().find(f => /tabstorage/.test(f.url())); return f ? f.evaluate(() => (window.GOT || []).map(m => [m.type, m.files ? m.files.map(f => f.name) : m.name])) : []; };
 const fits = async p => assert.ok(await p.evaluate(() => document.documentElement.scrollWidth) <= p.viewportSize().width, 'no sideways scroll');
 
 /* ---------- student: opening ---------- */
@@ -114,6 +114,15 @@ test('offline: another page of the site does not take the place of the student p
   const c = await phone(), p = await studentLogin(c, S, A); await has(p, 'index.html', 'data/' + A + '.json'); S.over.set('preview/start.html', '<title>OTHER</title>'); const q = await c.newPage(); await q.goto(SITE + 'preview/start.html'); await has(p, 'preview/start.html').catch(() => {}); await offline(p, A);
 });
 test('offline copy never holds the teacher page or index', async () => { const c = await phone(), p = await studentLogin(c, S, A); await has(p, 'index.html'); const t = await teacherLogin(c, { token: false }); await t.waitForTimeout(500); assert.ok(!Object.values(await cached(p)).flat().some(u => /teacher/.test(u))); });
+
+test('the tools do not delete the saved copy of the student page', { skip: !process.env.TOOLS_DIR && 'needs TOOLS_DIR' }, async () => {
+  S.realTools = true; const p = await studentLogin(await phone(), S, A); await has(p, 'index.html', 'data/' + A + '.json');
+  for (const [k, pre] of [['tab', 'tab-'], ['met', 'wtk-']]) { await p.click(`[data-bn=${k}]`); await until(async () => (await p.evaluate(() => caches.keys())).some(x => x.startsWith(pre)), 20000); }
+  await p.click('[data-bn=strum]'); await p.click('#store'); await until(async () => (await p.evaluate(() => caches.keys())).some(x => x.startsWith('strum-')), 20000);
+  await p.click('[data-bn=chord]'); await p.click('#allc'); await until(async () => (await p.evaluate(() => caches.keys())).some(x => x.startsWith('gcs-')), 20000);
+  await p.waitForTimeout(2000); assert.equal((await p.evaluate(() => caches.keys())).length, 5); await offline(p, A);
+});
+test('tasks: the minutes circle appears only when there are minutes', async () => { const p = await studentLogin(await phone(), S, A); assert.equal(await p.locator('.latest .tasks .min').count(), 1); await p.click('[data-nv="1"]'); assert.equal(await p.textContent('.latest .tasks li'), 'בלי דקות'); });
 
 /* ---------- teacher ---------- */
 const openSt = async (p, id) => { await p.click(`[data-id=${id}]`); await p.waitForSelector('#addL'); await until(async () => (await p.textContent('#det h2')) === await p.evaluate(i => IDX.students.find(s => s.id === i).name, id)); };
