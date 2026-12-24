@@ -260,7 +260,7 @@ html.in .view:not(.framed){padding:calc(var(--tb) + env(safe-area-inset-top)) 0 
 <nav class="bnav hide" id="bnav" aria-label="Tools"></nav>
 <script>
 'use strict';
-const VERSION='v1.16';
+const VERSION='v1.17';
 const ORIGIN='https://deankilll.github.io';
 const URLS={tab:ORIGIN+'/tabstorage/',strum:ORIGIN+'/strumstorage/',chord:ORIGIN+'/guitar-chord-sheet/',wtk:ORIGIN+'/whatsthekey/'};
 const $=s=>document.querySelector(s);
@@ -272,7 +272,7 @@ const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k
 const MONE=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const TX={
 he:{page:'הדף שלי',sub:'גיטרה עם דין',doc:'השיעורים שלי · גיטרה עם דין',codePh:'הקוד שקיבלת מדין',codeAria:'קוד',open:'פתיחה',opening:'פותח…',remember:'לזכור אותי במכשיר הזה',badCode:'הקוד לא נכון',
- linkBad:'הקישור לא שלם',linkNone:'הקישור לא נמצא',blocked:'הדפדפן חסם חלון חדש',fileFail:'לא הצלחתי לפתוח את הקובץ',dlFail:'ההורדה לא הצליחה',
+ linkBad:'הקישור לא שלם',linkNone:'הקישור לא נמצא',loadFail:'לא הצלחתי לטעון, נסו שוב',copyFail:'לא הצלחתי להעתיק',blocked:'הדפדפן חסם חלון חדש',fileFail:'לא הצלחתי לפתוח את הקובץ',dlFail:'ההורדה לא הצליחה',
  titleOf:n=>'השיעורים של '+n,myTools:'הכלים שלי',tab:'טאבים',strum:'פריטות',chord:'אקורדים',met:'מטרונום',metSub:'ותופים',tune:'טיונר',
  song1:'שיר אחד',songs:'שירים',pat1:'דפוס אחד',pats:'דפוסים',chord1:'אקורד אחד',chords:'אקורדים',
  lessonTab:'שיעור',toTeacher:'‹ חזרה למורה',store:'פתיחת מחסן הפריטות',myVids:'הסרטונים שלי',vidPh:'הדבקת קישור ליוטיוב',add:'הוספה',onlyYT:'רק קישור ליוטיוב',myFiles:'הקבצים שלי',upload:'העלאת קובץ',onDevice:'נשמר במכשיר הזה בלבד',tooBig:'הקובץ גדול מדי (עד 25MB)',saveFail:'השמירה במכשיר נכשלה',del:'מחיקה',sure:'בטוח?',noLessons:'עוד אין שיעורים',prev:'שיעורים קודמים',madeBy:'נוצר על ידי דין קילשטיין',out:'יציאה מהמכשיר הזה',settings:'הגדרות',language:'שפה',close:'סגירה',other:'English',
@@ -283,7 +283,7 @@ he:{page:'הדף שלי',sub:'גיטרה עם דין',doc:'השיעורים של
  days:'אבגדהוש'.split(''),pdays:'אבגדהוש'.split(''),pline:(n,d)=>(n===1?'תרגלתי יום אחד':'תרגלתי '+n+' ימים')+': '+d,mon:['בינואר','בפברואר','במרץ','באפריל','במאי','ביוני','ביולי','באוגוסט','בספטמבר','באוקטובר','בנובמבר','בדצמבר'],
  tune_:{std:'סטנדרטי',dropd:'Drop D',half:'חצי טון למטה',dropcs:'Drop C♯',whole:'טון למטה',dropc:'Drop C',chrom:'כרומטי'},trip:['ט','ל']},
 en:{page:'My page',sub:'Guitar with Dean',doc:'My lessons · Guitar with Dean',codePh:'The code you got from Dean',codeAria:'Code',open:'Open',opening:'Opening…',remember:'Remember me on this device',badCode:'Wrong code',
- linkBad:'The link is incomplete',linkNone:'Link not found',blocked:'The browser blocked the new window',fileFail:"Couldn't open the file",dlFail:'Download failed',
+ linkBad:'The link is incomplete',linkNone:'Link not found',loadFail:"Couldn't load, try again",copyFail:"Couldn't copy",blocked:'The browser blocked the new window',fileFail:"Couldn't open the file",dlFail:'Download failed',
  titleOf:n=>n+"'s lessons",myTools:'My tools',tab:'Tabs',strum:'Strumming',chord:'Chords',met:'Metronome',metSub:'& drums',tune:'Tuner',
  song1:'1 song',songs:'songs',pat1:'1 pattern',pats:'patterns',chord1:'1 chord',chords:'chords',
  lessonTab:'Lesson',toTeacher:'‹ Back to teacher',store:'Open the pattern store',myVids:'My videos',vidPh:'Paste a YouTube link',add:'Add',onlyYT:'YouTube links only',myFiles:'My files',upload:'Upload a file',onDevice:'Saved on this device only',tooBig:'File too large (up to 25 MB)',saveFail:'Could not save on this device',del:'Delete',sure:'Sure?',noLessons:'No lessons yet',prev:'Previous lessons',madeBy:'Made by Dean Kilstein',out:'Sign out of this device',settings:'Settings',language:'Language',close:'Close',other:'עברית',
@@ -301,7 +301,7 @@ function applyStatic(){
  $('#gob').textContent=tx('open');$('#remt').textContent=tx('remember');$('#lklang').textContent=tx('other');
  if(!D){$('#title').textContent=tx('page');document.title=tx('doc')}
 }
-function setLang(l){LANG=l==='en'?'en':'he';LS.set('sp:lang',LANG);applyStatic();if(D)render();
+function setLang(l){LANG=l==='en'?'en':'he';LS.set('sp:lang',LANG);applyStatic();if(D){render();if(VIEWS.length){resetViews();REPLACE=true;tool(CUR);REPLACE=false}}
  const q=document.getElementById('setsheet');if(q)closeSettings()}
 function langQuery(src){ // pass the language to the tools inside the page
  const i=src.indexOf('#'),a=i<0?src:src.slice(0,i),b=i<0?'':src.slice(i);
@@ -358,7 +358,7 @@ const DRUMS={rock:{name:'רוק בסיסי',hh:[1,1,1,1,1,1,1,1],sn:[0,0,1,0,0,0
 const SHAPES={G:'320003',C:'x32010',D:'xx0232',A:'x02220',E:'022100',Am:'x02210',Em:'022000',Dm:'xx0231',
  E7:'020100',A7:'x02020',D7:'xx0212',G7:'320001',C7:'x32310',B7:'x21202',Am7:'x02010',Em7:'022030',Dm7:'xx0211',
  Cmaj7:'x32000',Fmaj7:'xx3210',Cadd9:'x32030',Dsus2:'xx0230',Dsus4:'xx0233',Asus2:'x02200',Asus4:'x02230',Esus4:'022200',
- F:['133211',[1,0,5]],Bm:['x24432',[2,1,5]],'F#m':['244222',[2,0,5]],Bb:['x13331',[1,1,5]],Fm:['133111',[1,0,5]],Gm:['355333',null]};
+ F:['133211',[1,0,5]],Bm:['x24432',[2,1,5]],'F#m':['244222',[2,0,5]],Bb:['x13331',[1,1,5]],Fm:['133111',[1,0,5]],Gm:['355333',null],Cm:['x35543',[3,1,5]],'C#m':['x46654',[4,1,5]]};
 function chordSVG(name){
  let s=SHAPES[name],bar=null;if(Array.isArray(s)){bar=s[1];s=s[0]}
  const W=64,H=78,x0=9,y0=16,dx=9.2,dy=14;
@@ -408,18 +408,19 @@ const DAYL=new Proxy([],{get:(_,i)=>tx('days')[i]});
 const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const bl=s=>LANG==='en'?String(s||'').replace(/תיבות (\d+)[–-](\d+)/,'Bars $1–$2').replace(/תיבה (\d+)/,'Bar $1'):(s||'');
 const fmt=s=>{const d=pd(s);return d.getDate()+' '+tx('mon')[d.getMonth()]};
-const dayIdx=s=>Math.floor((new Date(new Date().getFullYear(),new Date().getMonth(),new Date().getDate())-pd(s))/864e5);
+const dayIdx=s=>Math.round((new Date(new Date().getFullYear(),new Date().getMonth(),new Date().getDate())-pd(s))/864e5);
 
 /* ---------- state ---------- */
-let ID=decodeURIComponent((location.hash||'').slice(1)).replace(/[^A-Za-z0-9]/g,''),BOX=null,KEY=null,D=null;
+const hashID=()=>decodeURIComponent((location.hash||'').slice(1)).replace(/[^A-Za-z0-9]/g,'');
+let ID=hashID(),BOX=null,KEY=null,D=null;
 function toast(t){document.querySelectorAll('.toast').forEach(e=>e.remove());const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
 const practiceKey=n=>'sp:p:'+ID+':'+n;
 const getP=n=>+(LS.get(practiceKey(n))||0);
 
 async function start(){
  if(!ID){$('#title').textContent=tx('linkBad');$('#lock').classList.add('hide');return}
- try{const r=await fetch('data/'+ID+'.json',{cache:'no-cache'});if(!r.ok)throw 0;BOX=await r.json()}
- catch(e){$('#title').textContent=tx('linkNone');return}
+ try{const r=await fetch('data/'+ID+'.json',{cache:'no-cache'});if(!r.ok)throw r.status;BOX=await r.json()}
+ catch(e){const none=e===404;$('#title').textContent=tx(none?'linkNone':'loadFail');if(!none)addEventListener('online',()=>location.reload(),{once:true});return}
  const tk=LS.get('sp:tk:'+ID);if(tk){LS.del('sp:tk:'+ID);try{sessionStorage.setItem('sp:t:'+ID,'1')}catch(e){}}
  const saved=tk||LS.get('sp:k:'+ID);
  if(saved){try{KEY=ub64(saved);D=await withKey(BOX,KEY);return render()}catch(e){LS.del('sp:k:'+ID);KEY=null}}
@@ -433,10 +434,17 @@ $('#lf').addEventListener('submit',async e=>{
  $('#gob').disabled=false;$('#gob').textContent=tx('open');
 });
 
+/* another personal link opened in the same tab changes only the hash */
+addEventListener('hashchange',()=>{if(hashID()!==ID)location.reload()});
+/* the page stayed open past midnight: today's circle moves on */
+let RDAY='';
+document.addEventListener('visibilitychange',()=>{if(D&&!document.hidden&&RDAY!==new Date().toDateString())render()});
+
 /* ---------- render ---------- */
 let VI=0,PF='';
 const projOf=n=>{const l=D.lessons.find(x=>x.n===n);return l&&l.project||''};
 function render(){
+ RDAY=new Date().toDateString();
  if(VI<0||VI>=D.lessons.length)VI=0;
  const L0=D.lessons[0],L=D.lessons[VI],projs=[...new Set(D.lessons.map(x=>x.project).filter(Boolean))],prev=D.lessons.filter(x=>x!==L&&(!PF||x.project===PF)),u=D.unlocked;
  if(PF&&!projs.includes(PF))PF='';
@@ -448,7 +456,7 @@ function render(){
  h+=L?`<section class="latest">${lessonBody(L,true,VI===0)}</section>`:`<section class="latest"><h2>${esc(tx('noLessons'))}</h2></section>`;
  h+=`<aside>${D.lessons.length>1?`<h4>${esc(tx('prev'))}</h4>`+(projs.length?`<div class="pfs" role="group" aria-label="${esc(tx('projAria'))}"><button class="pf" data-pf="" aria-pressed="${!PF}">${esc(tx('all'))}<small>${D.lessons.length}</small></button>${projs.map(x=>`<button class="pf" data-pf="${esc(x)}" aria-pressed="${PF===x}">${esc(x)}<small>${D.lessons.filter(l=>l.project===x).length}</small></button>`).join('')}</div>`:''):''}${prev.length?prev.map(x=>`<button class="old" aria-expanded="false" data-old="${x.n}"><span class="num">${x.n}</span><span class="tx"><time>${fmt(x.date)}${x.project?' · '+esc(x.project):''}</time><h3>${esc(x.title)}</h3></span><span class="chev" aria-hidden="true">${tx('chev')}</span></button><div class="oldx hide" id="old${x.n}"></div>`).join(''):''}</aside></main><section class="myf" id="myf"></section>
  <footer>${esc(tx('madeBy'))} · ${VERSION}<div class="foot2"><button id="out">${esc(tx('out'))}</button></div></footer>`;
- const pg=$('#page');pg.innerHTML=h;pg.classList.remove('hide');
+ const pg=$('#page');pg.innerHTML=h;pg.classList.toggle('hide',VIEWS.length>0);
  pg.querySelectorAll('[data-old]').forEach(b=>b.onclick=()=>{const x=D.lessons.find(l=>l.n==b.dataset.old),box=$('#old'+x.n),open=b.getAttribute('aria-expanded')==='true';
   b.setAttribute('aria-expanded',!open);if(!open&&!box.innerHTML){box.innerHTML=lessonBody(x,false);wire(box,x)}box.classList.toggle('hide',open)});
  bindTop();pg.querySelectorAll('[data-tn]').forEach(bindTN);drawA2();setManifest();
@@ -497,9 +505,9 @@ function wire(root,L){
   const tn=root.querySelector('[data-tn]');tn&&tn.upd&&tn.upd()});
 }
 function doDid(L,x){
- if(x.type==='strum')return toolView('strum',x.name||tx('strumDef'),arrows(x.s),strumUrl('#p='+b64e({n:x.name||tx('strumDef'),m:x.m,r:+x.res,s:x.s})));
+ if(x.type==='strum'){toolView('strum',x.name||tx('strumDef'),arrows(x.s),strumUrl('#p='+b64e({n:x.name||tx('strumDef'),m:x.m,r:+x.res,s:x.s})));ONE=true;return}
  if(x.type==='metronome')return toolView('met',tx('met'),x.bpm+' BPM',URLS.wtk+'?embed=1#m='+x.bpm+tuneTail(L.tuning));
- if(x.type==='tab')return toolView('tab',x.title,bl(x.bars),tabUrl()+'#from-student',()=>fileMsg('sp-tab',x.file,{title:x.title,track:Number.isInteger(x.track)?x.track:undefined}));
+ if(x.type==='tab'){toolView('tab',x.title,bl(x.bars),tabUrl()+'#from-student',()=>fileMsg('sp-tab',x.file,{title:x.title,track:Number.isInteger(x.track)?x.track:undefined}));ONE=true;return}
  if(x.type==='chords')return chordsView();
 }
 async function download(f,btn){
@@ -599,7 +607,7 @@ async function loadFiles(){
   try{await idbDo('readwrite',st=>st.delete(list[+b.dataset.xf].k))}catch(e){}loadFiles()});
 }
 /* ---------- v1.7: top bar, bottom bar, tab switching ---------- */
-let CUR='home',REPLACE=false;
+let CUR='home',REPLACE=false,ONE=false; // ONE: the open tool shows one item from a lesson, not the whole tab
 const TEACHER=()=>{try{return sessionStorage.getItem('sp:t:'+ID)==='1'}catch(e){return false}};
 function chrome(tools5){
  document.documentElement.classList.add('in');
@@ -619,14 +627,14 @@ function goTab(k){
  closeSettings();
  const had=VIEWS.length;
  if(k==='home'){if(had){resetViews();history.replaceState({spv:0},'')}CUR='home';markTab();scrollTo(0,0);return}
- if(k===CUR&&had===1)return;
+ if(k===CUR&&had===1&&!ONE)return;
  if(had)resetViews();
  REPLACE=had>0;tool(k);REPLACE=false;
 }
 /* view stack: a tool or a list replaces the page; "back" (or the phone's back) returns to the lesson */
 const VIEWS=[];let pageY=0;
 function pushView(k,title,sub,build){
- const nested=VIEWS.length>0;
+ const nested=VIEWS.length>0;ONE=false;
  if(!nested){pageY=scrollY;CUR=k;markTab()}
  const v=document.createElement('section');v.className='view k-'+k;
  v.innerHTML=`<div class="vbar">${nested?`<button class="back" aria-label="${esc(tx('backAria'))}">${esc(tx('back'))}</button>`:'<span class="bsp"></span>'}<div class="vt"><h3>${esc(title)}</h3>${sub?`<p dir="auto">${esc(sub)}</p>`:''}</div><div class="vx"></div></div><div class="vb"></div>`;
@@ -647,10 +655,16 @@ function toolView(k,title,sub,src,make,extra){
   document.documentElement.classList.add('locked');v.classList.add('framed');
   body.innerHTML=`<p class="loading">${esc(tx('loading'))}</p><iframe title="${esc(title)}" allow="microphone; autoplay; clipboard-write" src="${esc(langQuery(src))}"></iframe>`;
   const f=body.querySelector('iframe');
-  f.addEventListener('load',()=>{styleFrame(f,k);setTimeout(()=>styleFrame(f,k),400);f.classList.add('on');const l=body.querySelector('.loading');l&&l.remove()});
+  /* a student without saved tabs keeps seeing "loading" until the lesson's files arrive, not "no tabs yet" */
+  let loaded=false,wait=k==='tab'&&!!make,late=0;
+  const show=()=>{if(!loaded||wait)return;f.classList.add('on');const l=body.querySelector('.loading');l&&l.remove()},go=()=>{clearTimeout(late);wait=false;show()};
+  const noTabs=()=>{try{return f.contentDocument.body.classList.contains('noTabs')}catch(e){return false}};
+  f.addEventListener('load',()=>{styleFrame(f,k);setTimeout(()=>styleFrame(f,k),400);loaded=true;show();if(wait&&!late)late=setTimeout(go,6000)});
   if(make){const ready=make();let done=false;
    const on=async e=>{if(e.source!==f.contentWindow||!e.data||e.data.type!=='sp-ready'||done)return;done=true;removeEventListener('message',on);
-    try{f.contentWindow.postMessage(await ready,location.origin===ORIGIN?ORIGIN:'*')}catch(x){toast(tx('fileFail'))}};
+    clearTimeout(late);late=-1;if(!noTabs())go();
+    try{f.contentWindow.postMessage(await ready,location.origin===ORIGIN?ORIGIN:'*')}catch(x){toast(tx('fileFail'))}
+    setTimeout(go,60)};
    addEventListener('message',on);}
   extra&&extra(v,f);
  });
@@ -683,7 +697,7 @@ function chordTool(title,view,make){
 function strumView(){
  const list=D.unlocked.strums;
  pushView('strum',tx('strum'),tx('patsN')(list.length),body=>{
-  body.innerHTML=`<div class="vpaper">${(()=>{const bt=(p,i)=>`<button class="pat" data-p="${i}">${patGrid(p)}<small>${esc(p.name||'')}${p.name&&p.lesson?' · ':''}${p.lesson?esc(tx('lesson'))+' '+p.lesson:''}${p.lesson===(D.lessons[0]||{}).n?' · <i class="new">'+esc(tx('isNew'))+'</i>':''}</small></button>`;const pr=list.map(p=>p.lesson?projOf(p.lesson):'');if(!pr.some(Boolean))return list.map(bt).join('');const ks=[...new Set(pr.filter(Boolean))];if(pr.some(x=>!x))ks.push('');return ks.map(k=>`<h5 class="sh5">${esc(k||tx('otherP'))}</h5>`+list.map((p,i)=>pr[i]===k?bt(p,i):'').join('')).join('')})()}${list.length?`<button class="main" id="alls">${esc(tx('playAll'))}</button>`:''}<button class="main" id="store">${esc(tx('store'))}</button></div>`;
+  body.innerHTML=`<div class="vpaper">${(()=>{const bt=(p,i)=>`<button class="pat" data-p="${i}">${patGrid(p)}<small>${esc(p.name||'')}${p.name&&p.lesson?' · ':''}${p.lesson?esc(tx('lesson'))+' '+p.lesson:''}${D.lessons[0]&&p.lesson===D.lessons[0].n?' · <i class="new">'+esc(tx('isNew'))+'</i>':''}</small></button>`;const pr=list.map(p=>p.lesson?projOf(p.lesson):'');if(!pr.some(Boolean))return list.map(bt).join('');const ks=[...new Set(pr.filter(Boolean))];if(pr.some(x=>!x))ks.push('');return ks.map(k=>`<h5 class="sh5">${esc(k||tx('otherP'))}</h5>`+list.map((p,i)=>pr[i]===k?bt(p,i):'').join('')).join('')})()}${list.length?`<button class="main" id="alls">${esc(tx('playAll'))}</button>`:''}<button class="main" id="store">${esc(tx('store'))}</button></div>`;
   body.querySelectorAll('[data-p]').forEach(btn=>btn.onclick=()=>{const p=list[+btn.dataset.p];toolView('strum',p.name||tx('strumDef'),arrows(p.s),strumUrl('#p='+b64e({n:p.name||tx('strumDef'),m:p.m,r:+p.res,s:p.s})))});
   body.querySelector('#store').onclick=()=>toolView('strum',tx('strum'),'',strumUrl(''));
   const a=body.querySelector('#alls');a&&(a.onclick=()=>{const m=list[0].m;toolView('strum',tx('myStrums'),'',strumUrl('#s='+b64e({t:tx('strumsOf')(D.name),m,f:0,r:list.filter(x=>x.m===m).map(x=>[+x.res,x.s,x.name||''])})))});
@@ -722,7 +736,8 @@ function bindTN(box){const n=+box.dataset.tn,key='sp:tn:'+ID+':'+n;let v='';try{
  ta.oninput=()=>{LS.set(key,ta.value);box.upd()};box.upd();
  go.onclick=async()=>{const t=ta.value.trim(),line=practiceLine(n);if(!t&&!line)return;const text=[D.name+' · '+tx('lesson')+' '+n,t,line].filter(Boolean).join('\n');
   if(navigator.share){try{await navigator.share({text});return}catch(e){if(e&&e.name==='AbortError')return}}
-  try{await navigator.clipboard.writeText(text);toast(tx('copiedWa'))}catch(e){ta.select();toast(tx('copiedWa'))}}}
+  try{await navigator.clipboard.writeText(text);toast(tx('copiedWa'))}catch(e){
+   const c=document.createElement('textarea');c.value=text;c.style.cssText='position:fixed;opacity:0';document.body.appendChild(c);c.select();let ok=false;try{ok=document.execCommand('copy')}catch(x){}c.remove();toast(tx(ok?'copiedWa':'copyFail'))}}}
 function a2Env(){const ua=navigator.userAgent||'',ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),and=/Android/.test(ua);
  const sa=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
  return {mobile:ios||and,ios,and,sa,sam:/SamsungBrowser/.test(ua),ff:/Firefox|FxiOS/.test(ua),iosSafari:ios&&!/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua)}}
@@ -744,7 +759,12 @@ function setManifest(){try{const he=LANG==='he',base=new URL('.',location.href).
  const m={name:he?'שיעורי גיטרה עם דין':'Guitar lessons with Dean',short_name:he?'שיעורי גיטרה':'Guitar lessons',start_url:location.href,scope:base,display:'standalone',background_color:'#1b1a19',theme_color:'#1b1a19',lang:he?'he':'en',dir:he?'rtl':'ltr',icons:[ic('icon-192.png','192x192'),ic('icon-512.png','512x512'),ic('icon-512-maskable.png','512x512','maskable')]};
  const l=$('#mf');if(l){if(l.dataset.u)URL.revokeObjectURL(l.dataset.u);const u=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/manifest+json'}));l.dataset.u=u;l.href=u}}catch(e){}}
 applyStatic();$('#lklang').onclick=()=>setLang(LANG==='en'?'he':'en');
-if('serviceWorker' in navigator&&window.isSecureContext)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator&&window.isSecureContext){const sw=navigator.serviceWorker;
+ /* first visit: the page loaded before the worker existed, so hand it the same files once it takes over */
+ if(!sw.controller)sw.addEventListener('controllerchange',()=>{const fonts=new URL('fonts/',location.href).href;
+  [...new Set(['index.html',...(BOX?['data/'+ID+'.json']:[]),...performance.getEntriesByType('resource').map(r=>r.name).filter(u=>u.startsWith(fonts))])].forEach(u=>fetch(u).catch(()=>{}))},{once:true});
+ addEventListener('load',()=>sw.register('sw.js').catch(()=>{}))}
+if(history.state&&history.state.spv)history.replaceState({spv:0},''); // a refresh inside a tool starts on the lesson page
 start();
 </script>
 </body>
