@@ -259,7 +259,7 @@ html.in .view:not(.framed){padding:calc(var(--tb) + env(safe-area-inset-top)) 0 
 <nav class="bnav hide" id="bnav" aria-label="Tools"></nav>
 <script>
 'use strict';
-const VERSION='v1.14';
+const VERSION='v1.15';
 const ORIGIN='https://deankilll.github.io';
 const URLS={tab:ORIGIN+'/tabstorage/',strum:ORIGIN+'/strumstorage/',chord:ORIGIN+'/guitar-chord-sheet/',wtk:ORIGIN+'/whatsthekey/'};
 const $=s=>document.querySelector(s);
@@ -289,7 +289,7 @@ en:{page:'My page',sub:'Guitar with Dean',doc:'My lessons · Guitar with Dean',c
  lesson:'Lesson',video:'Lesson video',watch:'Watch ›',did:'What we did',strumDef:'Strum pattern',capo:'Capo ',tabSfx:' – tab',isNew:'New',go:'Open ›',
  tasksNow:'Tasks for next week',olderL:'Previous lesson',nextL:'Next lesson',addCal:'Add to calendar',srch:'Search lessons',noRes:'Nothing found',tNote:'Note for the teacher',tNotePh:'What was hard? What do you want to work on? (saved on this device)',tSend:'Send to teacher',copiedWa:'Copied, paste it in WhatsApp',a2T:'Add to your home screen?',a2S:'Open this page in one tap',a2Add:'Add',a2Later:'Not now',a2Done:'Done',fT:'Title',fS:'Summary',fK:'Task',fP:'Song',fC:'Chords',fR:'Strum',fB:'Tab',fF:'File',projAria:'Filter by song or project',all:'All',otherP:'Other',byProj:'By song',newerL:'Next lesson',tasksOld:"That week's tasks",min:'min',files:'Files',img:'Image',dl:'Download',practiced:'I practiced today',practicedN:n=>'You practiced '+n+(n===1?' day':' days'),dayAria:'Day ',
  back:'‹ Back',backAria:'Back',loading:'Loading…',chordsSub:'What we practiced lately',mySheets:'My sheets',capoFret:'Capo on fret ',chart:'Chart',sheet:'Chords',allChords:'All my chords',
- chordsOf:n=>n+"'s chords",viewAria:'View',patsN:n=>n+(n===1?' pattern':' patterns'),playAll:'Play them all',myStrums:'My strums',strumsOf:n=>n+"'s strums",chev:'›',
+ chordsOf:n=>'Chords – '+n,viewAria:'View',patsN:n=>n+(n===1?' pattern':' patterns'),playAll:'Play them all',myStrums:'My strums',strumsOf:n=>n+"'s strums",chev:'›',
  days:'SMTWTFS'.split(''),mon:MONE,
  tune_:{std:'Standard',dropd:'Drop D',half:'Half step down',dropcs:'Drop C♯',whole:'Whole step down',dropc:'Drop C',chrom:'Chromatic'},trip:['trip','let']}};
 let LANG=LS.get('sp:lang')==='en'?'en':'he';
@@ -513,11 +513,20 @@ const strumUrl=h=>URLS.strum+'?embed=1&student=1'+h;
 const tabUrl=()=>URLS.tab+'?student=1&sid='+encodeURIComponent(ID);
 function tool(k){
  const L=D.lessons[0],t=L?L.tuning:'std';
- if(k==='tab')return toolView('tab',tx('tab'),'',tabUrl());
+ if(k==='tab')return tabsView();
  if(k==='tune'){try{localStorage.setItem('wtk_tinst','g6');if(TUNE[t])localStorage.setItem('wtk_tune_g6',t)}catch(e){}return toolView('tune',tx('tune'),TUNE[t]||'',URLS.wtk+'?embed=1&tuner=1')}
  if(k==='met'){const m=L&&L.did.find(x=>x.type==='metronome'),bpm=m?m.bpm:80;return toolView('met',tx('met'),tx('metSub'),URLS.wtk+'?embed=1#m='+bpm+tuneTail(t))}
  if(k==='chord')return chordsView();
  if(k==='strum')return strumView();
+}
+/* v1.15: the Tabs tab hands the tool the Guitar Pro files of all the lessons (oldest first), so they are listed before being opened from a lesson */
+function tabsView(){
+ const seen=new Set(),list=[];D.lessons.slice().reverse().forEach(l=>l.did.forEach(x=>{if(x.type==='tab'&&x.file&&!seen.has(x.file.fid||x.file)){seen.add(x.file.fid||x.file);list.push(x)}}));
+ if(!list.length)return toolView('tab',tx('tab'),'',tabUrl());
+ toolView('tab',tx('tab'),'',tabUrl()+'#from-student',async()=>{
+  const got=await Promise.all(list.map(x=>fileMsg('sp-tab',x.file,{track:Number.isInteger(x.track)?x.track:undefined}).catch(()=>null)));
+  if(got.includes(null))toast(tx('fileFail'));
+  return {type:'sp-tabs',files:got.filter(Boolean)}});
 }
 /* the look of each tool inside this page (same site, so the page can style it) */
 const F=n=>new URL('fonts/'+n,location.href).href;
@@ -526,11 +535,13 @@ const FONTS=[['As',400,'assistant',400],['As',600,'assistant',600],['As',800,'as
 const PAL='--sp-bg:#000;--sp-paper:#161412;--sp-card:#201d1b;--sp-ink:#f1ead9;--sp-mut:#a39a89;--sp-line:#38342f;--sp-red:#e5533f';
 const THEME={
  wtk:`:root,[data-theme]{${PAL};color-scheme:dark!important;--bg:var(--sp-bg)!important;--card:var(--sp-paper)!important;--sub:var(--sp-card)!important;--tx:var(--sp-ink)!important;--mut:var(--sp-mut)!important;--bd:var(--sp-line)!important;--ac:var(--sp-red)!important;--acf:var(--sp-red)!important;--acbg:rgba(229,83,63,.18)!important;--ring:rgba(229,83,63,.35)!important;--ok:#3ecf7a!important}
-  html,body{background:#000!important}:root{padding-top:0!important}header.bar,nav.nav,.subs,footer{display:none!important}html body .spgo{background:var(--sp-red)!important;border-color:var(--sp-red)!important}body{font-family:SpAs,system-ui,sans-serif!important}`,
+  html,body{background:#000!important}:root{padding-top:0!important}header.bar,nav.nav,.subs,footer{display:none!important}#a2hs{display:none!important}html body .spgo{background:var(--sp-red)!important;border-color:var(--sp-red)!important}body{font-family:SpAs,system-ui,sans-serif!important}`,
  tab:`:root,[data-theme]{${PAL};color-scheme:dark!important;--desk:var(--sp-bg)!important;--panel:var(--sp-paper)!important;--ink:var(--sp-ink)!important;--mut:var(--sp-mut)!important;--line:var(--sp-line)!important;--key:var(--sp-card)!important;--key2:#181614!important;--acc:var(--sp-red)!important}
-  html,body{background:#000!important}body{font-family:SpAs,system-ui,sans-serif!important}header.top h1{display:none!important}`,
+  html,body{background:#000!important}body{font-family:SpAs,system-ui,sans-serif!important}header.top h1{display:none!important}
+  @media screen{#paper{filter:invert(1) hue-rotate(180deg);box-shadow:none!important}}`,
  strum:`:root,[data-theme]{${PAL};--bg:var(--sp-bg)!important;--card:var(--sp-paper)!important;--ink:var(--sp-ink)!important;--line:var(--sp-line)!important;--mut:var(--sp-mut)!important;--play:var(--sp-red)!important;--playfg:#fff!important}html,body{background:#000!important}body{font-family:SpAs,system-ui,sans-serif!important}body>header,header .logo{display:none!important}`,
- chord:`html,body{background:#000!important;font-family:SpAs,system-ui,sans-serif!important}header.no-print,nav.no-print,footer.no-print{display:none!important}main,#sheetPanel,#chartPanel{background:transparent!important}`
+ chord:`html,body{background:#000!important;font-family:SpAs,system-ui,sans-serif!important}header.no-print,nav.no-print,footer.no-print{display:none!important}main,#sheetPanel,#chartPanel{background:transparent!important}
+  @media screen{#exportBtn,#chExportBtn,#edExportBtn{background:#201d1b!important;color:#f1ead9!important;border:1px solid #38342f!important}}`
 };
 function styleFrame(f,k){
  try{const d=f.contentDocument;if(!d)return;
