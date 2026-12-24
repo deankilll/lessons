@@ -85,6 +85,7 @@ main{margin-top:34px}
 .sres button{display:flex;gap:12px;align-items:center;width:100%;text-align:start;padding:10px 12px;border-bottom:1px solid #0002;min-height:56px}
 .sres .num{font:700 30px/1 Ka;width:36px;text-align:center}.sres small{display:block;opacity:.65;font-weight:700}.sres b{display:block}.sres .none{padding:12px;text-align:center;opacity:.6;font-weight:700}
 .tnote{margin-top:14px}.tnote textarea{width:100%;min-height:84px;border:2.5px solid var(--ink);border-radius:8px;background:var(--card);padding:10px 12px;font:600 16px As;resize:vertical}
+.tnote .tprev{margin-top:6px;font-weight:600;font-size:14px;text-align:center}.tnote button:disabled{opacity:.4;cursor:default}
 .tnote button{display:block;width:100%;margin-top:8px;min-height:46px;border-radius:10px;background:var(--ink);color:var(--paper);font-weight:800}
 .pj{text-align:center;font-weight:800;color:#5c554c;margin:-2px 0 8px}
 .lnav{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -259,7 +260,7 @@ html.in .view:not(.framed){padding:calc(var(--tb) + env(safe-area-inset-top)) 0 
 <nav class="bnav hide" id="bnav" aria-label="Tools"></nav>
 <script>
 'use strict';
-const VERSION='v1.15';
+const VERSION='v1.16';
 const ORIGIN='https://raw.githack.com';
 const URLS={tab:ORIGIN+'/deankilll/tabstorage/0c1cfc8f4ed4f729ef8ac3b8b01db93e30bf6ec2/index.html',strum:ORIGIN+'/deankilll/strumstorage/6b547615289eff566d4a4758511c83a93a689650/index.html',chord:ORIGIN+'/deankilll/guitar-chord-sheet/911961c02060fb6169897bf498b3b7e2a2aad70e/index.html',wtk:ORIGIN+'/deankilll/whatsthekey/107d6243024b3980eb89399efdb115bde76fe882/index.html'};
 const $=s=>document.querySelector(s);
@@ -279,7 +280,7 @@ he:{page:'הדף שלי',sub:'גיטרה עם דין',doc:'השיעורים של
  tasksNow:'משימות לשבוע הבא',olderL:'השיעור הקודם',nextL:'השיעור הבא',addCal:'הוספה ליומן',srch:'חיפוש בשיעורים',noRes:'לא נמצא',tNote:'הערה למורה',tNotePh:'מה היה קשה? מה רוצים לתרגל? (נשמר אצלך)',tSend:'שליחה למורה',copiedWa:'הועתק, אפשר להדביק בוואטסאפ',a2T:'להוסיף למסך הבית?',a2S:'ככה הדף נפתח בלחיצה אחת',a2Add:'הוספה',a2Later:'לא עכשיו',a2Done:'הוספתי',fT:'כותרת',fS:'סיכום',fK:'משימה',fP:'שיר',fC:'אקורדים',fR:'פריטה',fB:'טאב',fF:'קובץ',projAria:'סינון לפי שיר או פרויקט',all:'הכול',otherP:'אחר',byProj:'לפי שיר',newerL:'השיעור הבא',tasksOld:'המשימות של השבוע ההוא',min:'דק׳',files:'קבצים',img:'תמונה',dl:'הורדה',practiced:'תרגלתי היום',practicedN:n=>'תרגלת '+n+' ימים',dayAria:'יום ',
  back:'‹ חזרה',backAria:'חזרה',loading:'טוען…',chordsSub:'מה שתרגלנו לאחרונה',mySheets:'הדפים שלי',capoFret:'קאפו בסריג ',chart:'צ׳ארט',sheet:'אקורדים',allChords:'כל האקורדים שלי',
  chordsOf:n=>'האקורדים של '+n,viewAria:'תצוגה',patsN:n=>n+' דפוסים',playAll:'לנגן את כולם',myStrums:'הפריטות שלי',strumsOf:n=>'הפריטות של '+n,chev:'‹',
- days:'אבגדהוש'.split(''),mon:['בינואר','בפברואר','במרץ','באפריל','במאי','ביוני','ביולי','באוגוסט','בספטמבר','באוקטובר','בנובמבר','בדצמבר'],
+ days:'אבגדהוש'.split(''),pdays:'אבגדהוש'.split(''),pline:(n,d)=>(n===1?'תרגלתי יום אחד':'תרגלתי '+n+' ימים')+': '+d,mon:['בינואר','בפברואר','במרץ','באפריל','במאי','ביוני','ביולי','באוגוסט','בספטמבר','באוקטובר','בנובמבר','בדצמבר'],
  tune_:{std:'סטנדרטי',dropd:'Drop D',half:'חצי טון למטה',dropcs:'Drop C♯',whole:'טון למטה',dropc:'Drop C',chrom:'כרומטי'},trip:['ט','ל']},
 en:{page:'My page',sub:'Guitar with Dean',doc:'My lessons · Guitar with Dean',codePh:'The code you got from Dean',codeAria:'Code',open:'Open',opening:'Opening…',remember:'Remember me on this device',badCode:'Wrong code',
  linkBad:'The link is incomplete',linkNone:'Link not found',blocked:'The browser blocked the new window',fileFail:"Couldn't open the file",dlFail:'Download failed',
@@ -290,7 +291,7 @@ en:{page:'My page',sub:'Guitar with Dean',doc:'My lessons · Guitar with Dean',c
  tasksNow:'Tasks for next week',olderL:'Previous lesson',nextL:'Next lesson',addCal:'Add to calendar',srch:'Search lessons',noRes:'Nothing found',tNote:'Note for the teacher',tNotePh:'What was hard? What do you want to work on? (saved on this device)',tSend:'Send to teacher',copiedWa:'Copied, paste it in WhatsApp',a2T:'Add to your home screen?',a2S:'Open this page in one tap',a2Add:'Add',a2Later:'Not now',a2Done:'Done',fT:'Title',fS:'Summary',fK:'Task',fP:'Song',fC:'Chords',fR:'Strum',fB:'Tab',fF:'File',projAria:'Filter by song or project',all:'All',otherP:'Other',byProj:'By song',newerL:'Next lesson',tasksOld:"That week's tasks",min:'min',files:'Files',img:'Image',dl:'Download',practiced:'I practiced today',practicedN:n=>'You practiced '+n+(n===1?' day':' days'),dayAria:'Day ',
  back:'‹ Back',backAria:'Back',loading:'Loading…',chordsSub:'What we practiced lately',mySheets:'My sheets',capoFret:'Capo on fret ',chart:'Chart',sheet:'Chords',allChords:'All my chords',
  chordsOf:n=>'Chords – '+n,viewAria:'View',patsN:n=>n+(n===1?' pattern':' patterns'),playAll:'Play them all',myStrums:'My strums',strumsOf:n=>n+"'s strums",chev:'›',
- days:'SMTWTFS'.split(''),mon:MONE,
+ days:'SMTWTFS'.split(''),pdays:'Sun Mon Tue Wed Thu Fri Sat'.split(' '),pline:(n,d)=>'I practiced '+(n===1?'one day':n+' days')+': '+d,mon:MONE,
  tune_:{std:'Standard',dropd:'Drop D',half:'Half step down',dropcs:'Drop C♯',whole:'Whole step down',dropc:'Drop C',chrom:'Chromatic'},trip:['trip','let']}};
 let LANG=LS.get('sp:lang')==='en'?'en':'he';
 const tx=k=>TX[LANG][k];
@@ -492,7 +493,8 @@ function wire(root,L){
  root.querySelectorAll('[data-file]').forEach(b=>b.onclick=()=>download(L.files[+b.dataset.file],b));
  root.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{const i=+b.dataset.day,v=getP(L.n)^(1<<i);LS.set(practiceKey(L.n),v);
   const on=v>>i&1;b.classList.toggle('on',!!on);b.setAttribute('aria-pressed',!!on);b.textContent=on?'✓':DAYL[(pd(L.date).getDay()+i)%7];
-  if(on){b.classList.add('pop');setTimeout(()=>b.classList.remove('pop'),160)}});
+  if(on){b.classList.add('pop');setTimeout(()=>b.classList.remove('pop'),160)}
+  const tn=root.querySelector('[data-tn]');tn&&tn.upd&&tn.upd()});
 }
 function doDid(L,x){
  if(x.type==='strum')return toolView('strum',x.name||tx('strumDef'),arrows(x.s),strumUrl('#p='+b64e({n:x.name||tx('strumDef'),m:x.m,r:+x.res,s:x.s})));
@@ -709,10 +711,16 @@ function drawRes(){const box=$('#sres');if(!box)return;const h=searchHits(SQ);if
  box.innerHTML=`<div class="sres">${h.length?h.map(x=>`<button data-sl="${x.l.n}"><span class="num">${x.l.n}</span><span><small>${fmt(x.l.date)}${x.l.project?' · '+esc(x.l.project):''}</small><b dir="auto">${esc(x.l.title)}</b><small dir="auto">${esc(tx(x.k))}: ${esc(String(x.v).slice(0,70))}</small></span></button>`).join(''):`<p class="none">${esc(tx('noRes'))}</p>`}</div>`;
  box.querySelectorAll('[data-sl]').forEach(b=>b.onclick=()=>{VI=D.lessons.findIndex(l=>l.n===+b.dataset.sl);if(VI<0)VI=0;SQ='';render();scrollTo(0,0)})}
 function bindTop(){const q=$('#sq');q&&(q.oninput=()=>{SQ=q.value;drawRes()},drawRes());const i=$('#ics');i&&(i.onclick=downloadICS)}
+/* v1.16: the practiced days of the note's lesson, in the order the page shows them; '' when none is marked */
+function practiceLine(n){const L=D.lessons.find(x=>x.n===n);if(!L)return'';const bits=getP(n),start=pd(L.date).getDay(),names=[];
+ for(let i=0;i<7;i++)if(bits>>i&1)names.push(tx('pdays')[(start+i)%7]);
+ return names.length?tx('pline')(names.length,names.join(', ')):''}
 function bindTN(box){const n=+box.dataset.tn,key='sp:tn:'+ID+':'+n;let v='';try{v=localStorage.getItem(key)||''}catch(e){}
- box.innerHTML=`<h4>${esc(tx('tNote'))}</h4><textarea maxlength="600" dir="auto" placeholder="${esc(tx('tNotePh'))}" aria-label="${esc(tx('tNote'))}">${esc(v)}</textarea><button type="button">${esc(tx('tSend'))}</button>`;
- const ta=box.querySelector('textarea');ta.oninput=()=>LS.set(key,ta.value);
- box.querySelector('button').onclick=async()=>{const t=ta.value.trim();if(!t){ta.focus();return}const text=D.name+' · '+tx('lesson')+' '+n+'\n'+t;
+ box.innerHTML=`<h4>${esc(tx('tNote'))}</h4><textarea maxlength="600" dir="auto" placeholder="${esc(tx('tNotePh'))}" aria-label="${esc(tx('tNote'))}">${esc(v)}</textarea><p class="tprev hide" dir="auto"></p><button type="button">${esc(tx('tSend'))}</button>`;
+ const ta=box.querySelector('textarea'),pv=box.querySelector('.tprev'),go=box.querySelector('button');
+ box.upd=()=>{const line=practiceLine(n);pv.textContent=line;pv.classList.toggle('hide',!line);go.disabled=!line&&!ta.value.trim()};
+ ta.oninput=()=>{LS.set(key,ta.value);box.upd()};box.upd();
+ go.onclick=async()=>{const t=ta.value.trim(),line=practiceLine(n);if(!t&&!line)return;const text=[D.name+' · '+tx('lesson')+' '+n,t,line].filter(Boolean).join('\n');
   if(navigator.share){try{await navigator.share({text});return}catch(e){if(e&&e.name==='AbortError')return}}
   try{await navigator.clipboard.writeText(text);toast(tx('copiedWa'))}catch(e){ta.select();toast(tx('copiedWa'))}}}
 function a2Env(){const ua=navigator.userAgent||'',ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),and=/Android/.test(ua);
