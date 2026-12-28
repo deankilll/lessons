@@ -53,7 +53,7 @@ test('bottom bar: after one pattern or tab was opened from a lesson, the tab ope
 });
 test('switching language inside a tool keeps the tool, in the new language, without the lesson under it', async () => {
   const p = await studentLogin(await phone(), S, A); await p.click('[data-bn=met]'); await p.click('#tbset'); await p.click('[data-l=en]');
-  assert.equal(await p.isVisible('#page'), false); assert.equal(await views(p), 1); assert.equal(await p.textContent('.view h3'), 'Metronome'); assert.match(await p.getAttribute('.view iframe', 'src'), /lang=en/);
+  assert.equal(await p.isVisible('#page'), false); assert.equal(await views(p), 1); assert.equal(await p.textContent('.view [aria-pressed=true]'), 'Metronome'); assert.match(await p.getAttribute('.view iframe', 'src'), /lang=en/);
   await p.goBack(); await until(() => p.isVisible('#page')); assert.equal(await views(p), 0);
 });
 test('phone back button after switching tabs: one press returns to the lesson', async () => {
@@ -74,7 +74,7 @@ test('every chord in the teacher\'s picker has a diagram', async () => {
   const p = await studentLogin(await phone(), S, A); assert.ok(names.length > 20); eq(await p.evaluate(n => n.filter(c => !SHAPES[c]), names), []);
 });
 test('files: download is the decrypted original', async () => {
-  const p = await studentLogin(await phone(), S, A); const [d] = await Promise.all([p.waitForEvent('download'), p.click('.latest [data-file="1"]')]); assert.equal(d.suggestedFilename(), 'דף מומצא.pdf'); assert.equal(readFileSync(await d.path(), 'utf8'), '%PDF-1.4 invented');
+  const p = await studentLogin(await phone(), S, A); await p.click('.latest [data-file="1"]'); const [d] = await Promise.all([p.waitForEvent('download'), p.click('.view [data-dl]')]); await p.goBack(); await until(() => p.isVisible('#page')); assert.equal(d.suggestedFilename(), 'דף מומצא.pdf'); assert.equal(readFileSync(await d.path(), 'utf8'), '%PDF-1.4 invented');
   S.down = /files\//; await p.click('.latest [data-file="0"]'); await p.waitForFunction(() => /ההורדה לא הצליחה/.test(document.querySelector('.toast')?.textContent)); assert.equal(await p.locator('.busy').count(), 0);
 });
 
@@ -108,7 +108,7 @@ const has = (p, ...need) => until(async () => { const all = Object.values(await 
 const offline = async (p, id) => { S.down = true; await p.goto('about:blank'); await p.goto(SITE + '#' + id); await p.waitForSelector('.latest'); S.down = false; };
 test('offline: the page opens after one visit', async () => { const p = await studentLogin(await phone(), S, A); await has(p, 'index.html', 'data/' + A + '.json', 'fonts/karantina-hebrew-700-normal.woff2'); await offline(p, A); });
 test('version update: new page at once, and it still opens offline with the lesson files', async () => {
-  const p = await studentLogin(await phone(), S, A); await has(p, 'index.html', 'data/' + A + '.json'); await Promise.all([p.waitForEvent('download'), p.click('.latest [data-file="1"]')]); const file = 'files/ff11bb22cc33dd44ee55.bin'; await has(p, file);
+  const p = await studentLogin(await phone(), S, A); await has(p, 'index.html', 'data/' + A + '.json'); await p.click('.latest [data-file="1"]'); const file = 'files/ff11bb22cc33dd44ee55.bin'; await has(p, file);
   S.over.set('sw.js', readFileSync(ROOT + '/sw.js', 'utf8').replace(/lessons-v[\d.]+/, 'lessons-v9.99')); S.over.set('index.html', readFileSync(ROOT + '/index.html', 'utf8').replace(/VERSION='v[\d.]+'/, "VERSION='v9.99'"));
   await p.goto('about:blank'); await p.goto(SITE + '#' + A); await p.waitForSelector('footer'); assert.match(await p.textContent('footer'), /v9\.99/);
   await until(async () => { const k = Object.keys(await cached(p)); return k.length === 1 && k[0] === 'lessons-v9.99'; }, 20000); await has(p, 'index.html', 'data/' + A + '.json', file); await offline(p, A); assert.match(await p.textContent('footer'), /v9\.99/);

@@ -18,7 +18,7 @@ export const ROOT = process.env.SITE_DIR ? resolve(process.env.SITE_DIR) : resol
 export const SITE = 'https://deankilll.github.io/lessons/';
 export const TEACHER = 'invented-teacher-code';
 const TOOLS = ['tabstorage', 'strumstorage', 'guitar-chord-sheet', 'whatsthekey'];
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.woff2': 'font/woff2', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.woff2': 'font/woff2', '.png': 'image/png', '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.webmanifest': 'application/manifest+json' };
 const te = new TextEncoder(), { subtle } = globalThis.crypto, b64 = u => Buffer.from(u).toString('base64');
 export const day = (off = 0) => { const d = new Date(); d.setDate(d.getDate() + off); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 

@@ -1,9 +1,10 @@
-// lessons service worker — v1.18
+// lessons service worker — v1.19
 // רשת קודם: תלמיד עם קליטה תמיד מקבל את העדכני. בלי קליטה (או אחרי 4 שניות) מוצג העותק השמור.
 // דף המורה ו-data/teacher.json לא נשמרים כלל.
-const VERSION = 'lessons-v1.18';
+const VERSION = 'lessons-v1.19';
 const WAIT_MS = 4000;
 const SKIP = /(^|\/)(teacher\.html|sw\.js)$|\/data\/teacher\.json$|\/tools\//;
+const FIXED = /\/pdfjs\/\d[\d.]*\//; // PDF.js: the version is in the path, so a saved copy is never out of date
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil((async () => {
@@ -42,6 +43,7 @@ self.addEventListener('fetch', e => {
   const req = e.request, u = new URL(req.url);
   if (req.method !== 'GET' || u.origin !== self.location.origin || SKIP.test(u.pathname)) return;
   e.respondWith((async () => {
+    if (FIXED.test(u.pathname)) return await fromCache(req) || netAndStore(req);
     const net = netAndStore(req);
     const cached = await fromCache(req);
     if (!cached) return net;
