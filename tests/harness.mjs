@@ -1,7 +1,10 @@
 // Local test site: the real pages, invented students, a fake GitHub API. Nothing here reads data/ or files/, and
 // the browser cannot reach the internet (every host is mapped to this server or to nothing).
+//   BROWSER=webkit   run in WebKit instead of Chromium
 //   TOOLS_DIR=/path  optional folder with clones of tabstorage, strumstorage, guitar-chord-sheet, whatsthekey (used by the test that sets realTools; else stubs)
 import { createServer } from 'node:https';
+import { createServer as plainServer } from 'node:http';
+import { connect } from 'node:net';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, existsSync, statSync, mkdtempSync } from 'node:fs';
 import { join, extname, resolve, dirname } from 'node:path';
@@ -12,7 +15,8 @@ import { randomBytes } from 'node:crypto';
 import { sealEntry, studentBox, sealFile } from '../tools/index-v2.mjs';
 
 let pw; try { pw = await import('playwright'); } catch { pw = createRequire('/opt/node22/lib/node_modules/')('playwright'); }
-const { chromium, devices } = pw.default || pw;
+const { chromium, webkit, devices } = pw.default || pw;
+export const WEBKIT = process.env.BROWSER === 'webkit'; // the engine of the iPhone; not every test can run in it
 export { chromium, devices };
 export const ROOT = process.env.SITE_DIR ? resolve(process.env.SITE_DIR) : resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const SITE = 'https://deankilll.github.io/lessons/';
@@ -113,9 +117,11 @@ export async function openSite() {
   });
   await new Promise(r => server.listen(0, '127.0.0.1', r)); const port = server.address().port;
   const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/proxy/i.test(k))); env.LC_ALL = 'C.UTF-8'; // Hebrew file names
-  const browser = await chromium.launch({ env, args: ['--no-proxy-server', '--ignore-certificate-errors', '--autoplay-policy=no-user-gesture-required',
+  let tunnel = null; // WebKit has no host map: a small proxy that sends every host to this server
+  if (WEBKIT) { tunnel = plainServer((q, a) => a.destroy()); tunnel.on('connect', (q, sock, head) => { const up = connect(port, '127.0.0.1', () => { sock.write('HTTP/1.1 200 OK\r\n\r\n'); up.write(head); up.pipe(sock); sock.pipe(up); }); up.on('error', () => sock.destroy()); sock.on('error', () => up.destroy()); }); await new Promise(r => tunnel.listen(0, '127.0.0.1', r)); }
+  const browser = WEBKIT ? await webkit.launch({ env, proxy: { server: 'http://127.0.0.1:' + tunnel.address().port } }) : await chromium.launch({ env, args: ['--no-proxy-server', '--ignore-certificate-errors', '--autoplay-policy=no-user-gesture-required',
     `--host-resolver-rules=MAP deankilll.github.io 127.0.0.1:${port},MAP api.github.com 127.0.0.1:${port},MAP edward.deankilll.workers.dev 127.0.0.1:${port},MAP * ~NOTFOUND,EXCLUDE 127.0.0.1`] });
-  S.browser = browser; S.close = async () => { await browser.close(); server.closeAllConnections(); server.close(); };
+  S.browser = browser; S.tunnelUrl = tunnel && 'http://127.0.0.1:' + tunnel.address().port; S.close = async () => { await browser.close(); server.closeAllConnections(); server.close(); if (tunnel) { tunnel.closeAllConnections(); tunnel.close(); } };
   S.phone = async (more = {}) => track(await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1, ignoreHTTPSErrors: true, locale: 'he-IL', timezoneId: 'Asia/Jerusalem', acceptDownloads: true, ...more }));
   S.desk = async (more = {}) => track(await browser.newContext({ viewport: { width: 1280, height: 900 }, ignoreHTTPSErrors: true, locale: 'he-IL', timezoneId: 'Asia/Jerusalem', acceptDownloads: true, ...more }));
   function track(ctx) { ctx.errors = []; ctx.on('page', p => { p.on('pageerror', e => ctx.errors.push('pageerror ' + e.message)); p.on('console', m => m.type() === 'error' && ctx.errors.push('console ' + m.text() + ' ' + (m.location().url || ''))); }); return ctx; }

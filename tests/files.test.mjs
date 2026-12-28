@@ -2,10 +2,10 @@
 import { test, before, beforeEach, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { openSite, studentLogin, lesson, plain, ROOT } from './harness.mjs';
+import { openSite, studentLogin, lesson, plain, ROOT, WEBKIT, chromium } from './harness.mjs';
 import { students, files, A, LOCKED } from './fixtures.mjs';
 const eq = assert.deepEqual, F = 'TestFFFF0006', ids = { one: 'a1', long: 'a2', heb: 'a3', bad: 'a4', lock: 'a5', img: 'a6', helv: 'a7', gp: 'a8', pic: 'a9' }, fid = k => ids[k].repeat(10);
-let S, DOCS; const open = [];
+let S, DOCS, helper; const open = [];
 const phone = async o => { const c = await S.phone({ deviceScaleFactor: 3, ...o }); c.setDefaultTimeout(8000); open.push(c); return c; }, desk = async () => { const c = await S.desk({ viewport: { width: 1280, height: 800 } }); open.push(c); return c; };
 const until = async (fn, ms = 10000) => { const t = Date.now(); for (;;) { if (await fn()) return; if (Date.now() - t > ms) throw new Error('timeout: ' + fn); await new Promise(r => setTimeout(r, 60)); } };
 const views = p => p.locator('.view').count(), home = p => until(async () => await p.isVisible('#page') && await views(p) === 0);
@@ -20,10 +20,10 @@ const simple = () => { // one page, a font that is not embedded, and a script th
   return Buffer.from(s + `xref\n0 6\n0000000000 65535 f \n${at.map(n => String(n).padStart(10, '0') + ' 00000 n \n').join('')}trailer<</Size 6/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);
 };
 before(async () => {
-  S = await openSite(); const p = await (await S.browser.newContext()).newPage(), pdf = async h => { await p.setContent('<meta charset="utf-8"><body style="font:40px sans-serif">' + h); return p.pdf({ format: 'A4', printBackground: true }); };
+  S = await openSite(); const p = await (await (WEBKIT ? helper = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }) : S.browser).newContext()).newPage(), pdf = async h => { await p.setContent('<meta charset="utf-8"><body style="font:40px sans-serif">' + h); return p.pdf({ format: 'A4', printBackground: true }); };
   const pg = (n, t) => Array.from({ length: n }, (_, i) => `<div style="${i ? 'break-before:page' : ''}">${t} ${i + 1}<hr><hr><hr><hr><hr></div>`).join('');
   DOCS = { one: await pdf(pg(1, 'Invented')), long: await pdf(pg(20, 'Page')), heb: await pdf('<div dir="rtl">שלום עולם, אקורד סול מז׳ור</div>'), bad: Buffer.from('%PDF-1.4 broken file'), lock: Buffer.from(LOCKED, 'base64'), helv: simple(), gp: Buffer.from('gp') };
-  await p.setViewportSize({ width: 600, height: 800 }); await p.setContent('<body style="background:#fff"><h1>Invented picture</h1>'); DOCS.img = await p.screenshot(); DOCS.pic = Buffer.from('not a picture'); await p.context().close();
+  await p.setViewportSize({ width: 600, height: 800 }); await p.setContent('<body style="background:#fff"><h1>Invented picture</h1>'); DOCS.img = await p.screenshot(); DOCS.pic = Buffer.from('not a picture'); await p.context().close(); if (helper) await helper.close();
 });
 after(async () => { await S.close(); });
 beforeEach(async () => {
@@ -51,6 +51,7 @@ test('20 pages: number, only the near pages are kept, zoom by buttons and by pin
   await until(async () => { const d = await drawn(p); return !d.includes(0) && d.length <= 6; });
   await p.click('[data-z="1"]'); await until(() => p.evaluate(() => document.querySelectorAll('.fp')[11].querySelector('canvas')?.width === 1521)); assert.equal(await p.textContent('.fpn'), '12 / 20');
   await p.click('[data-z="-1"]'); assert.equal(await p.evaluate(() => document.querySelector('.fp').clientWidth), 390);
+  if (WEBKIT) return eq(c.errors, []); // two fingers can be simulated only in Chromium
   const cdp = await c.newCDPSession(p), t = (type, d) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: d ? [{ x: 195 - d, y: 400, id: 0 }, { x: 195 + d, y: 400, id: 1 }] : [] });
   await t('touchStart', 50); for (const d of [60, 80, 100, 100]) { await t('touchMove', d); await p.waitForTimeout(50); } await t('touchEnd');
   const pw = await p.evaluate(() => document.querySelector('.fp').clientWidth); assert.ok(Math.abs(pw - 780) < 60, 'width ' + pw); assert.equal(await p.evaluate(() => visualViewport.scale), 1); assert.match(await p.textContent('.fpn'), /^12 /);
@@ -71,7 +72,7 @@ test('picture: opens, zooms, downloads; Guitar Pro is downloaded as before', asy
   let [d] = await Promise.all([p.waitForEvent('download'), p.click('[data-dl]')]); eq(readFileSync(await d.path()), DOCS.img); await p.goBack(); await home(p);
   [d] = await Promise.all([p.waitForEvent('download'), click(p, 'gp')]); eq(readFileSync(await d.path()), DOCS.gp); assert.equal(await views(p), 0); eq(c.errors, []);
 });
-test('my files: PDF and picture open, another type is downloaded', async () => {
+test('my files: PDF and picture open, another type is downloaded', { skip: WEBKIT && 'a private WebKit window does not store files' }, async () => {
   const p = await studentLogin(await phone(), S, F); await p.setInputFiles('#upf', [{ name: 'שלי.PDF', mimeType: 'application/pdf', buffer: DOCS.one }, { name: 'a.txt', mimeType: 'text/plain', buffer: Buffer.from('x') }, { name: 'b.png', mimeType: 'image/png', buffer: DOCS.img }]);
   await until(async () => await p.locator('[data-mf]').count() === 3); const f = n => p.click(`[data-mf]:has-text("${n}")`);
   await f('שלי.PDF'); await until(() => ink(p)); const [d] = await Promise.all([p.waitForEvent('download'), p.click('[data-dl]')]); eq(readFileSync(await d.path()), DOCS.one); await p.goBack(); await home(p);
@@ -81,7 +82,8 @@ test('offline: a PDF that was opened once opens again; another one says there is
   const c = await phone(), p = await studentLogin(c, S, F); await until(() => p.evaluate(() => !!navigator.serviceWorker.controller)); await click(p, 'one'); await until(() => ink(p));
   await until(() => p.evaluate(async f => { for (const u of ['index.html', 'pdfjs/6.5.438/pdf.worker.min.mjs', 'files/' + f + '.bin']) if (!await caches.match(new URL(u, location.href))) return false; return true; }, fid('one')));
   assert.equal(await p.evaluate(async () => { for (const n of await caches.keys()) { const k = await caches.open(n); for (const r of await k.keys()) { const t = await (await k.match(r)).text(); if (t.startsWith('%PDF')) return r.url; } } return ''; }), '');
-  S.down = true; await c.setOffline(true); await p.reload(); await p.waitForSelector('.latest'); await click(p, 'one'); await until(() => ink(p)); await p.goBack(); await home(p);
+  // setOffline in WebKit skips the service worker too
+  S.down = true; if (!WEBKIT) await c.setOffline(true); await p.reload(); await p.waitForSelector('.latest'); await click(p, 'one'); await until(() => ink(p)); await p.goBack(); await home(p);
   await click(p, 'long'); assert.equal(await p.textContent('.ferr p'), 'אין קליטה, נסו שוב'); assert.ok(await p.isVisible('.ferr .go')); await p.goBack(); await home(p);
   S.down = false; await c.setOffline(false); await click(p, 'long'); await until(() => ink(p));
 });
