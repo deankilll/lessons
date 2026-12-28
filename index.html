@@ -147,6 +147,10 @@ footer button{text-decoration:underline;min-height:44px;padding:0 8px}
 .cf .fn small{font-size:13px}
 .mini{min-height:44px;min-width:66px;display:grid;place-items:center;border:2.5px solid var(--ink);border-radius:8px;font-weight:800;font-size:14px;background:var(--c-chord);box-shadow:0 3px 0 #0005}
 .pat{display:block;width:100%;border:2.5px solid var(--ink);border-radius:10px;padding:8px;margin-bottom:10px;background:var(--card)}
+.pry{margin:14px 0 4px;text-align:center}.pry .main{margin-top:0;font-size:22px;min-height:62px;background:var(--red);color:#fff}.pry .main+.main{margin-top:12px}.pry small{display:block;margin-top:9px;font-weight:700;opacity:.8}
+.fold>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;border-bottom:1px solid #0002;font-weight:800;cursor:pointer;list-style:none}.fold>summary::-webkit-details-marker{display:none}
+.fold>summary::after{content:'▾';font-size:20px}.fold[open]>summary::after{transform:rotate(180deg)}
+.pat .ply{font-style:normal;display:inline-block;margin-inline-end:6px;color:var(--red)}
 .pat small{display:block;text-align:center;font-weight:700;margin-top:4px;opacity:.85}
 .cnt,.cells{display:grid;gap:4px;direction:ltr;text-align:center}
 .cnt span{font-weight:800;font-size:13px;opacity:.6}
@@ -260,7 +264,7 @@ html.in .view:not(.framed){padding:calc(var(--tb) + env(safe-area-inset-top)) 0 
 <nav class="bnav hide" id="bnav" aria-label="Tools"></nav>
 <script>
 'use strict';
-const VERSION='v1.17';
+const VERSION='v1.18';
 const ORIGIN='https://deankilll.github.io';
 const URLS={tab:ORIGIN+'/tabstorage/',strum:ORIGIN+'/strumstorage/',chord:ORIGIN+'/guitar-chord-sheet/',wtk:ORIGIN+'/whatsthekey/'};
 const $=s=>document.querySelector(s);
@@ -276,6 +280,7 @@ he:{page:'הדף שלי',sub:'גיטרה עם דין',doc:'השיעורים של
  titleOf:n=>'השיעורים של '+n,myTools:'הכלים שלי',tab:'טאבים',strum:'פריטות',chord:'אקורדים',met:'מטרונום',metSub:'ותופים',tune:'טיונר',
  song1:'שיר אחד',songs:'שירים',pat1:'דפוס אחד',pats:'דפוסים',chord1:'אקורד אחד',chords:'אקורדים',
  lessonTab:'שיעור',toTeacher:'‹ חזרה למורה',store:'פתיחת מחסן הפריטות',myVids:'הסרטונים שלי',vidPh:'הדבקת קישור ליוטיוב',add:'הוספה',onlyYT:'רק קישור ליוטיוב',myFiles:'הקבצים שלי',upload:'העלאת קובץ',onDevice:'נשמר במכשיר הזה בלבד',tooBig:'הקובץ גדול מדי (עד 25MB)',saveFail:'השמירה במכשיר נכשלה',del:'מחיקה',sure:'בטוח?',noLessons:'עוד אין שיעורים',prev:'שיעורים קודמים',madeBy:'נוצר על ידי דין קילשטיין',out:'יציאה מהמכשיר הזה',settings:'הגדרות',language:'שפה',close:'סגירה',other:'English',
+ prac:'תרגול פריטות',showP:'הצגת הפריטות',pN:n=>n===1?'פריטה אחת':n+' פריטות',mN:n=>n===1?'דקה אחת':n+' דקות',
  lesson:'שיעור',video:'הסרטון מהשיעור',watch:'צפייה ‹',did:'מה עשינו',strumDef:'פריטה',capo:'קאפו ',tabSfx:' – טאב',isNew:'חדש',go:'פתיחה ‹',
  tasksNow:'משימות לשבוע הבא',olderL:'השיעור הקודם',nextL:'השיעור הבא',addCal:'הוספה ליומן',srch:'חיפוש בשיעורים',noRes:'לא נמצא',tNote:'הערה למורה',tNotePh:'מה היה קשה? מה רוצים לתרגל? (נשמר אצלך)',tSend:'שליחה למורה',copiedWa:'הועתק, אפשר להדביק בוואטסאפ',a2T:'להוסיף למסך הבית?',a2S:'ככה הדף נפתח בלחיצה אחת',a2Add:'הוספה',a2Later:'לא עכשיו',a2Done:'הוספתי',fT:'כותרת',fS:'סיכום',fK:'משימה',fP:'שיר',fC:'אקורדים',fR:'פריטה',fB:'טאב',fF:'קובץ',projAria:'סינון לפי שיר או פרויקט',all:'הכול',otherP:'אחר',byProj:'לפי שיר',newerL:'השיעור הבא',tasksOld:'המשימות של השבוע ההוא',min:'דק׳',files:'קבצים',img:'תמונה',dl:'הורדה',practiced:'תרגלתי היום',practicedN:n=>'תרגלת '+n+' ימים',dayAria:'יום ',
  back:'‹ חזרה',backAria:'חזרה',loading:'טוען…',chordsSub:'מה שתרגלנו לאחרונה',mySheets:'הדפים שלי',capoFret:'קאפו בסריג ',chart:'צ׳ארט',sheet:'אקורדים',allChords:'כל האקורדים שלי',
@@ -287,6 +292,7 @@ en:{page:'My page',sub:'Guitar with Dean',doc:'My lessons · Guitar with Dean',c
  titleOf:n=>n+"'s lessons",myTools:'My tools',tab:'Tabs',strum:'Strumming',chord:'Chords',met:'Metronome',metSub:'& drums',tune:'Tuner',
  song1:'1 song',songs:'songs',pat1:'1 pattern',pats:'patterns',chord1:'1 chord',chords:'chords',
  lessonTab:'Lesson',toTeacher:'‹ Back to teacher',store:'Open the pattern store',myVids:'My videos',vidPh:'Paste a YouTube link',add:'Add',onlyYT:'YouTube links only',myFiles:'My files',upload:'Upload a file',onDevice:'Saved on this device only',tooBig:'File too large (up to 25 MB)',saveFail:'Could not save on this device',del:'Delete',sure:'Sure?',noLessons:'No lessons yet',prev:'Previous lessons',madeBy:'Made by Dean Kilstein',out:'Sign out of this device',settings:'Settings',language:'Language',close:'Close',other:'עברית',
+ prac:'Practice the strums',showP:'Show the patterns',pN:n=>n===1?'1 pattern':n+' patterns',mN:n=>n===1?'1 minute':n+' minutes',
  lesson:'Lesson',video:'Lesson video',watch:'Watch ›',did:'What we did',strumDef:'Strum pattern',capo:'Capo ',tabSfx:' – tab',isNew:'New',go:'Open ›',
  tasksNow:'Tasks for next week',olderL:'Previous lesson',nextL:'Next lesson',addCal:'Add to calendar',srch:'Search lessons',noRes:'Nothing found',tNote:'Note for the teacher',tNotePh:'What was hard? What do you want to work on? (saved on this device)',tSend:'Send to teacher',copiedWa:'Copied, paste it in WhatsApp',a2T:'Add to your home screen?',a2S:'Open this page in one tap',a2Add:'Add',a2Later:'Not now',a2Done:'Done',fT:'Title',fS:'Summary',fK:'Task',fP:'Song',fC:'Chords',fR:'Strum',fB:'Tab',fF:'File',projAria:'Filter by song or project',all:'All',otherP:'Other',byProj:'By song',newerL:'Next lesson',tasksOld:"That week's tasks",min:'min',files:'Files',img:'Image',dl:'Download',practiced:'I practiced today',practicedN:n=>'You practiced '+n+(n===1?' day':' days'),dayAria:'Day ',
  back:'‹ Back',backAria:'Back',loading:'Loading…',chordsSub:'What we practiced lately',mySheets:'My sheets',capoFret:'Capo on fret ',chart:'Chart',sheet:'Chords',allChords:'All my chords',
@@ -386,6 +392,18 @@ function patGrid(p){
 const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const strumLink=p=>URLS.strum+'#p='+b64e({n:p.name||tx('strumDef'),m:p.m,r:+p.res,s:p.s});
 function strumSheetLink(list,title){const m=list[0].m;return URLS.strum+'#s='+b64e({t:title,m,f:0,r:list.filter(x=>x.m===m).map(x=>[+x.res,x.s,x.name||''])})}
+/* v1.18: ready practice. Settings come from the lesson (strumPr), then from its metronome, then 80 BPM, one bar each, 5 minutes */
+const METER={'44':'4/4','34':'3/4','68':'6/8'},strumsIn=L=>L?L.did.filter(x=>x.type==='strum'):[];
+function pracOf(L){
+ const s=L&&L.strumPr||{},m=L&&L.did.find(x=>x.type==='metronome'),ok=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;
+ return {b:ok(s.bpm,40,200)?s.bpm:m&&+m.bpm?Math.max(40,Math.min(200,Math.round(+m.bpm))):80,e:[1,2,4,8].includes(s.every)?s.every:1,n:ok(s.min,1,60)?s.min:5};
+}
+/* one group for each meter, in the order of the list: the tool plays one meter at a time */
+const meters=list=>[...new Set(list.map(x=>x.m))].map(m=>({m,list:list.filter(x=>x.m===m)}));
+const pracBtns=(gs,label)=>gs.map((g,i)=>`<button class="main" data-prac="${i}">▶ ${esc(label)}${gs.length>1?` · <bdi dir="ltr">${METER[g.m]||esc(g.m)}</bdi>`:''}</button>`).join('');
+function openPrac(g,L,title,many){
+ toolView('strum',tx('prac'),'',strumUrl('#s='+b64e({t:title+(many?' · '+(METER[g.m]||g.m):''),m:g.m,f:0,r:g.list.map(x=>[+x.res,x.s,x.name||'']),p:1,...pracOf(L)})));
+}
 const WB='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 function drumPack(d,bpm){const cells=[...d.hh,...d.sn,...d.bd];let out='';for(let i=0;i<cells.length;i+=3)out+=WB[(cells[i]||0)*16+(cells[i+1]||0)*4+(cells[i+2]||0)];
  return ['1',4,2,2,bpm,1,out,encodeURIComponent(d.name)].join('.')}
@@ -474,10 +492,13 @@ function lessonBody(L,latest,isNewest=latest){
  if(L.summary)h+=`<p class="sum" dir="auto">${esc(L.summary)}</p>`;
  if(L.video&&/^https:\/\//.test(L.video)){let host='';try{host=new URL(L.video).hostname.replace(/^www\./,'')}catch(e){}
   h+=`<a class="row k-vid" href="${esc(L.video)}" target="_blank" rel="noopener noreferrer"><span class="sq">${I.vid}</span><span class="fn"><b>${esc(tx('video'))}</b><small dir="ltr">${esc(host)}</small></span><span class="go2">${esc(tx('watch'))}</span></a>`}
- if(L.did.length)h+=`<${H}>${esc(tx('did'))}</${H}>`+L.did.map((x,i)=>{
+ const sts=strumsIn(L),fold=sts.length>3;
+ if(sts.length)h+=`<div class="pry">${pracBtns(meters(sts),tx('prac'))}<small>${esc(tx('pN')(sts.length))} · ${esc(tx('mN')(pracOf(L).n))}</small></div>`;
+ const rowOf=(x,i)=>{
   const [k,name,sub,isNew]=x.type==='strum'?['strum',x.name||tx('strumDef'),arrows(x.s),x.new]:x.type==='chords'?['chord',tx('chord'),x.chords.join(' · ')+(x.capo?' · '+tx('capo')+x.capo:''),x.new&&x.new.length]
    :x.type==='tab'?['tab',x.title+tx('tabSfx'),bl(x.bars),x.new]:['met',tx('met'),x.bpm+' BPM',false];
-  return `<button class="row k-${k}" data-did="${i}"><span class="sq">${I[k]}</span><span class="fn"><b dir="auto">${esc(name)}${isNew&&isNewest?'<i class="new">'+esc(tx('isNew'))+'</i>':''}</b><small dir="auto">${esc(sub)}</small></span><span class="go2">${esc(tx('go'))}</span></button>`}).join('');
+  return `<button class="row k-${k}" data-did="${i}"><span class="sq">${I[k]}</span><span class="fn"><b dir="auto">${esc(name)}${isNew&&isNewest?'<i class="new">'+esc(tx('isNew'))+'</i>':''}</b><small dir="auto">${esc(sub)}</small></span><span class="go2">${esc(tx('go'))}</span></button>`};
+ if(L.did.length)h+=`<${H}>${esc(tx('did'))}</${H}>`+L.did.map((x,i)=>!fold||x.type!=='strum'?rowOf(x,i):x!==sts[0]?'':`<details class="fold"><summary>${esc(tx('showP'))}</summary>${L.did.map((y,j)=>y.type==='strum'?rowOf(y,j):'').join('')}</details>`).join('');
  if(L.tasks.length)h+=`<${H}>${esc(isNewest?tx('tasksNow'):tx('tasksOld'))}</${H}><ol class="tasks">${L.tasks.map(t=>`<li>${+t.min?`<span class="min">${+t.min}<small>${esc(tx('min'))}</small></span>`:''}<span dir="auto">${esc(t.text)}</span></li>`).join('')}</ol>`;
  h+=daysRow(L,latest);
  if(L.files.length)h+=`<${H}>${esc(tx('files'))}</${H}>`+L.files.map((f,i)=>`<button class="file" data-file="${i}"><span class="ft">${esc(f.kind)}</span><span class="fn"><b dir="auto">${esc(f.name)}</b><small>${f.kind==='GP'?'Guitar Pro':f.kind==='IMG'?tx('img'):f.kind}</small></span><span class="dl" aria-label="${esc(tx('dl'))}">${I.dl}</span></button>`).join('');
@@ -498,6 +519,7 @@ function wire(root,L){
  if(!L)return;
  root.querySelectorAll('[data-mine]').forEach(m=>bindMine(m,L));
  root.querySelectorAll('[data-did]').forEach(b=>b.onclick=()=>doDid(L,L.did[+b.dataset.did]));
+ root.querySelectorAll('[data-prac]').forEach(b=>b.onclick=()=>{const gs=meters(strumsIn(L));openPrac(gs[+b.dataset.prac],L,L.title,gs.length>1);ONE=true});
  root.querySelectorAll('[data-file]').forEach(b=>b.onclick=()=>download(L.files[+b.dataset.file],b));
  root.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{const i=+b.dataset.day,v=getP(L.n)^(1<<i);LS.set(practiceKey(L.n),v);
   const on=v>>i&1;b.classList.toggle('on',!!on);b.setAttribute('aria-pressed',!!on);b.textContent=on?'✓':DAYL[(pd(L.date).getDay()+i)%7];
@@ -505,7 +527,7 @@ function wire(root,L){
   const tn=root.querySelector('[data-tn]');tn&&tn.upd&&tn.upd()});
 }
 function doDid(L,x){
- if(x.type==='strum'){toolView('strum',x.name||tx('strumDef'),arrows(x.s),strumUrl('#p='+b64e({n:x.name||tx('strumDef'),m:x.m,r:+x.res,s:x.s})));ONE=true;return}
+ if(x.type==='strum'){toolView('strum',x.name||tx('strumDef'),arrows(x.s),strumUrl('#p='+b64e({n:x.name||tx('strumDef'),m:x.m,r:+x.res,s:x.s,b:pracOf(L).b})));ONE=true;return}
  if(x.type==='metronome')return toolView('met',tx('met'),x.bpm+' BPM',URLS.wtk+'?embed=1#m='+x.bpm+tuneTail(L.tuning));
  if(x.type==='tab'){toolView('tab',x.title,bl(x.bars),tabUrl()+'#from-student',()=>fileMsg('sp-tab',x.file,{title:x.title,track:Number.isInteger(x.track)?x.track:undefined}));ONE=true;return}
  if(x.type==='chords')return chordsView();
@@ -657,6 +679,12 @@ addEventListener('popstate',()=>{const s=history.state,had=VIEWS.length,fwd=!!s&
  if(!s||!Number.isInteger(s.i))return;HI=s.i;
  if(PASS){PASS=false;return}
  if(fwd){PASS=true;history.back()}else if(VIEWS.length===had)history.back()});
+/* v1.18: "close" inside the open tool is the same as the back button */
+addEventListener('message',e=>{
+ if(!e.data||e.data.type!=='sp-close'||e.origin!==ORIGIN)return;
+ const v=VIEWS[VIEWS.length-1],f=v&&v.querySelector('iframe');
+ if(!f||e.source!==f.contentWindow||v.closing)return;v.closing=true;history.back();
+});
 function toolView(k,title,sub,src,make,extra){
  pushView(k,title,sub,(body,v)=>{
   document.documentElement.classList.add('locked');v.classList.add('framed');
@@ -702,12 +730,14 @@ function chordTool(title,view,make){
  });
 }
 function strumView(){
- const list=D.unlocked.strums;
+ /* newest lesson first, and inside a lesson the order of the lesson. Only the display: the data stays as it is */
+ const at=p=>{const l=p.lesson&&D.lessons.find(x=>x.n===p.lesson);return l?strumsIn(l).findIndex(x=>x.m===p.m&&x.s===p.s):0};
+ const list=D.unlocked.strums.slice().sort((a,b)=>(b.lesson||0)-(a.lesson||0)||at(a)-at(b)),gs=meters(list);
  pushView('strum',tx('strum'),tx('patsN')(list.length),body=>{
-  body.innerHTML=`<div class="vpaper">${(()=>{const bt=(p,i)=>`<button class="pat" data-p="${i}">${patGrid(p)}<small>${esc(p.name||'')}${p.name&&p.lesson?' · ':''}${p.lesson?esc(tx('lesson'))+' '+p.lesson:''}${D.lessons[0]&&p.lesson===D.lessons[0].n?' · <i class="new">'+esc(tx('isNew'))+'</i>':''}</small></button>`;const pr=list.map(p=>p.lesson?projOf(p.lesson):'');if(!pr.some(Boolean))return list.map(bt).join('');const ks=[...new Set(pr.filter(Boolean))];if(pr.some(x=>!x))ks.push('');return ks.map(k=>`<h5 class="sh5">${esc(k||tx('otherP'))}</h5>`+list.map((p,i)=>pr[i]===k?bt(p,i):'').join('')).join('')})()}${list.length?`<button class="main" id="alls">${esc(tx('playAll'))}</button>`:''}<button class="main" id="store">${esc(tx('store'))}</button></div>`;
+  body.innerHTML=`<div class="vpaper">${(()=>{const bt=(p,i)=>`<button class="pat" data-p="${i}">${patGrid(p)}<small><i class="ply" aria-hidden="true">▶</i>${esc(p.name||'')}${p.name&&p.lesson?' · ':''}${p.lesson?esc(tx('lesson'))+' '+p.lesson:''}${D.lessons[0]&&p.lesson===D.lessons[0].n?' · <i class="new">'+esc(tx('isNew'))+'</i>':''}</small></button>`;const pr=list.map(p=>p.lesson?projOf(p.lesson):'');if(!pr.some(Boolean))return list.map(bt).join('');const ks=[...new Set(pr.filter(Boolean))];if(pr.some(x=>!x))ks.push('');return ks.map(k=>`<h5 class="sh5">${esc(k||tx('otherP'))}</h5>`+list.map((p,i)=>pr[i]===k?bt(p,i):'').join('')).join('')})()}${pracBtns(gs,tx('playAll'))}<button class="main" id="store">${esc(tx('store'))}</button></div>`;
   body.querySelectorAll('[data-p]').forEach(btn=>btn.onclick=()=>{const p=list[+btn.dataset.p];toolView('strum',p.name||tx('strumDef'),arrows(p.s),strumUrl('#p='+b64e({n:p.name||tx('strumDef'),m:p.m,r:+p.res,s:p.s})))});
   body.querySelector('#store').onclick=()=>toolView('strum',tx('strum'),'',strumUrl(''));
-  const a=body.querySelector('#alls');a&&(a.onclick=()=>{const m=list[0].m;toolView('strum',tx('myStrums'),'',strumUrl('#s='+b64e({t:tx('strumsOf')(D.name),m,f:0,r:list.filter(x=>x.m===m).map(x=>[+x.res,x.s,x.name||''])})))});
+  body.querySelectorAll('[data-prac]').forEach(b=>b.onclick=()=>openPrac(gs[+b.dataset.prac],D.lessons.find(l=>strumsIn(l).length)||D.lessons[0],tx('strumsOf')(D.name),gs.length>1));
  });
 }
 

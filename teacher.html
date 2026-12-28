@@ -108,6 +108,7 @@ footer button{text-decoration:underline;min-height:44px;padding:0 8px}
 .frm textarea{resize:vertical;min-height:84px}
 .frm fieldset{border:0;border-top:2.5px solid var(--ink);margin-top:18px;padding-top:4px}.frm legend{font:700 24px/1 Ka;padding-left:8px;margin:0 auto}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.two>label{min-width:0}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end}.three>label{min-width:0}
 .frm input[type=date],.frm input[type=datetime-local]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;text-align:right}
 .frm input::-webkit-date-and-time-value{text-align:right}
 .pjc{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
@@ -151,11 +152,11 @@ footer button{text-decoration:underline;min-height:44px;padding:0 8px}
  </section>
  <section class="setup hide" id="setup"></section>
  <main id="main" class="hide"><section class="lst" id="lst"></section><section class="det" id="det"></section></main>
- <footer id="foot" class="hide">נוצר על ידי דין קילשטיין · v1.15<br><button id="ghb">חיבור לאתר</button> · <button id="botb">סיסמת הבוט</button> · <button id="pwb">שינוי קוד מורה</button> · <button id="rotNL">החלפה לתלמידים בלי שיעורים</button> · <button id="rotb" class="subtle">החלפת כל הקודים</button> · <button id="out">יציאה מהמכשיר הזה</button></footer>
+ <footer id="foot" class="hide">נוצר על ידי דין קילשטיין · v1.16<br><button id="ghb">חיבור לאתר</button> · <button id="botb">סיסמת הבוט</button> · <button id="pwb">שינוי קוד מורה</button> · <button id="rotNL">החלפה לתלמידים בלי שיעורים</button> · <button id="rotb" class="subtle">החלפת כל הקודים</button> · <button id="out">יציאה מהמכשיר הזה</button></footer>
 </div>
 <script>
 'use strict';
-const VERSION='v1.15';
+const VERSION='v1.16';
 /* v1.13: new student codes are 12 digits; shown grouped 4-4-4. fmtCode groups all-digit codes (8 or 12) for display. */
 const fmtCode=c=>/^\d{8}$|^\d{12}$/.test(String(c||''))?String(c).replace(/(\d{4})(?=\d)/g,'$1 '):String(c||'');
 const $=s=>document.querySelector(s);
@@ -541,6 +542,7 @@ function lessonForm(L,P){
  P=P||null;
  const st=CUR,D=SD,ed=!!L,prev=D.lessons[0],ch=ed?L.did.find(x=>x.type==='chords'):null,met=ed?L.did.find(x=>x.type==='metronome'):null;
  const n=ed?L.n:prev?prev.n+1:(D.first||1),tun=(ed?L.tuning:prev&&prev.tuning)||'std';
+ const sp=ed?L.strumPr||{}:{...(prev&&prev.strumPr),bpm:null}; // v1.16: practice settings of the patterns; the tempo of a new lesson starts empty
  const F={files:ed?L.files.map(f=>({f})):[]};
  /* the site may have changed since this form was opened (another device, an old copy). Nothing that the form does not know is replaced;
     SENT holds what this form already sent, so a second try after a lost answer still works */
@@ -564,6 +566,7 @@ function lessonForm(L,P){
   <div class="two"><label>קאפו<input type="number" id="l-capo" min="0" max="12" inputmode="numeric" value="${ch&&ch.capo?ch.capo:''}"></label><label>מטרונום BPM<input type="number" id="l-bpm" min="30" max="300" inputmode="numeric" value="${met?met.bpm:''}"></label></div>
   <p class="lbl">פריטות</p><div class="seg2" role="group" aria-label="משקל"><button type="button" data-mm="44">4/4</button><button type="button" data-mm="68">6/8</button></div><div class="pl" id="l-pl"></div>
   <div id="l-st"></div><button type="button" class="add" id="as">+ פריטה אחרת</button>
+  <div class="three"><label>טמפו<input type="number" id="l-pb" min="40" max="200" inputmode="numeric" value="${sp.bpm||''}"></label><label>תיבות לכל פריטה<select id="l-pe">${[1,2,4,8].map(x=>`<option${x===(sp.every||1)?' selected':''}>${x}</option>`).join('')}</select></label><label>דקות<input type="number" id="l-pm" min="1" max="60" inputmode="numeric" value="${sp.min||5}"></label></div>
   <label>כיוון<select id="l-tun">${Object.entries(TUN).map(([k,v])=>`<option value="${k}"${k===tun?' selected':''}>${v}</option>`).join('')}</select></label></fieldset>
  <label>השיעור הבא<input type="datetime-local" id="l-next" value="${nextVal(CUR.next)}"></label>
  <button class="go" id="lsb">שמירה ופרסום</button><p class="err" id="lerr" role="alert"></p>
@@ -611,7 +614,7 @@ function lessonForm(L,P){
   if(ed)L.did.filter(x=>x.type==='tab'&&x.file&&!files.some(f=>f.fid===x.file.fid)&&!L.files.some(f=>f.fid===x.file.fid)).forEach(x=>did.push(x));
   if(bpm>=30)did.push({type:'metronome',bpm,drums:(met&&met.drums)||'rock'});
   const proj=$('#l-proj').value.trim().slice(0,60);
-  const NL={n:num,date,title,summary:$('#l-sum').value.trim(),tuning:$('#l-tun').value,...(proj?{project:proj}:{}),...(vid?{video:vid}:{}),did,tasks,files};
+  const NL={n:num,date,title,summary:$('#l-sum').value.trim(),tuning:$('#l-tun').value,...(proj?{project:proj}:{}),...(vid?{video:vid}:{}),...(strums.length?{strumPr:{bpm:parseInt($('#l-pb').value)||null,every:+$('#l-pe').value,min:parseInt($('#l-pm').value)||5}}:{}),did,tasks,files};
   const next=$('#l-next').value,nextOf=D2=>next===next0?nextVal(D2.next)||next:next; // a date that was not touched here does not replace a newer one
   (async()=>{const b=$('#lsb');busy(b,true,'שומר…');err('');
    try{const up={};for(const x of F.files)if(x.file)up[x.f.fid]=new Uint8Array(await x.file.arrayBuffer());

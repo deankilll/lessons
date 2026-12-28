@@ -1,7 +1,7 @@
-// lessons service worker — v1.17
+// lessons service worker — v1.18
 // רשת קודם: תלמיד עם קליטה תמיד מקבל את העדכני. בלי קליטה (או אחרי 4 שניות) מוצג העותק השמור.
 // דף המורה ו-data/teacher.json לא נשמרים כלל.
-const VERSION = 'lessons-v1.17';
+const VERSION = 'lessons-v1.18';
 const WAIT_MS = 4000;
 const SKIP = /(^|\/)(teacher\.html|sw\.js)$|\/data\/teacher\.json$|\/tools\//;
 
