@@ -124,6 +124,7 @@ footer button{text-decoration:underline;min-height:44px;padding:0 8px}
 .pl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;margin-top:6px}
 .pl button{min-height:56px;padding:6px 8px;border:2.5px solid var(--ink);border-radius:8px;background:var(--card);text-align:center;line-height:1.25}
 .pl b{display:block;direction:ltr;font-size:15px;letter-spacing:1px}.pl small{display:block;font-weight:700;font-size:13px}
+.frm .fbr{display:flex;flex:none;flex-direction:row;align-items:center;gap:5px;margin:0;font-size:14px}.frm .fbr input{width:72px;margin:0;padding-inline:6px;text-align:center}
 .trow select{flex:0 0 76px;margin-top:0;padding:10px 4px}
 .ua{display:block;margin:2px 0 0 auto;font-weight:800;text-decoration:underline;min-height:40px;font-size:14px}
 .trow{display:flex;gap:6px;align-items:center;margin-top:6px}.trow input{margin-top:0}
@@ -152,11 +153,11 @@ footer button{text-decoration:underline;min-height:44px;padding:0 8px}
  </section>
  <section class="setup hide" id="setup"></section>
  <main id="main" class="hide"><section class="lst" id="lst"></section><section class="det" id="det"></section></main>
- <footer id="foot" class="hide">נוצר על ידי דין קילשטיין · v1.16<br><button id="ghb">חיבור לאתר</button> · <button id="botb">סיסמת הבוט</button> · <button id="pwb">שינוי קוד מורה</button> · <button id="rotNL">החלפה לתלמידים בלי שיעורים</button> · <button id="rotb" class="subtle">החלפת כל הקודים</button> · <button id="out">יציאה מהמכשיר הזה</button></footer>
+ <footer id="foot" class="hide">נוצר על ידי דין קילשטיין · v1.17<br><button id="ghb">חיבור לאתר</button> · <button id="botb">סיסמת הבוט</button> · <button id="pwb">שינוי קוד מורה</button> · <button id="rotNL">החלפה לתלמידים בלי שיעורים</button> · <button id="rotb" class="subtle">החלפת כל הקודים</button> · <button id="out">יציאה מהמכשיר הזה</button></footer>
 </div>
 <script>
 'use strict';
-const VERSION='v1.16';
+const VERSION='v1.17';
 /* v1.13: new student codes are 12 digits; shown grouped 4-4-4. fmtCode groups all-digit codes (8 or 12) for display. */
 const fmtCode=c=>/^\d{8}$|^\d{12}$/.test(String(c||''))?String(c).replace(/(\d{4})(?=\d)/g,'$1 '):String(c||'');
 const $=s=>document.querySelector(s);
@@ -528,6 +529,9 @@ const TUN={std:'סטנדרטי',dropd:'Drop D',half:'חצי טון למטה',dro
 const KIND=x=>/^(pdf)$/.test(x)?'PDF':/^(png|jpe?g|webp|gif|heic)$/.test(x)?'IMG':/^(gp|gp3|gp4|gp5|gpx)$/.test(x)?'GP':x.toUpperCase().slice(0,4)||'FILE';
 const MAXF=25*1024*1024;
 function strumNorm(v,m){const s=v.toUpperCase().replace(/[↓]/g,'D').replace(/[↑]/g,'U').replace(/\s+/g,'').replace(/[^DU]/g,'-');return /^[DU-]+$/.test(s)&&(m==='68'?[6,12]:[4,8,12,16]).includes(s.length)&&/[DU]/.test(s)?s:null}
+/* v1.17: the bars of a tab. Typed as 5-12 or 5, saved as the text that the student page shows; null = not valid */
+const barsText=v=>{const m=/^\s*(\d{1,4})(?:\s*[-–—]\s*(\d{1,4}))?\s*$/.exec(v);if(!v.trim())return '';if(!m)return null;const a=+m[1],b=+(m[2]||a);return a<1||b<a?null:a===b?'תיבה '+a:'תיבות '+a+'–'+b};
+const barsField=t=>{const m=/^תיב(?:ות|ה) (\d+)(?:[–-](\d+))?$/.exec(t||'');return m?m[1]+(m[2]?'-'+m[2]:''):t||''};
 const strumRes=(s,m)=>m==='68'?s.length/2:s.length/4;
 /* common chords and strums (strums from the StrumStorage library) */
 const CHG=[['פתוחים','C D E G A Am Em Dm'],['ברה','F Bm F#m C#m Bb Gm Cm'],['שביעיות','A7 B7 C7 D7 E7 G7 Am7 Em7 Dm7 Cmaj7 Fmaj7'],['sus ו-add','Dsus2 Dsus4 Asus2 Asus4 Esus4 Cadd9']].map(([h,c])=>[h,c.split(' ')]);
@@ -543,7 +547,7 @@ function lessonForm(L,P){
  const st=CUR,D=SD,ed=!!L,prev=D.lessons[0],ch=ed?L.did.find(x=>x.type==='chords'):null,met=ed?L.did.find(x=>x.type==='metronome'):null;
  const n=ed?L.n:prev?prev.n+1:(D.first||1),tun=(ed?L.tuning:prev&&prev.tuning)||'std';
  const sp=ed?L.strumPr||{}:{...(prev&&prev.strumPr),bpm:null}; // v1.16: practice settings of the patterns; the tempo of a new lesson starts empty
- const F={files:ed?L.files.map(f=>({f})):[]};
+ const F={files:ed?L.files.map(f=>{const t=L.did.find(x=>x.type==='tab'&&x.file&&x.file.fid===f.fid),b=barsField(t&&t.bars);return {f,b,b0:b}}):[]};
  /* the site may have changed since this form was opened (another device, an old copy). Nothing that the form does not know is replaced;
     SENT holds what this form already sent, so a second try after a lost answer still works */
  const sig=l=>JSON.stringify(l,(k,v)=>k==='new'?undefined:v),was=ed?sig(L):'',names=ed?new Map(L.files.map(f=>[f.fid,f.name])):new Map(),SENT=new Set(),next0=nextVal(CUR.next);
@@ -583,9 +587,10 @@ function lessonForm(L,P){
  const plDraw=()=>{$('#lfm').querySelectorAll('[data-mm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mm===PS.mm));
   $('#l-pl').innerHTML=SLIB.map((p,i)=>p.m!==PS.mm?'':`<button type="button" data-sl="${i}" aria-pressed="${PS.st.includes(p)}"><b>${showS(p.sp)}</b><small>${p.name}</small></button>`).join('');
   $('#l-pl').querySelectorAll('[data-sl]').forEach(b=>b.onclick=()=>{const p=SLIB[+b.dataset.sl],i=PS.st.indexOf(p);i>=0?PS.st.splice(i,1):PS.st.push(p);b.setAttribute('aria-pressed',i<0)})};
- const fDraw=()=>{$('#l-files').innerHTML=F.files.map((x,i)=>{const f=x.f;return `<div class="trow"><span class="ft">${esc(f.kind)}</span><input class="fnm" data-i="${i}" aria-label="שם הקובץ" value="${esc(f.name)}"><button type="button" class="x" data-x="${i}" aria-label="הסרה">×</button></div>`}).join('');
+ const fDraw=()=>{$('#l-files').innerHTML=F.files.map((x,i)=>{const f=x.f;return `<div class="trow"><span class="ft">${esc(f.kind)}</span><input class="fnm" data-i="${i}" aria-label="שם הקובץ" value="${esc(f.name)}">${f.kind==='GP'?`<label class="fbr">תיבות<input data-b="${i}" dir="ltr" maxlength="9" autocomplete="off" placeholder="5-12" value="${esc(x.b||'')}"></label>`:''}<button type="button" class="x" data-x="${i}" aria-label="הסרה">×</button></div>`}).join('');
   $('#l-files').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{F.files.splice(+b.dataset.x,1);fDraw()});
-  $('#l-files').querySelectorAll('.fnm').forEach(inp=>inp.oninput=()=>F.files[+inp.dataset.i].f.name=inp.value)};
+  $('#l-files').querySelectorAll('.fnm').forEach(inp=>inp.oninput=()=>F.files[+inp.dataset.i].f.name=inp.value);
+  $('#l-files').querySelectorAll('[data-b]').forEach(inp=>inp.oninput=()=>F.files[+inp.dataset.b].b=inp.value)};
  (ed?L.tasks:P&&P.tasks.length?P.tasks:[{text:'',min:5}]).forEach(tRow);if(ed)L.did.filter(x=>x.type==='strum'&&!inLib(x)).forEach(sRow);fDraw();
  if(PS.st.length&&PS.st.every(p=>p.m==='68'))PS.mm='68';chDraw();chSel();plDraw();chWas=chList().join(' ');$('#l-ch').oninput=chSel;
  $('#lfm').querySelectorAll('[data-mm]').forEach(b=>b.onclick=()=>{PS.mm=b.dataset.mm;plDraw()});
@@ -602,6 +607,7 @@ function lessonForm(L,P){
   if(!num||num<1)return err('צריך מספר שיעור');if(!title)return err('צריך כותרת');
   if(vid&&!/^https:\/\/\S+$/.test(vid))return err('הקישור לסרטון צריך להתחיל ב-https://');
   if(D.lessons.some(x=>x.n===num&&(!ed||x.n!==L.n)))return err('כבר יש שיעור '+num);
+  const bad=F.files.findIndex(x=>x.f.kind==='GP'&&(x.b||'')!==(x.b0||'')&&barsText(x.b||'')===null);if(bad>=0){$(`#l-files [data-b="${bad}"]`).focus();const t='תיבות: מספר או טווח, למשל 5 או 5-12';toast(t);return err(t)}
   const strums=PS.st.map(p=>({...((ed&&L.did.find(x=>x.type==='strum'&&sameS(x,p)))||{type:'strum',name:p.name,m:p.m,res:p.res,s:p.s})}));for(const r of $('#l-st').querySelectorAll('.trow')){const raw=r.querySelector('.sp').value.trim();if(!raw)continue;const m=r.querySelector('.sm').value,s=strumNorm(raw,m);if(!s)return err(m==='68'?'פריטה ב-6/8 צריכה 6 או 12 סימנים של D, U ו-':'פריטה ב-4/4 צריכה 4, 8, 12 או 16 סימנים של D, U ו-');if(!strums.some(q=>q.s===s&&q.m===m))strums.push({type:'strum',name:r.querySelector('.sn').value.trim(),m,res:strumRes(s,m),s})}
   const tasks=[...$('#l-tasks').querySelectorAll('.trow')].map(r=>({min:Math.max(0,parseInt(r.querySelector('.tm').value)||0),text:r.querySelector('.tt').value.trim()})).filter(t=>t.text);
   const same=!!ch&&chList().join(' ')===chWas,chords=same?ch.chords:chList(),capo=parseInt($('#l-capo').value)||0,bpm=parseInt($('#l-bpm').value);
@@ -610,7 +616,7 @@ function lessonForm(L,P){
   const did=[...strums];
   if(chords.length)did.push({type:'chords',chords,capo,...(same&&ch.file?{file:ch.file,title:ch.title}:{title:same&&ch.title&&ch.title!==L.title?ch.title:title})});
   if(ed)did.push(...L.did.filter(x=>x.type==='chords'&&x!==ch)); // the form shows one group of chords; the others stay as they are
-  files.filter(f=>f.kind==='GP').forEach(f=>{const old=ed&&L.did.find(x=>x.type==='tab'&&x.file&&x.file.fid===f.fid);did.push({type:'tab',title:old&&names.get(f.fid)===f.name?old.title:f.name.replace(/\s*[–-]\s*טאב$/,''),bars:old?old.bars:'',file:f,track:old?old.track:null})});
+  files.forEach((f,i)=>{if(f.kind!=='GP')return;const x=F.files[i],old=ed&&L.did.find(y=>y.type==='tab'&&y.file&&y.file.fid===f.fid);did.push({type:'tab',title:old&&names.get(f.fid)===f.name?old.title:f.name.replace(/\s*[–-]\s*טאב$/,''),bars:old&&(x.b||'')===(x.b0||'')?old.bars:barsText(x.b||''),file:f,track:old?old.track:null})});
   if(ed)L.did.filter(x=>x.type==='tab'&&x.file&&!files.some(f=>f.fid===x.file.fid)&&!L.files.some(f=>f.fid===x.file.fid)).forEach(x=>did.push(x));
   if(bpm>=30)did.push({type:'metronome',bpm,drums:(met&&met.drums)||'rock'});
   const proj=$('#l-proj').value.trim().slice(0,60);

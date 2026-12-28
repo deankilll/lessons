@@ -280,7 +280,7 @@ html.in .view:not(.framed){padding:calc(var(--tb) + env(safe-area-inset-top)) 0 
 <nav class="bnav hide" id="bnav" aria-label="Tools"></nav>
 <script>
 'use strict';
-const VERSION='v1.19';
+const VERSION='v1.20';
 const ORIGIN='https://deankilll.github.io';
 const URLS={tab:ORIGIN+'/tabstorage/',strum:ORIGIN+'/strumstorage/',chord:ORIGIN+'/guitar-chord-sheet/',wtk:ORIGIN+'/whatsthekey/'};
 const $=s=>document.querySelector(s);
@@ -441,6 +441,8 @@ const fileMsg=async(type,f,extra)=>({type,name:f.name+'.'+f.ext,bytes:await file
 const DAYL=new Proxy([],{get:(_,i)=>tx('days')[i]});
 const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const bl=s=>LANG==='en'?String(s||'').replace(/תיבות (\d+)[–-](\d+)/,'Bars $1–$2').replace(/תיבה (\d+)/,'Bar $1'):(s||'');
+/* v1.20: 'תיבות 5–12' / 'תיבה 5' of a lesson's tab as numbers for TabStorage; any other text opens the tab as usual */
+const barsOf=s=>{const m=/^\s*תיב(?:ות|ה)\s+(\d+)(?:\s*[–-]\s*(\d+))?\s*$/.exec(s||'');if(!m)return;const from=+m[1],to=+(m[2]||m[1]);return from>=1&&to>=from?{from,to}:undefined};
 const fmt=s=>{const d=pd(s);return d.getDate()+' '+tx('mon')[d.getMonth()]};
 const dayIdx=s=>Math.round((new Date(new Date().getFullYear(),new Date().getMonth(),new Date().getDate())-pd(s))/864e5);
 
@@ -545,7 +547,7 @@ function wire(root,L){
 function doDid(L,x){
  if(x.type==='strum'){toolView('strum',x.name||tx('strumDef'),arrows(x.s),strumUrl('#p='+b64e({n:x.name||tx('strumDef'),m:x.m,r:+x.res,s:x.s,b:pracOf(L).b})));ONE=true;return}
  if(x.type==='metronome')return metTool(x.bpm+' BPM',URLS.wtk+'?embed=1#m='+x.bpm+tuneTail(L.tuning));
- if(x.type==='tab'){toolView('tab',x.title,bl(x.bars),tabUrl()+'#from-student',()=>fileMsg('sp-tab',x.file,{title:x.title,track:Number.isInteger(x.track)?x.track:undefined}));ONE=true;return}
+ if(x.type==='tab'){toolView('tab',x.title,bl(x.bars),tabUrl()+'#from-student',()=>fileMsg('sp-tab',x.file,{title:x.title,track:Number.isInteger(x.track)?x.track:undefined,bars:barsOf(x.bars)}));ONE=true;return}
  if(x.type==='chords')return chordsView();
 }
 async function download(f,btn){
@@ -646,7 +648,7 @@ function pages(body,listen,ratios,put,draw,fail){
 }
 
 /* ---------- tools & views: everything opens inside this page ---------- */
-const strumUrl=h=>URLS.strum+'?embed=1&student=1'+h;
+const strumUrl=h=>URLS.strum+'?embed=1&student=1&sid='+encodeURIComponent(ID)+h;
 const tabUrl=()=>URLS.tab+'?student=1&sid='+encodeURIComponent(ID);
 function tool(k){
  const L=D.lessons[0],t=L?L.tuning:'std';
@@ -676,7 +678,7 @@ const THEME={
   html,body{background:#000!important}:root{padding-top:0!important}header.bar,nav.nav,.subs,footer{display:none!important}#a2hs{display:none!important}html body .spgo{background:var(--sp-red)!important;border-color:var(--sp-red)!important}body{font-family:SpAs,system-ui,sans-serif!important}
   @media(max-width:700px){.kbd{display:none!important}main{padding-top:0!important}.mt{margin-top:10px!important}.mm{gap:8px!important}.mf{padding:10px 14px!important}}`,
  tab:`:root,[data-theme]{${PAL};color-scheme:dark!important;--desk:var(--sp-bg)!important;--panel:var(--sp-paper)!important;--ink:var(--sp-ink)!important;--mut:var(--sp-mut)!important;--line:var(--sp-line)!important;--key:var(--sp-card)!important;--key2:#181614!important;--acc:var(--sp-red)!important}
-  html,body{background:#000!important}body{font-family:SpAs,system-ui,sans-serif!important}header.top h1{display:none!important}
+  html,body{background:#000!important}body{font-family:SpAs,system-ui,sans-serif!important}header.top h1{display:none!important}header.top .tl{grid-column:3}
   @media screen{#paper{filter:invert(1) hue-rotate(180deg);box-shadow:none!important}}`,
  strum:`:root,[data-theme]{${PAL};--bg:var(--sp-bg)!important;--card:var(--sp-paper)!important;--ink:var(--sp-ink)!important;--line:var(--sp-line)!important;--mut:var(--sp-mut)!important;--play:var(--sp-red)!important;--playfg:#fff!important}html,body{background:#000!important}body{font-family:SpAs,system-ui,sans-serif!important}body>header,header .logo{display:none!important}`,
  chord:`html,body{background:#000!important;font-family:SpAs,system-ui,sans-serif!important}header.no-print,nav.no-print,footer.no-print{display:none!important}main,#sheetPanel,#chartPanel{background:transparent!important}
