@@ -62,6 +62,8 @@ h4{font:700 26px/1 Ka;text-align:center;margin:22px 0 8px;border-bottom:2.5px so
 .b1{background:var(--ink);color:var(--paper)}.b2{background:var(--gold);border:2.5px solid var(--ink)}
 .pw{text-align:center;margin-top:10px;font-weight:700}.pw code{direction:ltr;display:inline-block;background:var(--card);border:2px solid var(--ink);border-radius:6px;padding:2px 8px;font-size:15px}
 .pw button{text-decoration:underline;min-height:44px;padding:0 6px}
+.cr{display:flex;justify-content:center;align-items:center;gap:6px;white-space:nowrap}.cr button{min-width:44px}
+.cr code{font-size:14px;padding-inline:5px}.pw .cr button{padding:0 2px}
 .card{border:2.5px solid var(--ink);border-radius:8px;padding:10px 12px;background:var(--card)}
 .card b{font-size:18px}.card p{margin:4px 0 8px}.card ol{margin:4px 0 8px;padding-inline-start:20px}
 .fl{display:flex;align-items:center;gap:10px;padding:5px 0;font-weight:600;width:100%;text-align:right;min-height:44px}
@@ -153,13 +155,16 @@ footer button{text-decoration:underline;min-height:44px;padding:0 8px}
  </section>
  <section class="setup hide" id="setup"></section>
  <main id="main" class="hide"><section class="lst" id="lst"></section><section class="det" id="det"></section></main>
- <footer id="foot" class="hide">נוצר על ידי דין קילשטיין · v1.17<br><button id="ghb">חיבור לאתר</button> · <button id="botb">סיסמת הבוט</button> · <button id="pwb">שינוי קוד מורה</button> · <button id="rotNL">החלפה לתלמידים בלי שיעורים</button> · <button id="rotb" class="subtle">החלפת כל הקודים</button> · <button id="out">יציאה מהמכשיר הזה</button></footer>
+ <footer id="foot" class="hide">נוצר על ידי דין קילשטיין · v1.18<br><button id="ghb">חיבור לאתר</button> · <button id="botb">סיסמת הבוט</button> · <button id="pwb">שינוי קוד מורה</button> · <button id="rotNL">החלפה לתלמידים בלי שיעורים</button> · <button id="rotb" class="subtle">החלפת כל הקודים</button> · <button id="out">יציאה מהמכשיר הזה</button></footer>
 </div>
 <script>
 'use strict';
-const VERSION='v1.17';
+const VERSION='v1.18';
 /* v1.13: new student codes are 12 digits; shown grouped 4-4-4. fmtCode groups all-digit codes (8 or 12) for display. */
 const fmtCode=c=>/^\d{8}$|^\d{12}$/.test(String(c||''))?String(c).replace(/(\d{4})(?=\d)/g,'$1 '):String(c||'');
+/* v1.18: in the copied message the code has no spaces — inside Hebrew text the groups of digits show in reverse order */
+const msgOf=(link,code)=>`השיעורים שלך עם דין:\n${link}\nקוד: ${code}`;
+const copyCode=c=>copy(String(c),'הקוד הועתק');
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -295,14 +300,15 @@ function detail(){
  const s=CUR,D=SD,L=D.lessons[0],u=D.unlocked,chips=xs=>xs.map(x=>`<span class="cp">${esc(x)}</span>`).join(''),op=D.open||{},uaB=k=>BOX.v===2?`<button class="ua" data-ua="${k}">${op[k]?'סגור גישה':'פתח גישה'}</button>`:'';
  let h=`<button class="back" id="back">‹ כל התלמידים</button><div class="dh"><span class="av a${s.color} big">${esc(s.name[0])}</span><div><h2>${esc(s.name)}</h2><p>${D.lessons.length} שיעורים${D.since?' · מ-'+fmt(D.since):''}${s.off?' · לא פעיל':''}${BOX.v===2?` · <button class="ed" id="eds">✎ עריכת שם ופרטים</button>`:''}</p></div></div>
  <div class="acts"><button class="b1" id="openp">פתיחת הדף</button><button class="b2" id="copy">העתקת קישור</button></div>
- <p class="pw">קוד: <code id="pwv">••••••</code><button id="pws">הצגה</button>${/^\d{8}$/.test(String(s.pw||''))?'<i class="old8">קוד ישן</i>':''}${BOX.v===2?'<button id="rotOne">החלפת קוד</button>':''}</p>${BOX.v===2?'<button class="newb" id="addL">+ שיעור חדש</button>':''}`;
+ <div class="pw"><div class="cr">קוד: <code id="pwv">••••••</code><button id="pwc">העתקת קוד</button></div><button id="pws">הצגה</button>${/^\d{8}$/.test(String(s.pw||''))?'<i class="old8">קוד ישן</i>':''}${BOX.v===2?'<button id="rotOne">החלפת קוד</button>':''}</div>${BOX.v===2?'<button class="newb" id="addL">+ שיעור חדש</button>':''}`;
  if(L)h+=`<h4>השיעור האחרון · ${fmt(L.date)}</h4><div class="card"><b>${esc(L.title)}</b>${L.summary?`<p>${esc(L.summary)}</p>`:''}${vidA(L)}${L.tasks.length?`<ol>${L.tasks.map(t=>`<li>${esc(t.text)} (${+t.min} דק׳)</li>`).join('')}</ol>`:''}${filesHTML(L)}${edB(L)}</div>`;
  h+=`<h4>פתוח בכלים</h4><div class="unl"><div><i style="background:#d9694a"></i><b>אקורדים</b>${op.chords?`<span class="cp">כל ${u.chords.length} האקורדים</span>`:chips(u.chords)}${uaB('chords')}</div><div><i style="background:#6fa8a0"></i><b>פריטות</b>${op.strums?`<span class="cp">כל ${u.strums.length} הפריטות</span>`:chips(u.strums.map(p=>arrows(p.s)))}${uaB('strums')}</div><div><i style="background:#d8b24a"></i><b>טאבים</b>${chips(u.songs.map(x=>x.title))}</div></div>`;
  if(D.lessons.length>1)h+=`<h4>היסטוריה</h4>`+D.lessons.slice(1).map(x=>`<button class="hi" data-h="${x.n}" aria-expanded="false"><span class="n">${x.n}</span><span class="fn"><b>${esc(x.title)}</b><small>${fmt(x.date)}</small></span><span class="nf">${x.files.length===1?'קובץ אחד':x.files.length?x.files.length+' קבצים':''}</span></button><div class="hix hide" id="h${x.n}">${x.summary?`<p>${esc(x.summary)}</p>`:''}${vidA(x)}${filesHTML(x)}${edB(x)}</div>`).join('');
  $('#det').innerHTML=h;
  $('#back').onclick=toList;
  $('#openp').onclick=()=>{LS.set('sp:tk:'+s.id,s.key);window.open(localLink(s),'_blank')};
- $('#copy').onclick=()=>copy(`השיעורים שלך עם דין:\n${linkOf(s)}\nקוד: ${fmtCode(s.pw)}`);
+ $('#copy').onclick=()=>copy(msgOf(linkOf(s),s.pw));
+ $('#pwc').onclick=()=>copyCode(s.pw);
  const es=$('#eds');es&&(es.onclick=()=>needGH(()=>studentForm(s)));const al=$('#addL');al&&(al.onclick=()=>needGH(()=>lessonForm(null)));
  $('#det').querySelectorAll('[data-ua]').forEach(b=>b.onclick=()=>needGH(()=>toggleOpen(b.dataset.ua,b)));
  $('#det').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>needGH(()=>lessonForm(SD.lessons.find(x=>x.n==b.dataset.e))));
@@ -311,10 +317,10 @@ function detail(){
  $('#det').querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{const o=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',!o);$('#h'+b.dataset.h).classList.toggle('hide',o)});
  $('#det').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>download(D.lessons.find(x=>x.n==b.dataset.l).files[+b.dataset.f],b));
 }
-async function copy(t){
- try{await navigator.clipboard.writeText(t);toast('הועתק – אפשר להדביק בוואטסאפ');return}catch(e){}
+async function copy(t,done='הועתק – אפשר להדביק בוואטסאפ'){
+ try{await navigator.clipboard.writeText(t);toast(done);return}catch(e){}
  const ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();
- toast(ok?'הועתק – אפשר להדביק בוואטסאפ':'לא הצלחתי להעתיק');
+ toast(ok?done:'לא הצלחתי להעתיק');
 }
 async function download(f,btn){
  if(btn.classList.contains('busy'))return;btn.classList.add('busy');
@@ -447,9 +453,10 @@ function bulkForm(){
 function bulkResult(made,skip){
  openPane(`<h3 class="fh">${made.length?'נוספו '+made.length+' תלמידים':'לא נוספו תלמידים'}</h3>`
  +(skip.length?`<p class="hint">כבר היו באתר: ${esc(skip.join(', '))}</p>`:'')
- +made.map((o,i)=>`<div class="pw"><b>${esc(o.e.name)}</b> · שיעור ${o.D.first} · קוד: <code>${fmtCode(o.code)}</code> <button data-c="${i}">העתקה</button></div>`).join('')
+ +made.map((o,i)=>`<div class="pw"><b>${esc(o.e.name)}</b> · שיעור ${o.D.first} <button data-c="${i}">העתקה</button><div class="cr">קוד: <code>${fmtCode(o.code)}</code><button data-k="${i}">העתקת קוד</button></div></div>`).join('')
  +(made.length?`<button class="go" id="ball">העתקת הכול</button><p class="hint">הדפים יהיו זמינים בעוד כדקה</p>`:''));
- const txt=o=>`השיעורים שלך עם דין:\n${linkOf(o.e)}\nקוד: ${fmtCode(o.code)}`;
+ const txt=o=>msgOf(linkOf(o.e),o.code);
+ $('#det').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>copyCode(made[+b.dataset.k].code));
  $('#det').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>copy(txt(made[+b.dataset.c])));
  if(made.length)$('#ball').onclick=()=>copy(made.map(o=>`${o.e.name}\n${txt(o)}`).join('\n\n'));
 }
@@ -500,9 +507,10 @@ async function createStudent(){
   await commit(async read=>{if(!again&&await read('data/'+id+'.json'))throw new Error('id');const tb=pj(await read('data/teacher.json'));nb=await withEntry(tb,e);
    return {['data/'+id+'.json']:J(await newBox(code,raw,D)),'data/teacher.json':J(nb)}},'תלמיד חדש');
   BOX=nb;e.color=IDX.students.length%5;IDX.students.push(e);CUR=e;SD=D;refreshList();
-  openPane(`<div class="res"><span class="av a${e.color} big">${esc(name[0])}</span><h3 class="fh">${esc(name)}</h3><p class="hint">הקישור והקוד מוכנים</p><p class="pw">קוד: <code>${fmtCode(code)}</code></p>
+  openPane(`<div class="res"><span class="av a${e.color} big">${esc(name[0])}</span><h3 class="fh">${esc(name)}</h3><p class="hint">הקישור והקוד מוכנים</p><div class="pw cr">קוד: <code>${fmtCode(code)}</code><button id="rck">העתקת קוד</button></div>
   <button class="go" id="rcp">העתקה לוואטסאפ</button><button class="newb" id="rfl">הוספת השיעור הראשון</button><p class="hint">הדף יהיה זמין בעוד כדקה</p></div>`);
-  $('#rcp').onclick=()=>copy(`השיעורים שלך עם דין:\n${linkOf(e)}\nקוד: ${fmtCode(code)}`);
+  $('#rcp').onclick=()=>copy(msgOf(linkOf(e),code));
+  $('#rck').onclick=()=>copyCode(code);
   $('#rfl').onclick=()=>lessonForm(null);
  }catch(x){$('#serr2').textContent=ghErr(x);busy(b,false,'יצירת תלמיד')}
 }
@@ -799,14 +807,15 @@ async function runRotate(targets,opts){
  }
 }
 function rotResult(list,pending,skipped){
- const rows=list.map((o,i)=>`<div class="pw"><b>${esc(o.name)}</b> · קוד: <code>${fmtCode(o.pw)}</code> <button data-rc="${i}">העתקה</button></div>`).join('');
+ const rows=list.map((o,i)=>`<div class="pw"><b>${esc(o.name)}</b> <button data-rc="${i}">העתקה</button><div class="cr">קוד: <code>${fmtCode(o.pw)}</code><button data-k="${i}">העתקת קוד</button></div></div>`).join('');
  openPane(`<h3 class="fh">${pending?'קודים חדשים (אולי לא נשמרו)':'הקודים הוחלפו'}</h3>
  ${pending?'<p class="nerr" role="status">ייתכן שההחלפה לא הושלמה. בדקו קוד אחד מול הדף לפני ששולחים.</p>':'<p class="hint">שלחו לכל תלמיד את הקוד החדש. הדפים מתעדכנים תוך כדקה.</p>'}
  ${skipped&&skipped.length?`<p class="hint">דילגתי (אין דף): ${esc(skipped.join(', '))}</p>`:''}
  ${rows}
  <button class="go" id="rotall">העתקת הכול</button>
  <button type="button" class="del" id="rotclr">מחיקת הרשימה מהמכשיר</button>`);
- const txt=o=>`השיעורים שלך עם דין:\n${o.link}\nקוד: ${fmtCode(o.pw)}`;
+ const txt=o=>msgOf(o.link,o.pw);
+ $('#det').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>copyCode(list[+b.dataset.k].pw));
  $('#det').querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>copy(txt(list[+b.dataset.rc])));
  $('#rotall').onclick=()=>copy(list.map(o=>`${o.name}\n${txt(o)}`).join('\n\n'));
  $('#rotclr').onclick=()=>{if(confirm('למחוק את רשימת הקודים מהמכשיר? ודאו ששלחתם לכולם.')){clearRot();refreshList();back()}};
