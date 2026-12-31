@@ -1,4 +1,4 @@
-// The top bar and the tuner's window (student page 1.21). The tests marked "real tool" need TOOLS_DIR (see harness.mjs). SHOTS=/folder saves pictures.
+// The top bar and the tuner's window (student page 1.22). The tests marked "real tool" need TOOLS_DIR (see harness.mjs). SHOTS=/folder saves pictures.
 import { test, before, beforeEach, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
@@ -82,6 +82,25 @@ test('a video or a sound that plays in the page is paused, and does not start ag
   const p = await studentLogin(await phone(), S, A); await p.evaluate(() => { const c = new AudioContext(), a = document.createElement('audio'); a.id = 'aud'; a.srcObject = c.createMediaStreamDestination().stream; document.body.append(a); return a.play(); }); assert.equal(await p.evaluate(() => document.querySelector('#aud').paused), false); await p.click('#tbtune'); assert.equal(await p.evaluate(() => document.querySelector('#aud').paused), true); await p.click('.tnclose'); await p.waitForTimeout(300); assert.equal(await p.evaluate(() => document.querySelector('#aud').paused), true);
 });
 
+/* ---------- v1.22: the offer to tune ---------- */
+const hints = p => p.locator('.tnhint').count();
+test('the offer to tune: after the code, under the tuner button, opens the tuner, and goes by itself', async () => {
+  const c = await phone(), p = await studentLogin(c, S, A); await p.waitForSelector('.tnhint'); eq(await p.locator('.tnhint button').allTextContents(), ['לכוון את הגיטרה?', 'אל תציג לי שוב']);
+  const r = await p.evaluate(() => { const q = s => document.querySelector(s).getBoundingClientRect(), h = q('.tnhint'), t = q('#tbtune'); return [h.top >= 52 && h.top < 70, h.right <= innerWidth && h.right > t.left, h.left >= 0, ...[...document.querySelectorAll('.tnhint button')].map(b => b.getBoundingClientRect().height >= 44)]; }); eq(r, [true, true, true, true, true]);
+  await p.click('.tnhint .go'); assert.equal(await win(p), 1); assert.equal(await hints(p), 0); await p.click('.tnclose'); await p.waitForTimeout(300); assert.equal(await hints(p), 0, 'once per entry'); await p.click('#tblang'); assert.equal(await hints(p), 0);
+  await p.reload(); await p.waitForSelector('.tnhint'); await p.click('[data-bn=strum]'); assert.equal(await hints(p), 0); assert.equal(await views(p), 1, 'the press still works');
+  await p.reload(); await p.waitForSelector('.tnhint'); await p.waitForTimeout(10500); assert.equal(await hints(p), 0); eq(c.errors, []);
+});
+test('the offer to tune: "do not show again" stays after entering again, the tuner button stays', async () => {
+  const p = await studentLogin(await phone(), S, A); await p.click('.tnhint .never'); assert.equal(await hints(p), 0); await p.reload(); await p.waitForSelector('#bnav:not(.hide)'); await p.waitForTimeout(300); assert.equal(await hints(p), 0); await p.click('#tbtune'); assert.equal(await win(p), 1);
+});
+test('the offer to tune: not on the code screen; again after half an hour away, not after a moment', async () => {
+  const c = await phone(), p = await c.newPage(); await p.goto(SITE + '#' + A); await p.waitForSelector('#pw'); assert.equal(await hints(p), 0);
+  const q = await studentLogin(await phone(), S, A); await q.click('#tbmid h2'); await q.waitForTimeout(100); assert.equal(await hints(q), 0);
+  const away = ms => q.evaluate(ms => { const d = Date.now, vis = h => { Object.defineProperty(document, 'hidden', { value: h, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }; vis(true); Date.now = () => d() + ms; vis(false); Date.now = d; }, ms);
+  await away(60000); assert.equal(await hints(q), 0); await away(31 * 60000); assert.equal(await hints(q), 1);
+});
+
 /* ---------- with the real tools and a made-up microphone ---------- */
 const T = p => frame(p, /tabstorage/), W = p => frame(p, /tuner=1/), tabUp = async p => { await until(() => T(p)?.evaluate(() => !!window.__tab && !document.body.classList.contains('noTabs') && /^Made up/.test(__tab.song.title)).catch(() => false)); await p.waitForSelector('#tblist'); await until(() => T(p).evaluate(() => __tab.diag().ready)); };
 const micOn = p => until(() => p.evaluate(() => TR.length > 0 && TR.at(-1).readyState === 'live')), tuned = async p => { await until(() => W(p)?.evaluate(() => !!document.querySelector('.tntn')).catch(() => false)); return W(p).evaluate(() => localStorage.getItem('wtk_tune_g6')); };
@@ -116,9 +135,10 @@ test('real tool: metronome, drums with the count before them, and a pattern stop
 test('real tool: English metronome stops too', real, async () => {
   S.realTools = true; const p = await studentLogin(await phone(), S, A); await p.click('#tblang'); await p.click('[data-bn=met]'); const m = () => frame(p, /whatsthekey(?!.*tuner)/); await until(() => m()?.evaluate(() => document.readyState === 'complete')); await p.waitForTimeout(400); await p.click('#tbtune'); await p.waitForTimeout(500); assert.equal(await m().evaluate(() => mRun), false, 'does not start'); await p.click('.tnclose'); await p.waitForTimeout(200); await m().click('#mgo'); await until(() => m().evaluate(() => mRun)); await p.click('#tbtune'); await until(async () => !await m().evaluate(() => mRun)); await p.waitForTimeout(700); assert.equal(await m().evaluate(() => mRun), false);
 });
-test("real tool: the metronome's own tuner, from its question about the tuning, lets go of the microphone too", real, async () => {
+test("real tool: the metronome asks nothing about the tuning, and a tuner inside it lets go of the microphone", real, async () => {
   S.realTools = true; const D = await S.read(A); D.lessons[0].tuning = 'half'; await S.write(A, D); S.sync(); const c = await phone(), p = await studentLogin(c, S, A); await p.click('[data-bn=met]'); const m = () => frame(p, /whatsthekey(?!.*tuner)/);
-  await until(() => m()?.evaluate(() => !!document.querySelector('.spgo')).catch(() => false)); await m().click('.spgo'); await micOn(p); await p.click('#tbtune'); await until(() => p.evaluate(() => TR.length === 2)); await micOn(p); assert.equal(await p.evaluate(() => TR[0].readyState), 'ended'); await p.click('.tnclose'); await ended(p); eq(errs(c), []);
+  await until(() => m()?.evaluate(() => !!window.wtkTuner && document.readyState === 'complete').catch(() => false)); await p.waitForTimeout(700); assert.equal(await m().evaluate(() => !!document.querySelector('.spdlg')), false);
+  await m().evaluate(() => wtkTuner.open()); await micOn(p); await p.click('#tbtune'); await until(() => p.evaluate(() => TR.length === 2)); await micOn(p); assert.equal(await p.evaluate(() => TR[0].readyState), 'ended'); await p.click('.tnclose'); await ended(p); eq(errs(c), []);
 });
 test('real tool: the microphone is let go: while the browser asks, before the tool is loaded, on leaving the page', real, async () => {
   S.realTools = true; const c = await phone(), p = await studentLogin(c, S, A); await p.evaluate(() => { window.GUM = 1500; }); await p.click('#tbtune'); await until(() => p.evaluate(() => TR.length === 1)); await p.click('.tnclose'); await p.waitForTimeout(2000); assert.equal(await ended(p), 1);

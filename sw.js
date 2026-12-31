@@ -1,7 +1,7 @@
-// lessons service worker — v1.21
+// lessons service worker — v1.22
 // רשת קודם: תלמיד עם קליטה תמיד מקבל את העדכני. בלי קליטה (או אחרי 4 שניות) מוצג העותק השמור.
 // דף המורה ו-data/teacher.json לא נשמרים כלל.
-const VERSION = 'lessons-v1.21';
+const VERSION = 'lessons-v1.22';
 const WAIT_MS = 4000;
 const SKIP = /(^|\/)(teacher\.html|sw\.js)$|\/data\/teacher\.json$|\/tools\//;
 const FIXED = /\/pdfjs\/\d[\d.]*\//; // PDF.js: the version is in the path, so a saved copy is never out of date
