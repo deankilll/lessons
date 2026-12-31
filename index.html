@@ -804,6 +804,7 @@ function tuneNow(){ // over the tabs: the tuning of the open song; else, or when
 /* the microphone hears whatever plays: press the tool's own pause or stop, and only when it is playing now */
 function quiet(){
  document.querySelectorAll('.view iframe').forEach(f=>{try{const d=f.contentDocument,el=i=>d.getElementById(i),tab=el('playIco'),met=el('mgo'),st=el('playBtn'),run=el('prRun');
+  const own=f.contentWindow.wtkTuner;if(own)own.close(); // the metronome's own tuner holds the microphone too
   if(tab&&tab.querySelector('rect'))el('kPlay').click();
   if(met&&!/^(התחל|Start)?$/.test(met.textContent.trim()))met.click();
   if(st&&st.classList.contains('on'))(run&&!run.hidden?el('prStop'):st).click();
