@@ -266,6 +266,14 @@ html.in .topx{margin-top:0;padding-top:14px}html.in main{margin-top:22px}.view .
 .tnwin iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .2s}.tnwin iframe.on{opacity:1}
 .tnclose{position:absolute;top:6px;left:6px;z-index:1;font-weight:800;font-size:18px}
 html.tnon{overflow:hidden;scrollbar-gutter:stable}
+/* v1.22: a small offer to tune, under the tuner button, once on every entry */
+.tnhint{position:fixed;z-index:9;top:calc(var(--tb) + env(safe-area-inset-top) + 9px);right:max(8px,env(safe-area-inset-left),env(safe-area-inset-right));display:flex;flex-direction:column;align-items:center;padding:4px 8px 0;border:2px solid #1c1a18;border-radius:14px;background:#e2b13c;color:#1c1a18;box-shadow:0 8px 22px #0009;animation:tnhint .3s ease-out}
+.tnhint::before{content:'';position:absolute;top:-9px;right:13px;width:14px;height:14px;border:solid #1c1a18;border-width:2px 0 0 2px;background:#e2b13c;transform:rotate(45deg)}
+.tnhint button{position:relative;min-height:44px;padding:0 10px;border:0;background:none;box-shadow:none;color:inherit;font:inherit;cursor:pointer}
+.tnhint .go{font-weight:800;font-size:17px}.tnhint .never{font-size:13px;text-decoration:underline;text-underline-offset:3px}
+html.hinting #tbtune{box-shadow:0 0 0 2px #e2b13c;color:#e2b13c}
+@keyframes tnhint{from{opacity:0;transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){.tnhint{animation:none}}
 </style>
 </head>
 <body>
@@ -287,7 +295,7 @@ html.tnon{overflow:hidden;scrollbar-gutter:stable}
 <nav class="bnav hide" id="bnav" aria-label="Tools"></nav>
 <script>
 'use strict';
-const VERSION='v1.21 · תצוגת בדיקה';
+const VERSION='v1.22 · תצוגת בדיקה';
 const ORIGIN=location.origin;
 const URLS={tab:ORIGIN+'/deankilll/tabstorage/0b5fa0794ea3c29371b00bf4e863dee5dfa5d63a/index.html',strum:ORIGIN+'/deankilll/strumstorage/1303195ba61be249109ecfe5686d6ed5e3b50fdd/index.html',chord:ORIGIN+'/deankilll/guitar-chord-sheet/0b7fb2a3e45c59c1d19b8f7a24faae5ed391a49a/index.html',wtk:ORIGIN+'/deankilll/whatsthekey/21f551acfa58fb71347f59cdc215185a5aaa8da9/index.html'};
 const $=s=>document.querySelector(s);
@@ -302,7 +310,7 @@ he:{page:'הדף שלי',sub:'גיטרה עם דין',doc:'השיעורים של
  linkBad:'הקישור לא שלם',linkNone:'הקישור לא נמצא',loadFail:'לא הצלחתי לטעון, נסו שוב',copyFail:'לא הצלחתי להעתיק',blocked:'הדפדפן חסם חלון חדש',fileFail:'לא הצלחתי לפתוח את הקובץ',dlFail:'ההורדה לא הצליחה',
  titleOf:n=>'השיעורים של '+n,myTools:'הכלים שלי',tab:'טאבים',strum:'פריטות',chord:'אקורדים',met:'מטרונום',drums:'תופים',zin:'הגדלה',zout:'הקטנה',noNet:'אין קליטה, נסו שוב',locked:'הקובץ נעול בסיסמה',tune:'טיונר',
  song1:'שיר אחד',songs:'שירים',pat1:'דפוס אחד',pats:'דפוסים',chord1:'אקורד אחד',chords:'אקורדים',
- lessonTab:'שיעור',toTeacher:'‹ חזרה למורה',toTeacherS:'‹ מורה',songList:'רשימת השירים',tabSet:'הגדרות הטאבים',langAria:'החלפת השפה לאנגלית (EN)',langB:'EN',store:'פתיחת מחסן הפריטות',myVids:'הסרטונים שלי',vidPh:'הדבקת קישור ליוטיוב',add:'הוספה',onlyYT:'רק קישור ליוטיוב',myFiles:'הקבצים שלי',upload:'העלאת קובץ',onDevice:'נשמר במכשיר הזה בלבד',tooBig:'הקובץ גדול מדי (עד 25MB)',saveFail:'השמירה במכשיר נכשלה',del:'מחיקה',sure:'בטוח?',noLessons:'עוד אין שיעורים',prev:'שיעורים קודמים',madeBy:'נוצר על ידי דין קילשטיין',out:'יציאה מהמכשיר הזה',close:'סגירה',other:'English',
+ lessonTab:'שיעור',toTeacher:'‹ חזרה למורה',toTeacherS:'‹ מורה',songList:'רשימת השירים',hintTune:'לכוון את הגיטרה?',hintNever:'אל תציג לי שוב',tabSet:'הגדרות הטאבים',langAria:'החלפת השפה לאנגלית (EN)',langB:'EN',store:'פתיחת מחסן הפריטות',myVids:'הסרטונים שלי',vidPh:'הדבקת קישור ליוטיוב',add:'הוספה',onlyYT:'רק קישור ליוטיוב',myFiles:'הקבצים שלי',upload:'העלאת קובץ',onDevice:'נשמר במכשיר הזה בלבד',tooBig:'הקובץ גדול מדי (עד 25MB)',saveFail:'השמירה במכשיר נכשלה',del:'מחיקה',sure:'בטוח?',noLessons:'עוד אין שיעורים',prev:'שיעורים קודמים',madeBy:'נוצר על ידי דין קילשטיין',out:'יציאה מהמכשיר הזה',close:'סגירה',other:'English',
  prac:'תרגול פריטות',showP:'הצגת הפריטות',pN:n=>n===1?'פריטה אחת':n+' פריטות',mN:n=>n===1?'דקה אחת':n+' דקות',
  lesson:'שיעור',video:'הסרטון מהשיעור',watch:'צפייה ‹',did:'מה עשינו',strumDef:'פריטה',capo:'קאפו ',tabSfx:' – טאב',isNew:'חדש',go:'פתיחה ‹',
  tasksNow:'משימות לשבוע הבא',olderL:'השיעור הקודם',nextL:'השיעור הבא',addCal:'הוספה ליומן',srch:'חיפוש בשיעורים',noRes:'לא נמצא',tNote:'הערה למורה',tNotePh:'מה היה קשה? מה רוצים לתרגל? (נשמר אצלך)',tSend:'שליחה למורה',copiedWa:'הועתק, אפשר להדביק בוואטסאפ',a2T:'להוסיף למסך הבית?',a2S:'ככה הדף נפתח בלחיצה אחת',a2Add:'הוספה',a2Later:'לא עכשיו',a2Done:'הוספתי',fT:'כותרת',fS:'סיכום',fK:'משימה',fP:'שיר',fC:'אקורדים',fR:'פריטה',fB:'טאב',fF:'קובץ',projAria:'סינון לפי שיר או פרויקט',all:'הכול',otherP:'אחר',byProj:'לפי שיר',newerL:'השיעור הבא',tasksOld:'המשימות של השבוע ההוא',min:'דק׳',files:'קבצים',img:'תמונה',dl:'הורדה',practiced:'תרגלתי היום',practicedN:n=>'תרגלת '+n+' ימים',dayAria:'יום ',
@@ -314,7 +322,7 @@ en:{page:'My page',sub:'Guitar with Dean',doc:'My lessons · Guitar with Dean',c
  linkBad:'The link is incomplete',linkNone:'Link not found',loadFail:"Couldn't load, try again",copyFail:"Couldn't copy",blocked:'The browser blocked the new window',fileFail:"Couldn't open the file",dlFail:'Download failed',
  titleOf:n=>n+"'s lessons",myTools:'My tools',tab:'Tabs',strum:'Strumming',chord:'Chords',met:'Metronome',drums:'Drums',zin:'Zoom in',zout:'Zoom out',noNet:'No connection, try again',locked:'This file is locked with a password',tune:'Tuner',
  song1:'1 song',songs:'songs',pat1:'1 pattern',pats:'patterns',chord1:'1 chord',chords:'chords',
- lessonTab:'Lesson',toTeacher:'‹ Back to teacher',toTeacherS:'‹ Teacher',songList:'Song list',tabSet:'Tab settings',langAria:'Switch the language to Hebrew (עב)',langB:'עב',store:'Open the pattern store',myVids:'My videos',vidPh:'Paste a YouTube link',add:'Add',onlyYT:'YouTube links only',myFiles:'My files',upload:'Upload a file',onDevice:'Saved on this device only',tooBig:'File too large (up to 25 MB)',saveFail:'Could not save on this device',del:'Delete',sure:'Sure?',noLessons:'No lessons yet',prev:'Previous lessons',madeBy:'Made by Dean Kilstein',out:'Sign out of this device',close:'Close',other:'עברית',
+ lessonTab:'Lesson',toTeacher:'‹ Back to teacher',toTeacherS:'‹ Teacher',songList:'Song list',hintTune:'Tune your guitar?',hintNever:"Don't show again",tabSet:'Tab settings',langAria:'Switch the language to Hebrew (עב)',langB:'עב',store:'Open the pattern store',myVids:'My videos',vidPh:'Paste a YouTube link',add:'Add',onlyYT:'YouTube links only',myFiles:'My files',upload:'Upload a file',onDevice:'Saved on this device only',tooBig:'File too large (up to 25 MB)',saveFail:'Could not save on this device',del:'Delete',sure:'Sure?',noLessons:'No lessons yet',prev:'Previous lessons',madeBy:'Made by Dean Kilstein',out:'Sign out of this device',close:'Close',other:'עברית',
  prac:'Practice the strums',showP:'Show the patterns',pN:n=>n===1?'1 pattern':n+' patterns',mN:n=>n===1?'1 minute':n+' minutes',
  lesson:'Lesson',video:'Lesson video',watch:'Watch ›',did:'What we did',strumDef:'Strum pattern',capo:'Capo ',tabSfx:' – tab',isNew:'New',go:'Open ›',
  tasksNow:'Tasks for next week',olderL:'Previous lesson',nextL:'Next lesson',addCal:'Add to calendar',srch:'Search lessons',noRes:'Nothing found',tNote:'Note for the teacher',tNotePh:'What was hard? What do you want to work on? (saved on this device)',tSend:'Send to teacher',copiedWa:'Copied, paste it in WhatsApp',a2T:'Add to your home screen?',a2S:'Open this page in one tap',a2Add:'Add',a2Later:'Not now',a2Done:'Done',fT:'Title',fS:'Summary',fK:'Task',fP:'Song',fC:'Chords',fR:'Strum',fB:'Tab',fF:'File',projAria:'Filter by song or project',all:'All',otherP:'Other',byProj:'By song',newerL:'Next lesson',tasksOld:"That week's tasks",min:'min',files:'Files',img:'Image',dl:'Download',practiced:'I practiced today',practicedN:n=>'You practiced '+n+(n===1?' day':' days'),dayAria:'Day ',
@@ -419,9 +427,8 @@ function openPrac(g,L,title,many){
 const WB='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 function drumPack(d,bpm){const cells=[...d.hh,...d.sn,...d.bd];let out='';for(let i=0;i<cells.length;i+=3)out+=WB[(cells[i]||0)*16+(cells[i+1]||0)*4+(cells[i+2]||0)];
  return ['1',4,2,2,bpm,1,out,encodeURIComponent(d.name)].join('.')}
-const tuneTail=t=>t&&t!=='std'?'&t='+t:'';
-const metLink=(bpm,t)=>URLS.wtk+'#m='+bpm+tuneTail(t);
-const drumLink=(bpm,key,t)=>URLS.wtk+'#r='+drumPack(DRUMS[key]||DRUMS.rock,bpm)+tuneTail(t);
+const metLink=bpm=>URLS.wtk+'#m='+bpm;
+const drumLink=(bpm,key)=>URLS.wtk+'#r='+drumPack(DRUMS[key]||DRUMS.rock,bpm);
 const tunerLink=t=>URLS.wtk+'#tune='+(t||'std');
 /* hand a file / data to a tool on the same site: the tool says "sp-ready", we answer with the payload */
 function handoff(url,make){
@@ -542,7 +549,7 @@ function wire(root,L){
 }
 function doDid(L,x){
  if(x.type==='strum'){toolView('strum',x.name||tx('strumDef'),arrows(x.s),strumUrl('#p='+b64e({n:x.name||tx('strumDef'),m:x.m,r:+x.res,s:x.s,b:pracOf(L).b})));ONE=true;return}
- if(x.type==='metronome')return metTool(x.bpm+' BPM',URLS.wtk+'?embed=1#m='+x.bpm+tuneTail(L.tuning));
+ if(x.type==='metronome')return metTool(x.bpm+' BPM',URLS.wtk+'?embed=1#m='+x.bpm);
  if(x.type==='tab'){toolView('tab',x.title,bl(x.bars),tabUrl()+'#from-student',()=>fileMsg('sp-tab',x.file,{title:x.title,track:Number.isInteger(x.track)?x.track:undefined,bars:barsOf(x.bars)}));ONE=true;return}
  if(x.type==='chords')return chordsView();
 }
@@ -650,7 +657,7 @@ function tool(k){
  const L=D.lessons[0],t=L?L.tuning:'std';
  if(k==='tab'||k==='strum')seen(k);
  if(k==='tab')return tabsView();
- if(k==='met'){const m=L&&L.did.find(x=>x.type==='metronome'),bpm=m?m.bpm:80;return metTool('',URLS.wtk+'?embed=1#m='+bpm+tuneTail(t))}
+ if(k==='met'){const m=L&&L.did.find(x=>x.type==='metronome'),bpm=m?m.bpm:80;return metTool('',URLS.wtk+'?embed=1#m='+bpm)}
  if(k==='chord')return chordsView();
  if(k==='strum')return strumView();
 }
@@ -749,11 +756,12 @@ const TEACHER=()=>{if(/[?&]teacher/.test(location.search))return true;try{return
 function chrome(tools5){
  document.documentElement.classList.add('in');
  $('#topbar').classList.remove('hide');$('#bnav').classList.remove('hide');
- const tb=$('#tbtune');tb.innerHTML=I.tune;tb.setAttribute('aria-label',tx('tune'));tb.onclick=openTuner;drawBar();
+ const tb=$('#tbtune');tb.innerHTML=I.tune;tb.setAttribute('aria-label',tx('tune'));tb.onclick=()=>{unhint();openTuner()};drawBar();
  const items=[['home',tx('lessonTab'),0],...tools5.map(([k,n])=>[k,tx(k),n])];
  $('#bnav').innerHTML='<div class="bn-in">'+items.map(([k,n,b])=>`<button class="bn k-${k==='home'?'tab bn-home':k}" data-bn="${k}" type="button">${b?`<em class="badge" dir="ltr">+${b}</em>`:''}${I[k]}<span>${esc(n)}</span></button>`).join('')+'</div>';
  $('#bnav').querySelectorAll('[data-bn]').forEach(b=>b.onclick=()=>goTab(b.dataset.bn));
  markTab();
+ if(!HINTED){HINTED=true;hint()}
 }
 function markTab(){const n=$('#bnav');if(!n)return;n.querySelectorAll('[data-bn]').forEach(b=>{if(b.dataset.bn===CUR)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 function resetViews(){VIEWS.splice(0).forEach(v=>{v.bye&&v.bye();v.remove()});$('#page').classList.remove('hide');document.documentElement.classList.remove('locked','inview');drawBar()}
@@ -837,6 +845,21 @@ function closeTuner(){if(TN){shutTuner();history.back()}} // and popstate below 
 addEventListener('keydown',e=>{if(e.key==='Escape')closeTuner()});
 addEventListener('pagehide',shutTuner);
 addEventListener('pageshow',e=>{if(e.persisted&&TNI===HI)history.back()});
+
+/* v1.22: every entry offers to tune, whatever the tuning; "don't show again" is kept on this device */
+let HINTED=false,HINT=null;
+function hint(){
+ if(LS.get('sp:notune')||HINT||TN)return;
+ const d=document.createElement('div');d.className='tnhint';d.setAttribute('role','status');
+ d.innerHTML=`<button class="go" type="button">${esc(tx('hintTune'))}</button><button class="never" type="button">${esc(tx('hintNever'))}</button>`;
+ d.querySelector('.go').onclick=()=>{unhint();openTuner()};
+ d.querySelector('.never').onclick=()=>{LS.set('sp:notune','1');unhint()};
+ HINT={d,t:setTimeout(unhint,10000)};document.body.append(d);document.documentElement.classList.add('hinting');
+}
+function unhint(){if(!HINT)return;clearTimeout(HINT.t);HINT.d.remove();HINT=null;document.documentElement.classList.remove('hinting')}
+addEventListener('pointerdown',e=>{if(HINT&&!HINT.d.contains(e.target))unhint()},true); // the press still does what it was meant to do
+let AWAY=0; // an installed app comes back without loading again: after half an hour away that is a new entry
+document.addEventListener('visibilitychange',()=>{if(document.hidden)AWAY=Date.now();else if(HINTED&&AWAY&&Date.now()-AWAY>18e5)hint()});
 
 function goTab(k){
  const had=VIEWS.length;
