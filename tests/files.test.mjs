@@ -104,17 +104,17 @@ test('badge: goes away after the tab was opened, stays away, comes back with a n
   assert.equal(await p.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('sp:b:')).every(k => k.includes('TestAAAA0001'))), true);
 });
 test('metronome and drums: the switch presses the tool\'s own buttons; metronome first', async () => {
-  S.over.clear(); const p = await studentLogin(await phone(), S, A); await p.click('[data-bn=met]'); eq(await p.locator('.view .seg button').allTextContents(), ['מטרונום', 'תופים']); const on = () => p.getAttribute('.view [data-t="6"]', 'aria-pressed'); assert.equal(await on(), 'false');
+  S.over.clear(); const p = await studentLogin(await phone(), S, A); await p.click('[data-bn=met]'); eq(await p.locator('#topbar .seg button').allTextContents(), ['מטרונום', 'תופים']); const on = () => p.getAttribute('#topbar [data-t="6"]', 'aria-pressed'); assert.equal(await on(), 'false');
   const f = () => p.frames().find(x => /whatsthekey/.test(x.url())); await until(() => f()?.evaluate(() => document.readyState === 'complete')); await f().evaluate(() => { window.P = []; for (const i of ['t5', 't6']) { const b = document.createElement('button'); b.id = i; b.onclick = () => P.push(i); document.body.append(b); } });
-  await p.click('.view [data-t="6"]'); assert.equal(await on(), 'true'); await p.click('.view [data-t="5"]'); eq((await f().evaluate(() => P)).slice(-1), ['t5']); assert.ok((await f().evaluate(() => P)).includes('t6'));
-  await p.goBack(); await home(p); await p.click('.latest .row.k-met'); assert.equal(await p.textContent('.view .vt p'), '100 BPM'); assert.equal(await p.locator('.view .seg button').count(), 2);
+  await p.click('#topbar [data-t="6"]'); assert.equal(await on(), 'true'); await p.click('#topbar [data-t="5"]'); eq((await f().evaluate(() => P)).slice(-1), ['t5']); assert.ok((await f().evaluate(() => P)).includes('t6'));
+  await p.goBack(); await home(p); await p.click('.latest .row.k-met'); assert.equal(await p.textContent('#topbar .vt p'), '100 BPM'); assert.equal(await p.locator('#topbar .seg button').count(), 2);
 });
 test('chart is offered only when the lesson has a sheet file', async () => {
   const p = await studentLogin(await phone(), S, A); await p.click('[data-bn=chord]'); eq([await p.locator('[data-cf="0"]').count(), await p.locator('[data-cf="1"]').count()], [2, 1]);
-  await p.click('[data-cf="1"]'); await p.waitForSelector('.view iframe'); assert.equal(await p.locator('.view:last-child .seg').count(), 0); await p.goBack(); await p.click('[data-cf="0"][data-v=chart]'); assert.equal(await p.locator('.view:last-child .seg button').count(), 2);
+  await p.click('[data-cf="1"]'); await p.waitForSelector('.view iframe'); assert.equal(await p.locator('#topbar .seg').count(), 0); await p.goBack(); await p.click('[data-cf="0"][data-v=chart]'); assert.equal(await p.locator('#topbar .seg button').count(), 2);
 });
 test('English', async () => {
-  const p = await studentLogin(await phone(), S, F); await p.click('#tbset'); await p.click('[data-l=en]'); await click(p, 'lock'); assert.equal(await p.textContent('.ferr p'), 'This file is locked with a password'); assert.equal(await p.textContent('.ferr .go'), 'Download'); await p.goBack(); await home(p); await p.click('[data-bn=met]'); eq(await p.locator('.view .seg button').allTextContents(), ['Metronome', 'Drums']);
+  const p = await studentLogin(await phone(), S, F); await p.click('#tblang'); await click(p, 'lock'); assert.equal(await p.textContent('.ferr p'), 'This file is locked with a password'); assert.equal(await p.textContent('.ferr .go'), 'Download'); await p.goBack(); await home(p); await p.click('[data-bn=met]'); eq(await p.locator('#topbar .seg button').allTextContents(), ['Metronome', 'Drums']);
 });
 test('the PDF library is complete: licence, version, no script engine', () => {
   const d = ROOT + '/pdfjs/6.5.438/'; assert.match(readFileSync(d + 'LICENSE', 'utf8'), /Apache License/); assert.match(readFileSync(d + 'pdf.min.mjs', 'utf8'), /pdfjsVersion = 6\.5\.438/); assert.throws(() => readFileSync(d + 'wasm/quickjs-eval.wasm'));

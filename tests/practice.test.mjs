@@ -39,7 +39,7 @@ test('settings that are not valid fall back; a lesson without patterns has no bu
 });
 test('4/4 and 6/8 together: a button for each, no pattern is lost; English', async () => {
   await use(lesson(1, -2, { did: [eight[0], st('שש', 'DUDUDU', '68'), eight[1]] }));
-  const p = await studentLogin(await phone({ locale: 'en-US' }), S, E); await p.click('#tbset'); await p.click('[data-l=en]'); await p.click('[data-bn=home]'); await until(() => p.isVisible('.latest .pry'));
+  const p = await studentLogin(await phone({ locale: 'en-US' }), S, E); await p.click('#tblang'); await until(() => p.isVisible('.latest .pry'));
   eq(await p.locator('.latest [data-prac]').allTextContents(), ['▶ Practice the strums · 4/4', '▶ Practice the strums · 6/8']); assert.equal(await p.textContent('.latest .pry small'), '3 patterns · 5 minutes'); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await p.click('.latest [data-prac="0"]'); let x = await src(p); eq([x.d.m, x.d.r.length], ['44', 2]); assert.match(x.q, /lang=en/); await p.goBack(); await home(p); await p.click('.latest [data-prac="1"]'); x = await src(p); eq([x.d.m, x.d.r], ['68', [[3, 'DUDUDU', 'שש']]]);
   await p.click('[data-bn=strum]'); eq(await p.locator('.view [data-prac]').allTextContents(), ['▶ Play them all · 4/4', '▶ Play them all · 6/8']);

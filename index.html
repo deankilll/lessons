@@ -60,7 +60,7 @@ h4{font:700 30px/1 Ka;text-align:center;margin:24px 0 8px;border-bottom:3px soli
 .tool b{font-size:14px;line-height:1.2}.tool small{font-size:11px;font-weight:600;min-height:15px;line-height:1.3}
 .tool svg{width:26px;height:26px}
 .badge{position:absolute;top:-8px;left:-6px;background:var(--red);color:#fff;font:800 13px As;padding:1px 7px;border-radius:10px;box-shadow:0 2px 0 #0006}
-.k-tab{--c:var(--c-tab)}.k-strum{--c:var(--c-strum)}.k-chord{--c:var(--c-chord)}.k-met{--c:var(--c-met)}.k-tune{--c:var(--c-tune)}.k-vid{--c:var(--c-tune)}
+.k-tab{--c:var(--c-tab)}.k-strum{--c:var(--c-strum)}.k-chord{--c:var(--c-chord)}.k-met{--c:var(--c-met)}.k-vid{--c:var(--c-tune)}
 a.row{color:inherit;text-decoration:none}
 
 /* lesson card */
@@ -130,13 +130,6 @@ aside h4{color:var(--paper);border-color:var(--gold)}
 footer{color:var(--paper);opacity:.55;text-align:center;font-size:14px;margin-top:40px}
 footer button{text-decoration:underline;min-height:44px;padding:0 8px}
 
-/* sheet */
-.ov{position:fixed;inset:0;background:#000b;z-index:10}
-.sheet{position:fixed;left:0;right:0;bottom:0;max-height:88vh;overflow:auto;background:var(--paper);border-radius:18px 18px 0 0;box-shadow:0 -6px 0 #0006;z-index:11;padding-bottom:env(safe-area-inset-bottom)}
-.band{background:var(--c);padding:16px 60px 12px;text-align:center;position:relative;border-radius:18px 18px 0 0}
-.band h3{font:700 40px/1 Ka}.band p{font-weight:800}
-.x{position:absolute;top:12px;left:12px;width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font-weight:800;font-size:18px}
-.sb{padding:14px 16px 22px}
 .main{display:block;width:100%;margin-top:16px;font:800 19px As;padding:15px;border-radius:12px;background:var(--ink);color:var(--paper);box-shadow:0 4px 0 #0005;min-height:52px}
 .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .chip{flex:0 0 calc(25% - 8px);position:relative;background:var(--card);border:2.5px solid var(--ink);border-radius:10px;display:flex;flex-direction:column;align-items:center;padding:6px 0 2px}
@@ -165,21 +158,14 @@ footer button{text-decoration:underline;min-height:44px;padding:0 8px}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:10px;font-weight:700;z-index:20;box-shadow:0 4px 0 #0008;max-width:90vw;text-align:center}
 
 
-/* language + settings */
+/* language */
 .langlink{display:block;margin:6px auto 0;min-height:44px;padding:0 16px;color:var(--paper);opacity:.75;text-decoration:underline;font-weight:700}
 html[dir=ltr] .row,html[dir=ltr] .old,html[dir=ltr] .old h3,html[dir=ltr] .file,html[dir=ltr] .tunehint{text-align:left}
 html[dir=ltr] .oldx h5,html[dir=ltr] .sh5{text-align:center}
 .foot2{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
-.set{background:var(--paper);padding:14px 16px 22px}
-.set h5{font:700 26px/1 Ka;text-align:center;margin:6px 0 10px;border-bottom:2.5px solid var(--ink);padding-bottom:4px}
-.langseg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.langseg button{min-height:56px;border:3px solid var(--ink);border-radius:12px;font:800 20px As;background:var(--card);box-shadow:0 4px 0 #0005}
-.langseg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
-.langseg button:active{transform:translateY(3px);box-shadow:0 1px 0 #0005}
 
 /* views inside the page */
 html.locked,html.locked body{overflow:hidden;height:100%}
-html.inview .wrap>header{display:none}
 .view{min-height:100vh}
 .view.framed{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;background:var(--bg)}
 .vbar{display:flex;align-items:center;gap:10px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));background:var(--bg);color:var(--paper);border-bottom:3px solid var(--c,var(--gold))}
@@ -198,20 +184,15 @@ html.inview .wrap>header{display:none}
  main.solo{grid-template-columns:minmax(0,720px);justify-content:center}
  aside h4{margin-top:0}
  .tools{gap:14px}.tool{min-height:110px}.tool b{font-size:19px}.tool small{font-size:14px}.tool svg{width:30px;height:30px}
- .sheet{left:50%;right:auto;bottom:auto;top:50%;transform:translate(-50%,-50%);width:560px;border-radius:18px;max-height:90vh}
 }
 @media(max-width:360px){.tool b{font-size:12px}.tool small{font-size:10px}header h1{font-size:50px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 /* v1.7: top bar, bottom bar, dark tools, my videos and files */
 :root{--tb:52px;--bn:64px}
-.topbar{position:fixed;top:0;left:0;right:0;z-index:8;height:calc(var(--tb) + env(safe-area-inset-top));padding:env(safe-area-inset-top) max(8px,calc((100vw - 1120px)/2)) 0;display:flex;align-items:center;justify-content:space-between;background:var(--bg);direction:ltr}
 .ibtn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#ffffff14;color:var(--paper)}
 .ibtn svg{width:24px;height:24px}
 .ibtn:active{background:#ffffff2e}
-.tbmid{flex:1;display:flex;justify-content:center;min-width:0;direction:inherit}
-html[dir=rtl] .tbmid{direction:rtl}
-.tback{min-height:40px;padding:0 16px;border-radius:20px;background:var(--gold);color:var(--ink);font-weight:800;box-shadow:0 3px 0 #0008;white-space:nowrap}
 .bnav{position:fixed;left:0;right:0;bottom:0;z-index:9;background:#0b0a0a;border-top:3px solid var(--gold);padding-bottom:env(safe-area-inset-bottom)}
 .bn-in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
 .bn{position:relative;height:calc(var(--bn) - 3px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--paper);opacity:.62;font-weight:800;font-size:13px;padding:0 2px}
@@ -222,11 +203,8 @@ html[dir=rtl] .tbmid{direction:rtl}
 .bn-home{--c:var(--gold)}
 html:not(.in) .topbar,html:not(.in) .bnav{display:none}
 html.in .wrap{padding-top:calc(var(--tb) + env(safe-area-inset-top));padding-bottom:calc(var(--bn) + 12px + env(safe-area-inset-bottom))}
-html.in header{padding-top:8px}
 .view.framed{min-height:0;inset:auto;left:0;right:0;top:calc(var(--tb) + env(safe-area-inset-top));bottom:calc(var(--bn) + env(safe-area-inset-bottom))}
-html.in .view:not(.framed){padding:calc(var(--tb) + env(safe-area-inset-top)) 0 calc(var(--bn) + 20px + env(safe-area-inset-bottom))}
 .vbar{padding-top:10px!important}
-.bsp{flex:0 0 76px}
 .vb iframe{background:#000}
 .mine h5,.mine h4{margin-top:18px}
 .vl{display:flex;align-items:center;gap:8px;border-bottom:1px solid #0002;min-height:56px}
@@ -258,11 +236,40 @@ html.in .view:not(.framed){padding:calc(var(--tb) + env(safe-area-inset-top)) 0 
 .fz{position:absolute;bottom:calc(12px + env(safe-area-inset-bottom));right:12px;display:flex;gap:8px;direction:ltr}
 .fz .ibtn{background:#181614e6;border:2px solid var(--paper);font:800 24px/1 As,system-ui,sans-serif}
 .ferr{margin:auto;padding:24px;text-align:center;color:var(--paper);font-weight:800;font-size:20px}.ferr .go{min-width:220px}
-.vt .seg{display:inline-flex}.vt .seg button{min-width:96px;min-height:44px;font-size:16px}
+/* v1.21: one thin bar on every screen. The tuner is always in the top right corner */
+.topbar{--sd:max(8px,env(safe-area-inset-left),env(safe-area-inset-right));position:fixed;top:0;left:0;right:0;z-index:8;height:calc(var(--tb) + env(safe-area-inset-top));padding:env(safe-area-inset-top) var(--sd) 0;display:flex;align-items:center;background:var(--bg);color:var(--paper);border-bottom:3px solid var(--c,var(--gold));direction:ltr}
+.tbs{flex:none;display:flex;align-items:center;gap:4px}.tbs:empty{display:none}
+.tbmid{flex:1;min-width:0;margin:0 6px}
+.topbar .vt{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.topbar .vt>*{max-width:100%}.topbar .vt.free>*{max-width:none}
+.topbar .vt h2,.topbar .vt p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar .vt h2{font:700 27px/30px Ka}.topbar .vt p{font-size:13px;line-height:15px}
+.topbar .vt.duo h2{line-height:27px}
+.topbar .seg{padding:2px;flex:none}
+.topbar .seg button{position:relative;min-width:44px;min-height:36px;padding:0 14px;font-size:16px;white-space:nowrap}
+.topbar .vt.duo .seg{padding:1px}.topbar .vt.duo .seg button{min-height:26px;font-size:15px}
+/* small to look at, 44 pixels to press */
+.topbar .seg button::after{content:'';position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}.topbar .vt.duo .seg button::after{top:0;transform:none}
+.pill{height:44px;min-width:44px;display:grid;place-items:center}
+.pill span{height:34px;padding:0 11px;border-radius:17px;background:var(--gold);color:var(--ink);font-weight:800;font-size:15px;line-height:34px;white-space:nowrap}
+.pill:active span{background:var(--paper)}
+html[dir=rtl] .pill,html[dir=rtl] .topbar .seg{direction:rtl}
+.lgb{font-weight:800;font-size:16px;line-height:1}
+.pill .sh{display:none}
+@media(max-width:700px){.pill .lo{display:none}.pill .sh{display:block}.topbar .seg button{padding:0 9px;font-size:15px}}
+html.in .wrap>header{display:none}
+html.in .view:not(.framed):not(.k-file){min-height:0}
+html.in .topx{margin-top:0;padding-top:14px}html.in main{margin-top:22px}.view .vpaper{margin-top:10px;width:100%}
+/* v1.21: the tuner opens in a window over the open screen */
+.tnov{position:fixed;inset:0;z-index:15;background:#000a;display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
+.tnwin{position:relative;width:100%;max-width:380px;height:100%;max-height:480px;background:#000;color:var(--paper);border:1px solid #57503f;border-radius:20px;overflow:hidden;box-shadow:0 12px 40px #000}
+.tnwin iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .2s}.tnwin iframe.on{opacity:1}
+.tnclose{position:absolute;top:6px;left:6px;z-index:1;font-weight:800;font-size:18px}
+html.tnon{overflow:hidden;scrollbar-gutter:stable}
 </style>
 </head>
 <body>
-<div class="topbar hide" id="topbar"><button class="ibtn" id="tbset" type="button"></button><div class="tbmid" id="tbmid"></div><button class="ibtn" id="tbtune" type="button"></button></div>
+<div class="topbar hide" id="topbar"><div class="tbs" id="tbl"></div><div class="tbmid" id="tbmid"></div><div class="tbs"><div class="tbs" id="tbr"></div><button class="ibtn" id="tbtune" type="button" aria-haspopup="dialog"></button></div></div>
 <div class="wrap" id="app">
  <header><h1 id="title">הדף שלי</h1><p id="sub">גיטרה עם דין</p></header>
  <section class="lock hide" id="lock">
@@ -280,7 +287,7 @@ html.in .view:not(.framed){padding:calc(var(--tb) + env(safe-area-inset-top)) 0 
 <nav class="bnav hide" id="bnav" aria-label="Tools"></nav>
 <script>
 'use strict';
-const VERSION='v1.20';
+const VERSION='v1.21';
 const ORIGIN='https://deankilll.github.io';
 const URLS={tab:ORIGIN+'/tabstorage/',strum:ORIGIN+'/strumstorage/',chord:ORIGIN+'/guitar-chord-sheet/',wtk:ORIGIN+'/whatsthekey/'};
 const $=s=>document.querySelector(s);
@@ -295,7 +302,7 @@ he:{page:'הדף שלי',sub:'גיטרה עם דין',doc:'השיעורים של
  linkBad:'הקישור לא שלם',linkNone:'הקישור לא נמצא',loadFail:'לא הצלחתי לטעון, נסו שוב',copyFail:'לא הצלחתי להעתיק',blocked:'הדפדפן חסם חלון חדש',fileFail:'לא הצלחתי לפתוח את הקובץ',dlFail:'ההורדה לא הצליחה',
  titleOf:n=>'השיעורים של '+n,myTools:'הכלים שלי',tab:'טאבים',strum:'פריטות',chord:'אקורדים',met:'מטרונום',drums:'תופים',zin:'הגדלה',zout:'הקטנה',noNet:'אין קליטה, נסו שוב',locked:'הקובץ נעול בסיסמה',tune:'טיונר',
  song1:'שיר אחד',songs:'שירים',pat1:'דפוס אחד',pats:'דפוסים',chord1:'אקורד אחד',chords:'אקורדים',
- lessonTab:'שיעור',toTeacher:'‹ חזרה למורה',store:'פתיחת מחסן הפריטות',myVids:'הסרטונים שלי',vidPh:'הדבקת קישור ליוטיוב',add:'הוספה',onlyYT:'רק קישור ליוטיוב',myFiles:'הקבצים שלי',upload:'העלאת קובץ',onDevice:'נשמר במכשיר הזה בלבד',tooBig:'הקובץ גדול מדי (עד 25MB)',saveFail:'השמירה במכשיר נכשלה',del:'מחיקה',sure:'בטוח?',noLessons:'עוד אין שיעורים',prev:'שיעורים קודמים',madeBy:'נוצר על ידי דין קילשטיין',out:'יציאה מהמכשיר הזה',settings:'הגדרות',language:'שפה',close:'סגירה',other:'English',
+ lessonTab:'שיעור',toTeacher:'‹ חזרה למורה',toTeacherS:'‹ מורה',songList:'רשימת השירים',tabSet:'הגדרות הטאבים',langAria:'החלפת השפה לאנגלית (EN)',langB:'EN',store:'פתיחת מחסן הפריטות',myVids:'הסרטונים שלי',vidPh:'הדבקת קישור ליוטיוב',add:'הוספה',onlyYT:'רק קישור ליוטיוב',myFiles:'הקבצים שלי',upload:'העלאת קובץ',onDevice:'נשמר במכשיר הזה בלבד',tooBig:'הקובץ גדול מדי (עד 25MB)',saveFail:'השמירה במכשיר נכשלה',del:'מחיקה',sure:'בטוח?',noLessons:'עוד אין שיעורים',prev:'שיעורים קודמים',madeBy:'נוצר על ידי דין קילשטיין',out:'יציאה מהמכשיר הזה',close:'סגירה',other:'English',
  prac:'תרגול פריטות',showP:'הצגת הפריטות',pN:n=>n===1?'פריטה אחת':n+' פריטות',mN:n=>n===1?'דקה אחת':n+' דקות',
  lesson:'שיעור',video:'הסרטון מהשיעור',watch:'צפייה ‹',did:'מה עשינו',strumDef:'פריטה',capo:'קאפו ',tabSfx:' – טאב',isNew:'חדש',go:'פתיחה ‹',
  tasksNow:'משימות לשבוע הבא',olderL:'השיעור הקודם',nextL:'השיעור הבא',addCal:'הוספה ליומן',srch:'חיפוש בשיעורים',noRes:'לא נמצא',tNote:'הערה למורה',tNotePh:'מה היה קשה? מה רוצים לתרגל? (נשמר אצלך)',tSend:'שליחה למורה',copiedWa:'הועתק, אפשר להדביק בוואטסאפ',a2T:'להוסיף למסך הבית?',a2S:'ככה הדף נפתח בלחיצה אחת',a2Add:'הוספה',a2Later:'לא עכשיו',a2Done:'הוספתי',fT:'כותרת',fS:'סיכום',fK:'משימה',fP:'שיר',fC:'אקורדים',fR:'פריטה',fB:'טאב',fF:'קובץ',projAria:'סינון לפי שיר או פרויקט',all:'הכול',otherP:'אחר',byProj:'לפי שיר',newerL:'השיעור הבא',tasksOld:'המשימות של השבוע ההוא',min:'דק׳',files:'קבצים',img:'תמונה',dl:'הורדה',practiced:'תרגלתי היום',practicedN:n=>'תרגלת '+n+' ימים',dayAria:'יום ',
@@ -307,7 +314,7 @@ en:{page:'My page',sub:'Guitar with Dean',doc:'My lessons · Guitar with Dean',c
  linkBad:'The link is incomplete',linkNone:'Link not found',loadFail:"Couldn't load, try again",copyFail:"Couldn't copy",blocked:'The browser blocked the new window',fileFail:"Couldn't open the file",dlFail:'Download failed',
  titleOf:n=>n+"'s lessons",myTools:'My tools',tab:'Tabs',strum:'Strumming',chord:'Chords',met:'Metronome',drums:'Drums',zin:'Zoom in',zout:'Zoom out',noNet:'No connection, try again',locked:'This file is locked with a password',tune:'Tuner',
  song1:'1 song',songs:'songs',pat1:'1 pattern',pats:'patterns',chord1:'1 chord',chords:'chords',
- lessonTab:'Lesson',toTeacher:'‹ Back to teacher',store:'Open the pattern store',myVids:'My videos',vidPh:'Paste a YouTube link',add:'Add',onlyYT:'YouTube links only',myFiles:'My files',upload:'Upload a file',onDevice:'Saved on this device only',tooBig:'File too large (up to 25 MB)',saveFail:'Could not save on this device',del:'Delete',sure:'Sure?',noLessons:'No lessons yet',prev:'Previous lessons',madeBy:'Made by Dean Kilstein',out:'Sign out of this device',settings:'Settings',language:'Language',close:'Close',other:'עברית',
+ lessonTab:'Lesson',toTeacher:'‹ Back to teacher',toTeacherS:'‹ Teacher',songList:'Song list',tabSet:'Tab settings',langAria:'Switch the language to Hebrew (עב)',langB:'עב',store:'Open the pattern store',myVids:'My videos',vidPh:'Paste a YouTube link',add:'Add',onlyYT:'YouTube links only',myFiles:'My files',upload:'Upload a file',onDevice:'Saved on this device only',tooBig:'File too large (up to 25 MB)',saveFail:'Could not save on this device',del:'Delete',sure:'Sure?',noLessons:'No lessons yet',prev:'Previous lessons',madeBy:'Made by Dean Kilstein',out:'Sign out of this device',close:'Close',other:'עברית',
  prac:'Practice the strums',showP:'Show the patterns',pN:n=>n===1?'1 pattern':n+' patterns',mN:n=>n===1?'1 minute':n+' minutes',
  lesson:'Lesson',video:'Lesson video',watch:'Watch ›',did:'What we did',strumDef:'Strum pattern',capo:'Capo ',tabSfx:' – tab',isNew:'New',go:'Open ›',
  tasksNow:'Tasks for next week',olderL:'Previous lesson',nextL:'Next lesson',addCal:'Add to calendar',srch:'Search lessons',noRes:'Nothing found',tNote:'Note for the teacher',tNotePh:'What was hard? What do you want to work on? (saved on this device)',tSend:'Send to teacher',copiedWa:'Copied, paste it in WhatsApp',a2T:'Add to your home screen?',a2S:'Open this page in one tap',a2Add:'Add',a2Later:'Not now',a2Done:'Done',fT:'Title',fS:'Summary',fK:'Task',fP:'Song',fC:'Chords',fR:'Strum',fB:'Tab',fF:'File',projAria:'Filter by song or project',all:'All',otherP:'Other',byProj:'By song',newerL:'Next lesson',tasksOld:"That week's tasks",min:'min',files:'Files',img:'Image',dl:'Download',practiced:'I practiced today',practicedN:n=>'You practiced '+n+(n===1?' day':' days'),dayAria:'Day ',
@@ -323,22 +330,10 @@ function applyStatic(){
  $('#gob').textContent=tx('open');$('#remt').textContent=tx('remember');$('#lklang').textContent=tx('other');
  if(!D){$('#title').textContent=tx('page');document.title=tx('doc')}
 }
-function setLang(l){LANG=l==='en'?'en':'he';LS.set('sp:lang',LANG);applyStatic();if(D){render();if(VIEWS.length){resetViews();REPLACE=true;tool(CUR);REPLACE=false}}
- const q=document.getElementById('setsheet');if(q)closeSettings()}
+function setLang(l){LANG=l==='en'?'en':'he';LS.set('sp:lang',LANG);applyStatic();if(D)render()}
 function langQuery(src){ // pass the language to the tools inside the page
  const i=src.indexOf('#'),a=i<0?src:src.slice(0,i),b=i<0?'':src.slice(i);
  return a+(a.includes('?')?'&':'?')+'lang='+LANG+b}
-function openSettings(){
- const ov=document.createElement('div');ov.className='ov';ov.id='setov';
- const sh=document.createElement('div');sh.className='sheet';sh.id='setsheet';sh.setAttribute('role','dialog');sh.setAttribute('aria-modal','true');sh.setAttribute('aria-label',tx('settings'));
- sh.innerHTML=`<div class="band" style="--c:var(--gold)"><h3>${esc(tx('settings'))}</h3><button class="x" aria-label="${esc(tx('close'))}">✕</button></div><div class="set"><h5>${esc(tx('language'))}</h5><div class="langseg" role="group" aria-label="${esc(tx('language'))}"><button data-l="he" lang="he" aria-pressed="${LANG==='he'}">עברית</button><button data-l="en" lang="en" aria-pressed="${LANG==='en'}">English</button></div></div>`;
- document.body.append(ov,sh);
- ov.onclick=closeSettings;sh.querySelector('.x').onclick=closeSettings;
- sh.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>setLang(b.dataset.l));
- sh.querySelector('[aria-pressed=true]').focus();
-}
-function closeSettings(){['setov','setsheet'].forEach(i=>{const e=document.getElementById(i);e&&e.remove()})}
-addEventListener('keydown',e=>{if(e.key==='Escape')closeSettings()});
 
 /* ---------- crypto (PBKDF2-SHA256 + AES-GCM) ---------- */
 const ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -368,6 +363,7 @@ const I={tab:ic('<path d="M2 5h20M2 9h20M2 13h20M2 17h20"/><circle cx="8" cy="9"
  met:ic('<path d="M8 3h8l3 18H5zM12 16l6-10"/>'),
  tune:ic('<path d="M3 17a9 9 0 0 1 18 0"/><path d="M12 17l4-7"/><circle cx="12" cy="17" r="1.6" fill="currentColor"/>'),
  gear:ic('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
+ list:ic('<path d="M4 6h16M4 12h16M4 18h10"/>'),
  home:ic('<path d="M4 4h12a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3zM8 9h7M8 13h7"/>'),
  drum:ic('<ellipse cx="12" cy="9" rx="8" ry="3"/><path d="M4 9v7c0 1.7 3.6 3 8 3s8-1.3 8-3V9M6 3l5 5M18 3l-5 5"/>'),
  vid:ic('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z" fill="currentColor"/>'),
@@ -654,7 +650,6 @@ function tool(k){
  const L=D.lessons[0],t=L?L.tuning:'std';
  if(k==='tab'||k==='strum')seen(k);
  if(k==='tab')return tabsView();
- if(k==='tune'){try{localStorage.setItem('wtk_tinst','g6');if(TUNE[t])localStorage.setItem('wtk_tune_g6',t)}catch(e){}return toolView('tune',tx('tune'),TUNE[t]||'',URLS.wtk+'?embed=1&tuner=1')}
  if(k==='met'){const m=L&&L.did.find(x=>x.type==='metronome'),bpm=m?m.bpm:80;return metTool('',URLS.wtk+'?embed=1#m='+bpm+tuneTail(t))}
  if(k==='chord')return chordsView();
  if(k==='strum')return strumView();
@@ -673,13 +668,14 @@ const F=n=>new URL('fonts/'+n,location.href).href;
 const FONTS=[['As',400,'assistant',400],['As',600,'assistant',600],['As',800,'assistant',800],['Ka',700,'karantina',700]].map(([f,w,n,ww])=>
  `@font-face{font-family:Sp${f};font-weight:${w};src:url(${F(n+'-hebrew-'+ww+'-normal.woff2')}) format('woff2');unicode-range:U+0590-05FF,U+FB1D-FB4F}@font-face{font-family:Sp${f};font-weight:${w};src:url(${F(n+'-latin-'+ww+'-normal.woff2')}) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}`).join('');
 const PAL='--sp-bg:#000;--sp-paper:#161412;--sp-card:#201d1b;--sp-ink:#f1ead9;--sp-mut:#a39a89;--sp-line:#38342f;--sp-red:#e5533f';
+const NOTOP='html.sp-bar header.top,html.sp-bar .songbar{display:none!important}'; // only when the page shows their buttons, see tabBar
 const THEME={
  wtk:`:root,[data-theme]{${PAL};color-scheme:dark!important;--bg:var(--sp-bg)!important;--card:var(--sp-paper)!important;--sub:var(--sp-card)!important;--tx:var(--sp-ink)!important;--mut:var(--sp-mut)!important;--bd:var(--sp-line)!important;--ac:var(--sp-red)!important;--acf:var(--sp-red)!important;--acbg:rgba(229,83,63,.18)!important;--ring:rgba(229,83,63,.35)!important;--ok:#3ecf7a!important}
   html,body{background:#000!important}:root{padding-top:0!important}header.bar,nav.nav,.subs,footer{display:none!important}#a2hs{display:none!important}html body .spgo{background:var(--sp-red)!important;border-color:var(--sp-red)!important}body{font-family:SpAs,system-ui,sans-serif!important}
   @media(max-width:700px){.kbd{display:none!important}main{padding-top:0!important}.mt{margin-top:10px!important}.mm{gap:8px!important}.mf{padding:10px 14px!important}}`,
  tab:`:root,[data-theme]{${PAL};color-scheme:dark!important;--desk:var(--sp-bg)!important;--panel:var(--sp-paper)!important;--ink:var(--sp-ink)!important;--mut:var(--sp-mut)!important;--line:var(--sp-line)!important;--key:var(--sp-card)!important;--key2:#181614!important;--acc:var(--sp-red)!important}
   html,body{background:#000!important}body{font-family:SpAs,system-ui,sans-serif!important}header.top h1{display:none!important}header.top .tl{grid-column:3}
-  @media screen{#paper{filter:invert(1) hue-rotate(180deg);box-shadow:none!important}}`,
+  @media screen{#paper{filter:invert(1) hue-rotate(180deg);box-shadow:none!important}}`+NOTOP,
  strum:`:root,[data-theme]{${PAL};--bg:var(--sp-bg)!important;--card:var(--sp-paper)!important;--ink:var(--sp-ink)!important;--line:var(--sp-line)!important;--mut:var(--sp-mut)!important;--play:var(--sp-red)!important;--playfg:#fff!important}html,body{background:#000!important}body{font-family:SpAs,system-ui,sans-serif!important}body>header,header .logo{display:none!important}`,
  chord:`html,body{background:#000!important;font-family:SpAs,system-ui,sans-serif!important}header.no-print,nav.no-print,footer.no-print{display:none!important}main,#sheetPanel,#chartPanel{background:transparent!important}
   @media screen{#exportBtn,#chExportBtn,#edExportBtn{background:#201d1b!important;color:#f1ead9!important;border:1px solid #38342f!important}}
@@ -687,10 +683,13 @@ const THEME={
    div:has(>#exportBtn),div:has(>#chExportBtn){flex:0 0 44px!important;margin-inline-start:auto!important}#chExportMenu{inset-inline-start:auto!important;inset-inline-end:0!important}
    main{padding-top:8px!important}div.no-print:has(>div>#exportBtn),div.no-print:has(>div>#chExportBtn){position:relative;z-index:5;margin-bottom:-30px!important;padding-inline-end:6px}}`
 };
+/* the tuner's window: its first row makes room for the page's ✕ (top left), and "back" of its inner panels is a word on the right */
+THEME.tune=THEME.wtk+`html.tonly:root .tnc.tnc{padding-top:0!important}.tnc.tnc:not(.pan){grid-template-rows:56px 1fr auto}html.tonly:root :is(.tnt,.tnpan .ph){position:sticky;top:0;z-index:4;background:#000;min-height:56px;flex:none}
+ .tnpan .ph.ph{direction:ltr;grid-template-columns:minmax(44px,1fr) auto minmax(44px,1fr)}.tnpan .ph .ib.ib{display:flex;align-items:center;justify-self:end;width:auto;height:44px;padding:0 4px;border:0;background:none;font-size:0;color:var(--sp-ink)}.tnpan .ph .ib::after{content:attr(aria-label);font-size:15px;font-weight:700}`;
 function styleFrame(f,k){
  try{const d=f.contentDocument;if(!d)return;
   if(k==='chord'){d.documentElement.classList.add('dark')}else d.documentElement.setAttribute('data-theme','dark');
-  if(!d.getElementById('sp-theme')){const st=d.createElement('style');st.id='sp-theme';st.textContent=FONTS+THEME[k==='tune'||k==='met'?'wtk':k];(d.head||d.documentElement).appendChild(st)}
+  if(!d.getElementById('sp-theme')){const st=d.createElement('style');st.id='sp-theme';st.textContent=FONTS+THEME[k==='met'?'wtk':k];(d.head||d.documentElement).appendChild(st)}
  }catch(e){}
 }
 
@@ -750,19 +749,95 @@ const TEACHER=()=>{try{return sessionStorage.getItem('sp:t:'+ID)==='1'}catch(e){
 function chrome(tools5){
  document.documentElement.classList.add('in');
  $('#topbar').classList.remove('hide');$('#bnav').classList.remove('hide');
- const sb=$('#tbset');sb.innerHTML=I.gear;sb.setAttribute('aria-label',tx('settings'));sb.onclick=openSettings;
- const tb=$('#tbtune');tb.innerHTML=I.tune;tb.setAttribute('aria-label',tx('tune'));tb.onclick=()=>goTab('tune');
- $('#tbmid').innerHTML=TEACHER()?`<button class="tback" id="tbback" type="button">${esc(tx('toTeacher'))}</button>`:'';
- const bb=$('#tbback');if(bb)bb.onclick=()=>{location.href='teacher.html'};
+ const tb=$('#tbtune');tb.innerHTML=I.tune;tb.setAttribute('aria-label',tx('tune'));tb.onclick=openTuner;drawBar();
  const items=[['home',tx('lessonTab'),0],...tools5.map(([k,n])=>[k,tx(k),n])];
  $('#bnav').innerHTML='<div class="bn-in">'+items.map(([k,n,b])=>`<button class="bn k-${k==='home'?'tab bn-home':k}" data-bn="${k}" type="button">${b?`<em class="badge" dir="ltr">+${b}</em>`:''}${I[k]}<span>${esc(n)}</span></button>`).join('')+'</div>';
  $('#bnav').querySelectorAll('[data-bn]').forEach(b=>b.onclick=()=>goTab(b.dataset.bn));
  markTab();
 }
 function markTab(){const n=$('#bnav');if(!n)return;n.querySelectorAll('[data-bn]').forEach(b=>{if(b.dataset.bn===CUR)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
-function resetViews(){VIEWS.splice(0).forEach(v=>{v.bye&&v.bye();v.remove()});$('#page').classList.remove('hide');document.documentElement.classList.remove('locked','inview')}
+function resetViews(){VIEWS.splice(0).forEach(v=>{v.bye&&v.bye();v.remove()});$('#page').classList.remove('hide');document.documentElement.classList.remove('locked','inview');drawBar()}
+/* v1.21: the bar shows the open screen: its name (or its switch) in the middle, "back" or the list of songs next to the tuner, language or the settings of the tabs on the left */
+const topView=()=>VIEWS.filter(v=>v.k!=='file').pop(); // a file has a bar of its own, over this one
+function barText(title,sub,own){const d=document.createElement('div');d.className='vt';d.innerHTML=`<h2 dir="${own?document.documentElement.dir:'auto'}">${esc(title)}</h2><p dir="auto"></p>`;subText(d,sub);return d}
+function subText(d,sub){const p=d.lastChild;p.textContent=sub||'';p.classList.toggle('hide',!sub);d.classList.toggle('duo',!!sub)}
+function drawBar(){
+ const v=topView(),l=$('#tbl'),t=v&&v.tb,ib=(id,g,a)=>`<button class="ibtn" id="${id}" type="button" aria-label="${esc(tx(a))}">${g}</button>`;
+ $('#topbar').className='topbar'+(v?' k-'+v.k:'');
+ l.innerHTML=(!v?ib('tblang',`<span class="lgb">${tx('langB')}</span>`,'langAria'):t?ib('tbtset',I.gear,'tabSet'):'')
+  +(TEACHER()?`<button class="pill" id="tbback" type="button" aria-label="${esc(tx('toTeacher'))}"><span class="lo">${esc(tx('toTeacher'))}</span><span class="sh">${esc(tx('toTeacherS'))}</span></button>`:'');
+ $('#tbr').innerHTML=v&&v.nested?`<button class="pill" id="tbb" type="button" aria-label="${esc(tx('backAria'))}"><span>${esc(tx('back'))}</span></button>`:t?ib('tblist',I.list,'songList'):'';
+ const on=(id,fn)=>{const b=$('#'+id);if(b)b.onclick=fn};
+ on('tblang',()=>{setLang(LANG==='en'?'he':'en');$('#tblang').focus({preventScroll:true})});on('tbback',()=>{location.href='teacher.html'});on('tbb',()=>history.back());
+ on('tbtset',()=>t.press(t.set));on('tblist',()=>{t.asked();t.press(t.lib)});
+ $('#tbmid').replaceChildren(v?v.vt:barText(tx('titleOf')(D.name),tx('sub'),true));fitBar();
+}
+/* the name is in the middle of the screen; when the buttons leave no room for that, in the middle of what is left */
+function fitBar(){
+ const m=$('#tbmid'),t=m.firstChild;if(!t||!m.offsetWidth)return;
+ m.style.padding='0';t.classList.add('free');const need=Math.max(...[...t.children].map(x=>Math.ceil(x.getBoundingClientRect().width)));t.classList.remove('free');
+ const d=$('#tbl').offsetWidth-$('#tbtune').parentNode.offsetWidth;
+ if(need<=m.clientWidth-Math.abs(d))m.style.padding=d>0?`0 ${d}px 0 0`:`0 0 0 ${-d}px`;
+}
+addEventListener('resize',fitBar);document.fonts&&document.fonts.addEventListener&&document.fonts.addEventListener('loadingdone',fitBar);
+/* the two top rows of TabStorage are hidden, and the bar presses their buttons. A tool without these buttons, or an older one that has more of them, keeps its rows */
+function tabBar(v,f,sub){
+ try{const w=f.contentWindow,d=f.contentDocument,el=i=>d.getElementById(i),lib=el('bLib'),set=el('bSet'),tun=el('tunTxt');
+  if(v.tb||!lib||!set||!tun||[...d.querySelectorAll('header.top button,.songbar button')].some(b=>![lib,set,el('bTun')].includes(b)&&w.getComputedStyle(b).display!=='none'))return;
+  const song=()=>{try{return w.__tab.song.id}catch(e){}};let was,other=false; // other: the student moved to another song from the list
+  const sync=()=>{if(was&&!other&&song()!==was){other=true;v.vt.firstChild.textContent=tx('tab')}
+   subText(v.vt,d.body.classList.contains('showtun')?tun.textContent:other?'':sub);if(topView()===v)fitBar()};
+  v.tb={lib,set,press:b=>{w.focus();b.click()},asked:()=>{was=song()}};
+  d.documentElement.classList.add('sp-bar');
+  const o=new MutationObserver(sync);o.observe(d.body,{attributes:true,attributeFilter:['class']});o.observe(tun,{childList:true,characterData:true,subtree:true});
+  sync();if(topView()===v)drawBar();
+ }catch(e){}
+}
+
+/* ---------- v1.21: the tuner opens over the open screen, which stays as it is ---------- */
+const TAB_TUNE={'Standard':'std','Drop D':'dropd','Half step down':'half','Whole step down':'whole','Drop Db':'dropcs','Drop C':'dropc'}; // TabStorage's names
+function tuneNow(){ // over the tabs: the tuning of the open song; else, or when the tuner does not have it, of the last lesson
+ const v=topView(),L=D.lessons[0];
+ try{const f=v.k==='tab'&&v.querySelector('iframe.on'),d=f&&f.contentDocument,k=d&&!d.body.classList.contains('noTabs')&&TAB_TUNE[d.getElementById('tunTxt').textContent.split(' · ')[0].trim()];if(k)return k}catch(e){}
+ return L?L.tuning:'std';
+}
+/* the microphone hears whatever plays: press the tool's own pause or stop, and only when it is playing now */
+function quiet(){
+ document.querySelectorAll('.view iframe').forEach(f=>{try{const d=f.contentDocument,el=i=>d.getElementById(i),tab=el('playIco'),met=el('mgo'),st=el('playBtn'),run=el('prRun');
+  if(tab&&tab.querySelector('rect'))el('kPlay').click();
+  if(met&&!/^(התחל|Start)?$/.test(met.textContent.trim()))met.click();
+  if(st&&st.classList.contains('on'))(run&&!run.hidden?el('prStop'):st).click();
+  d.querySelectorAll('video,audio').forEach(m=>m.pause())}catch(e){}});
+ document.querySelectorAll('video,audio').forEach(m=>m.pause());
+ document.querySelectorAll('iframe[src*="youtube"]').forEach(f=>f.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}','*'));
+}
+let TN=null,TNI=-1,TNAT=0; // the open window; the number of its history entry; when it was opened or closed
+function openTuner(){
+ if(TN||TNI===HI&&Date.now()-TNAT<800)return; // a second press, or its history entry is still being closed
+ const h=document.documentElement,t=tuneNow(),ov=document.createElement('div');quiet();
+ try{localStorage.setItem('wtk_tinst','g6');if(TUNE[t])localStorage.setItem('wtk_tune_g6',t)}catch(e){}
+ ov.className='tnov';ov.innerHTML=`<div class="tnwin" role="dialog" aria-modal="true" aria-label="${esc(tx('tune'))}"><p class="loading">${esc(tx('loading'))}</p><button class="ibtn tnclose" type="button" aria-label="${esc(tx('close'))}">✕</button><iframe title="${esc(tx('tune'))}" allow="microphone; autoplay" src="${esc(langQuery(URLS.wtk+'?embed=1&tuner=1'))}"></iframe></div>`;
+ const f=ov.querySelector('iframe'),x=ov.querySelector('.tnclose');TNAT=Date.now();
+ f.addEventListener('load',()=>{styleFrame(f,'tune');f.classList.add('on');const l=ov.querySelector('.loading');l&&l.remove()});
+ x.onclick=closeTuner;ov.addEventListener('click',e=>{if(e.target===ov&&Date.now()-TNAT>500)closeTuner()}); // not the second tap of a double tap
+ ov.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+ TN={ov,f,y:scrollY,iv:setInterval(quiet,200)}; // also what was about to start, like a sound that is still loading
+ if(TNI!==HI){history.pushState({spv:VIEWS.length,i:++HI},'');TNI=HI}
+ if(!h.classList.contains('locked'))h.classList.add('tnon');
+ document.body.append(ov);tnBehind(true);x.focus({preventScroll:true});
+}
+const tnBehind=off=>['#topbar','#app','#bnav'].forEach(q=>{$(q).inert=off});
+function shutTuner(){
+ if(!TN)return;const {ov,f,y,iv}=TN;TN=null;TNAT=Date.now();clearInterval(iv);
+ try{f.contentWindow.wtkTuner.close()}catch(e){} // the microphone first, then the frame; without it a request that is still open goes away with the frame
+ f.remove();ov.remove();document.documentElement.classList.remove('tnon');tnBehind(false);if(scrollY!==y)scrollTo(0,y);$('#tbtune').focus({preventScroll:true});
+}
+function closeTuner(){if(TN){shutTuner();history.back()}} // and popstate below takes its history entry
+addEventListener('keydown',e=>{if(e.key==='Escape')closeTuner()});
+addEventListener('pagehide',shutTuner);
+addEventListener('pageshow',e=>{if(e.persisted&&TNI===HI)history.back()});
+
 function goTab(k){
- closeSettings();
  const had=VIEWS.length;
  if(k==='home'){if(had){resetViews();mark(0)}CUR='home';markTab();scrollTo(0,0);return}
  if(k===CUR&&had===1&&!ONE)return;
@@ -772,29 +847,31 @@ function goTab(k){
 /* view stack: a tool or a list replaces the page; "back" (or the phone's back) returns to the lesson */
 const VIEWS=[];let pageY=0;
 function pushView(k,title,sub,build){
- const nested=VIEWS.length>0,back=nested||k==='file';ONE=false;
+ const nested=VIEWS.length>0,file=k==='file';ONE=false;
  if(!nested){pageY=scrollY;CUR=k;markTab()}
- const v=document.createElement('section');v.className='view k-'+k;
- v.innerHTML=`<div class="vbar">${back?`<button class="back" aria-label="${esc(tx('backAria'))}">${esc(tx('back'))}</button>`:'<span class="bsp"></span>'}<div class="vt"><h3>${esc(title)}</h3>${sub?`<p dir="auto">${esc(sub)}</p>`:''}</div><div class="vx"></div></div><div class="vb"></div>`;
+ const v=document.createElement('section');v.className='view k-'+k;v.k=k;v.nested=nested;v.vt=barText(title,sub);
+ v.innerHTML=(file?`<div class="vbar"><button class="back" aria-label="${esc(tx('backAria'))}">${esc(tx('back'))}</button><div class="vt"><h3>${esc(title)}</h3></div><div class="vx"></div></div>`:'')+'<div class="vb"></div>';
  VIEWS.forEach(x=>x.classList.add('hide'));$('#page').classList.add('hide');document.documentElement.classList.add('inview');document.getElementById('app').appendChild(v);VIEWS.push(v);
- const bk=v.querySelector('.back');if(bk)bk.onclick=()=>history.back();
+ if(file)v.querySelector('.back').onclick=()=>history.back();
  if(REPLACE)mark(VIEWS.length);else history.pushState({spv:VIEWS.length,i:++HI},'');
- build(v.querySelector('.vb'),v);scrollTo(0,0);
- if(bk)bk.focus({preventScroll:true});
+ build(v.querySelector('.vb'),v);drawBar();scrollTo(0,0);
+ const bk=file?v.querySelector('.back'):$('#tbb');if(bk)bk.focus({preventScroll:true});
 }
 function popView(){
  const v=VIEWS.pop();if(!v)return;v.bye&&v.bye();v.remove();
  if(VIEWS.length)VIEWS[VIEWS.length-1].classList.remove('hide');
  else{$('#page').classList.remove('hide');document.documentElement.classList.remove('locked','inview');CUR='home';markTab();scrollTo(0,pageY)}
+ drawBar();
 }
 /* i counts the page's history entries. Tab switches leave entries that show nothing new; "back" passes over them, so one press is enough */
 let HI=0,PASS=false;
 const mark=spv=>history.replaceState({spv,i:HI},'');
-addEventListener('popstate',()=>{const s=history.state,had=VIEWS.length,fwd=!!s&&s.i>HI;
+addEventListener('popstate',()=>{const s=history.state,had=VIEWS.length,fwd=!!s&&s.i>HI,tuner=TNI===HI; // tuner: this press closed the tuner (or took its entry after ✕), and nothing more
+ if(tuner){TNI=-1;shutTuner()}
  while(VIEWS.length>(s&&s.spv||0))popView();
  if(!s||!Number.isInteger(s.i))return;HI=s.i;
  if(PASS){PASS=false;return}
- if(fwd){PASS=true;history.back()}else if(VIEWS.length===had)history.back()});
+ if(fwd){PASS=true;history.back()}else if(VIEWS.length===had&&!tuner)history.back()});
 /* v1.18: "close" inside the open tool is the same as the back button */
 addEventListener('message',e=>{
  if(!e.data||e.data.type!=='sp-close'||e.origin!==ORIGIN)return;
@@ -810,7 +887,7 @@ function toolView(k,title,sub,src,make,extra){
   let loaded=false,wait=k==='tab'&&!!make,late=0;
   const show=()=>{if(!loaded||wait)return;f.classList.add('on');const l=body.querySelector('.loading');l&&l.remove()},go=()=>{clearTimeout(late);wait=false;show()};
   const noTabs=()=>{try{return f.contentDocument.body.classList.contains('noTabs')}catch(e){return false}};
-  f.addEventListener('load',()=>{styleFrame(f,k);setTimeout(()=>styleFrame(f,k),400);loaded=true;show();if(wait&&!late)late=setTimeout(go,6000)});
+  f.addEventListener('load',()=>{styleFrame(f,k);if(k==='tab')tabBar(v,f,sub);setTimeout(()=>styleFrame(f,k),400);loaded=true;show();if(wait&&!late)late=setTimeout(go,6000)});
   if(make){const ready=make();let done=false;
    const on=async e=>{if(e.source!==f.contentWindow||!e.data||e.data.type!=='sp-ready'||done)return;done=true;removeEventListener('message',on);
     clearTimeout(late);late=-1;if(!noTabs())go();
@@ -842,8 +919,8 @@ function chordsView(){
 /* v1.19: metronome or drums, by the tool's own two buttons (its menu is hidden here) */
 function metTool(sub,src){
  toolView('met',tx('met'),sub,src,null,(v,f)=>{
-  let on='5';const h=v.querySelector('.vt h3'),g=document.createElement('div');g.className='seg';g.setAttribute('role','group');g.setAttribute('aria-label',tx('viewAria'));
-  g.innerHTML=`<button data-t="5" type="button">${esc(tx('met'))}</button><button data-t="6" type="button">${esc(tx('drums'))}</button>`;h.replaceWith(g);
+  let on='5';const g=document.createElement('div');g.className='seg';g.setAttribute('role','group');g.setAttribute('aria-label',tx('viewAria'));
+  g.innerHTML=`<button data-t="5" type="button">${esc(tx('met'))}</button><button data-t="6" type="button">${esc(tx('drums'))}</button>`;v.vt.firstChild.replaceWith(g);
   const mark=()=>g.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===on)),go=()=>{try{const t=f.contentDocument.getElementById('t'+on);t&&t.click()}catch(e){}};mark();
   g.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{if(on===b.dataset.t)return;on=b.dataset.t;mark();go()});
   f.addEventListener('load',()=>setTimeout(()=>{if(on==='6')go()},150)); // pressed before the tool was ready
@@ -852,7 +929,8 @@ function metTool(sub,src){
 function chordTool(title,view,make,chart){
  toolView('chord',title,'',URLS.chord+'?student=1#from-student',make,(v,f)=>{
   if(!chart)return; // without a sheet from the lesson both views are the same
-  const x=v.querySelector('.vx');x.innerHTML=`<div class="seg" role="group" aria-label="${esc(tx('viewAria'))}"><button data-m="chart">${esc(tx('chart'))}</button><button data-m="editor">${esc(tx('sheet'))}</button></div>`;
+  const x=document.createElement('div');x.className='seg';x.setAttribute('role','group');x.setAttribute('aria-label',tx('viewAria'));
+  x.innerHTML=`<button data-m="chart" type="button">${esc(tx('chart'))}</button><button data-m="editor" type="button">${esc(tx('sheet'))}</button>`;v.vt.firstChild.replaceWith(x);
   const mark=m=>x.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));mark(view==='chart'?'chart':'editor');
   x.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{try{const t=f.contentDocument.querySelector(`[data-mode="${b.dataset.m}"]`);t&&t.click();mark(b.dataset.m)}catch(e){}});
  });

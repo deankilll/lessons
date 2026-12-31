@@ -51,9 +51,9 @@ test('bottom bar: after one pattern or tab was opened from a lesson, the tab ope
   const p = await studentLogin(await phone(), S, A); await p.click('.latest .row.k-strum'); await p.click('[data-bn=strum]'); await p.waitForSelector('.view .pat'); assert.equal(await p.locator('.view .pat').count(), 2);
   await p.click('[data-bn=home]'); await p.click('.latest .row.k-tab'); await until(async () => (await got(p)).length); await p.click('[data-bn=tab]'); await until(async () => { const g = await got(p).catch(() => []); return g.length && g[0][0] === 'sp-tabs'; }); assert.equal(await views(p), 1);
 });
-test('switching language inside a tool keeps the tool, in the new language, without the lesson under it', async () => {
-  const p = await studentLogin(await phone(), S, A); await p.click('[data-bn=met]'); await p.click('#tbset'); await p.click('[data-l=en]');
-  assert.equal(await p.isVisible('#page'), false); assert.equal(await views(p), 1); assert.equal(await p.textContent('.view [aria-pressed=true]'), 'Metronome'); assert.match(await p.getAttribute('.view iframe', 'src'), /lang=en/);
+test('the language is switched on the first screen only, in one press; the tools open in the new language', async () => {
+  const p = await studentLogin(await phone(), S, A); await p.click('[data-bn=met]'); assert.equal(await p.locator('#tblang').count(), 0); await p.click('[data-bn=home]'); assert.equal(await p.textContent('#tblang'), 'EN'); await p.click('#tblang'); assert.equal(await p.textContent('#tblang'), 'עב'); assert.equal(await p.getAttribute('html', 'dir'), 'ltr'); await p.click('[data-bn=met]');
+  assert.equal(await p.isVisible('#page'), false); assert.equal(await views(p), 1); assert.equal(await p.textContent('#topbar [aria-pressed=true]'), 'Metronome'); assert.match(await p.getAttribute('.view iframe', 'src'), /lang=en/);
   await p.goBack(); await until(() => p.isVisible('#page')); assert.equal(await views(p), 0);
 });
 test('phone back button after switching tabs: one press returns to the lesson', async () => {

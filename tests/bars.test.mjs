@@ -24,7 +24,7 @@ beforeEach(async () => { for (const c of open.splice(0)) await c.close(); S.real
 for (const [text, bars, en] of [['תיבות 5–12', { from: 5, to: 12 }, 'Bars 5–12'], ['תיבה 5', { from: 5, to: 5 }, 'Bar 5'], ['', undefined, ''], ['תיבות 12–5', undefined, 'Bars 12–5'], ['תיבות 1–4, 9–12', undefined, null]]) test('student: "' + text + '"', async () => {
   await one(text); const c = await phone(), p = await studentLogin(c, S, E); assert.equal(await p.textContent('.latest .row.k-tab small'), text); await p.click('.latest .row.k-tab'); eq(await msg(p), { t: 'sp-tab', b: bars, f: undefined });
   await p.goBack(); await home(p); await p.click('[data-bn=tab]'); eq(await msg(p), { t: 'sp-tabs', b: undefined, f: [false] }); // the tabs list: as before
-  if (en) { await p.click('#tbset'); await p.click('[data-l=en]'); await p.click('[data-bn=home]'); await until(async () => await p.textContent('.latest .row.k-tab small') === en); } eq(c.errors, []);
+  if (en) { await p.click('[data-bn=home]'); await p.click('#tblang'); await until(async () => await p.textContent('.latest .row.k-tab small') === en); } eq(c.errors, []);
 });
 test('an old lesson without bars; the patterns tool gets the student id', async () => {
   const p = await studentLogin(await phone(), S, A); await p.click('.latest .row.k-tab'); eq(await msg(p), { t: 'sp-tab', b: undefined, f: undefined }); await p.goBack(); await home(p);
@@ -54,7 +54,7 @@ const st = p => frame(p).evaluate(() => ({ sel: __tab.sel && [__tab.sel.a.bar + 
 const ready = async p => { await until(() => frame(p)?.evaluate(() => !!window.__tab && !document.body.classList.contains('noTabs') && __tab.song.title === 'Made up').catch(() => false)); await p.waitForTimeout(900); };
 for (const [name, ctx] of [['390', phone], ['1280', desk]]) test('real tool ' + name + ': the lesson opens on its bars, a new song and a saved one; the tabs list as before', real, async () => {
   await one('תיבות 21–28'); S.realTools = true; const c = await ctx(), p = await studentLogin(c, S, E); await shot(p, 'lesson-' + name);
-  for (const x of ['new', 'saved']) { await p.click('.latest .row.k-tab'); await ready(p); const s = await st(p); assert.ok(await frame(p).evaluate(() => { const r = document.getElementById('bSet').getBoundingClientRect(); return r.left < 60; }), 'the settings are in the corner'); eq([s.sel, s.loop, s.play], [[21, 28], true, 0], x); assert.ok(s.top > 50 || name === '1280'); if (x === 'new') await shot(p, 'open-' + name); await p.goBack(); await home(p); }
+  for (const x of ['new', 'saved']) { await p.click('.latest .row.k-tab'); await ready(p); const s = await st(p); assert.ok((await p.locator('#tbtset').boundingBox()).x < 60, 'the settings are in the corner'); assert.equal(await frame(p).locator('header.top').isVisible(), false); eq([s.sel, s.loop, s.play], [[21, 28], true, 0], x); assert.ok(s.top > 50 || name === '1280'); if (x === 'new') await shot(p, 'open-' + name); await p.goBack(); await home(p); }
   await p.click('[data-bn=tab]'); await ready(p); const s = await st(p); eq([s.sel, s.loop], [null, false]); await shot(p, 'tabs-' + name); eq(errs(c), []);
 });
 test('real tool: bars past the end open as before; an older TabStorage ignores the bars', real, async () => {
